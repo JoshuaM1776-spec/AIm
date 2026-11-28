@@ -159,6 +159,8 @@ const server = http.createServer(async (req, res) => {
   const body = await new Promise(r => { let b = ""; req.on("data", c => (b += c)); req.on("end", () => r(b)); });
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/functions/v1/ai") {
+    // A server that's down, or answers with an error (0.82.1): the box still shows a story.
+    if (srv.weeklyDown && body.includes('"weekly-current"')) { res.writeHead(500, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ ok: false, error: { code: "server", message: "boom" } })); }
     const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }), deps);
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(await r.text());
@@ -782,6 +784,17 @@ step("an account that isn't an editor: the editor says which email the server ch
   notEdText.includes("doesn't list learner@example.com as an editor") && notEdText.includes("AIM_EDITORS") && !(await notEd.$("#weeks .week")), notEdText);
 await notEd.close();
 deps.config.editors = editors;
+// Before anything is published (0.82.1): the box shows Aim's first story, built in, at once, whatever the
+// server says: here the server answers with an error, and an empty answer from an older version is kept.
+srv.weeklyDown = true;
+await sw.evaluate(() => chrome.storage.local.set({ weeklyCache: { week: wkWeekOf(localDay()), story: null, at: Date.now() - 10 * 60e3 } }));
+await yt.goto("about:blank");
+await yt.goto("https://www.youtube.com/");
+await yt.waitForFunction(() => document.querySelector("#wp-home .wp-wk-title")?.textContent === "A Resilient Water System", null, { timeout: 8000 });
+step("nothing published, the server failing, an empty answer kept from before: the box still shows the first story, with its picture",
+  (await yt.textContent("#wp-home .wp-wk-card")).includes("Accept Challenge") && (await yt.$eval("#wp-home .wp-wk-pic", n => n.style.backgroundImage)).includes("scenes/weekly/water-system.jpg"));
+srv.weeklyDown = false;
+await sw.evaluate(() => chrome.storage.local.remove("weeklyCache"));
 const wkEd = await ctx.newPage();
 const wkEdErrors = [];
 wkEd.on("pageerror", e => wkEdErrors.push(e.message));

@@ -1285,14 +1285,12 @@ test("the Weekly Challenge (0.76): the story's rules decide every path; this wee
   assert.ok(!r(`wkTidy({ ...S, image: "javascript:alert(1)" })`).draft.image, "only https or bundled pictures");
   assert.strictEqual(env.run(`wkWeekOf("2026-11-26")`), "2026-11-23", "a Thursday's week starts Monday");
   assert.strictEqual(env.run(`wkWeekOf("2026-11-23")`), "2026-11-23");
-  // This week's story, cached for the week; while it isn't out, asked again at most hourly.
+  // This week's story, cached for the week; a stand-in, asked about again hourly.
   const week = env.run("wkWeekOf(localDay())");
   let c = JSON.parse(JSON.stringify(await env.run("weeklyCached()")));
   assert.ok(c.week === week && !c.fresh && c.story === null && c.state === null);
   await env.run(`weeklyCacheSave(${JSON.stringify(week)}, null)`);
-  assert.ok((await env.run("weeklyCached()")).fresh, "not out yet: asked again within the hour");
-  env.advance(61 * MIN);
-  assert.ok(!(await env.run("weeklyCached()")).fresh, "an hour later, ask again");
+  assert.ok(!(await env.run("weeklyCached()")).fresh, "an empty answer (as older versions kept) is never fresh: ask again (0.82.1)");
   // A story standing in (the first one, built in, or one carried from an earlier week): asked about again hourly (0.82.1).
   await env.run(`weeklyCacheSave(${JSON.stringify(week)}, S, "first")`);
   assert.ok((await env.run("weeklyCached()")).fresh && (await env.run("weeklyCached()")).from === "first", "a stand-in, for now");

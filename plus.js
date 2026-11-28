@@ -46,11 +46,11 @@ const AUTH_MESSAGES = [
   [/email/i, "Check the email address."]
 ];
 
-async function plusFetch(url, init) {
+async function plusFetch(url, init, timeoutMs = 150_000) {
   let res;
   // A request that never settles would hold up sync and the family plan until the browser restarts.
-  // 150 s is the longest an Aim server function runs.
-  try { res = await fetch(url, { ...init, signal: AbortSignal.timeout(150_000) }); }
+  // 150 s is the longest an Aim server function runs; quick reads ask for less.
+  try { res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) }); }
   catch { throw new PlusError("Couldn't reach Aim's server. Check your connection and try again."); }
   const data = await res.json().catch(() => ({}));
   return { res, data };
@@ -330,7 +330,7 @@ async function plusWeeklyCurrent(day) {
     method: "POST",
     headers: { apikey: PLUS.supabaseAnonKey, Authorization: `Bearer ${PLUS.supabaseAnonKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({ task: "weekly-current", input: { day } })
-  });
+  }, 15_000);
   if (!res.ok || !data.ok) throw new PlusError(data.error?.message || "Aim's server had a problem. Try again.", res.status, data.error?.code || "");
   return { story: data.story || null, week: data.week, from: data.from || "week" };
 }

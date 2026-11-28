@@ -172,7 +172,7 @@ const reads = {
   "path-context": m => pathContext(String(m.id || "")),
   "challenge-known": m => challengeKnown(String(m.interest || "")),
   "weekly-get": m => weeklyGet(!!m.refresh),
-  "weekly-peek": () => weeklyCached(),
+  "weekly-peek": () => weeklyPeek(),
   "weekly-playtest": () => weeklyPlaytestGet(),
   "memory-list": () => memoryList(),
   "captions-stats": () => captionsStats(),
@@ -247,8 +247,17 @@ async function weeklyGet(refresh = false) {
     await serial(() => weeklyCacheSave(c.week, r.story, r.from));
     return { ...c, story: r.story, from: r.from, fresh: true };
   } catch (e) {
-    return standIn({ error: String(e.message || e) });
+    // "problem", not "error": the page drops any answer with an error, and the story has to reach it.
+    return standIn({ problem: String(e.message || e) });
   }
+}
+// The homepage's first look: this week's story as kept here; with none kept yet, the first story, built
+// in, shown at once while this week's is asked for (weeklyGet), which replaces it if it's different.
+async function weeklyPeek() {
+  const c = await weeklyCached();
+  if (c.story) return c;
+  const story = await weeklyFirstStory();
+  return story ? { ...c, story, from: "first", standIn: true } : c;
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

@@ -634,7 +634,8 @@ async function weeklyCached() {
   const week = wkWeekOf(localDay());
   const mine = weeklyCache?.week === week;
   const from = weeklyCache?.from || "week";
-  const fresh = mine && ((weeklyCache.story && from === "week") || Date.now() - (weeklyCache.at || 0) < 3600e3);
+  // Nothing cached is never "fresh": an empty answer kept by an older version mustn't hold the box empty.
+  const fresh = mine && !!weeklyCache.story && (from === "week" || Date.now() - (weeklyCache.at || 0) < 3600e3);
   return { week, fresh, from, story: mine ? weeklyCache.story || null : null, state: weeklyPlay?.week === week ? weeklyPlay : null };
 }
 async function weeklyCacheSave(week, story, from = "week") {
