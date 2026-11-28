@@ -858,16 +858,24 @@ await yt.waitForFunction(() => document.querySelector("#wp-home .wp-wk-title")?.
 const wkClosed = (await yt.textContent("#wp-home .wp-wk-card")).replace(/\s+/g, " ");
 const wkBox = await yt.$eval("#wp-home .wp-wk-card", n => n.getBoundingClientRect().height);
 step("on YouTube: this week's challenge as published, compact (0.82.3): the picture, title, premise, facts, Accept Challenge and What you'll need",
-  ["Weekly Challenge", "Water for the Valley", "~200 people", "Accept Challenge", "What you'll need"].every(t => wkClosed.includes(t)) && !wkClosed.includes("Be familiar with:") && !wkClosed.includes("The Impact") &&
+  ["Weekly Challenge", "Water for the Valley", "~200 people", "Accept Challenge", "What you'll need"].every(t => wkClosed.includes(t)) && !wkClosed.includes("Be familiar with") && !wkClosed.includes("The Impact") &&
   wkBox < 300, `${Math.round(wkBox)}px ${wkClosed.slice(0, 200)}`);
 await yt.click("#wp-home .wp-wk-more");
 const wkCardText = (await yt.textContent("#wp-home .wp-wk-card")).replace(/\s+/g, " ");
 step("What you'll need: what to be familiar with, the hints, and the impact",
-  ["Be familiar with:", "Terrain & elevation", "you'll need to discover and apply the details yourself", "The Impact", "Less"].every(t => wkCardText.includes(t)), wkCardText.slice(0, 200));
-await yt.click("#wp-home .wp-wk-hints-btn");
-const hintsText = await yt.textContent("#wp-home .wp-wk-hints");
-step("Hints: a few questions worth looking into, each with a video, never the answers", hintsText.includes("How do you turn a flow in liters per second into liters per day?") &&
-  (await yt.$$("#wp-home .wp-wk-hint button")).length === 10 && !hintsText.includes("6,912") && !hintsText.includes("441"));
+  ["Be familiar with", "Terrain & elevation", "you'll still discover and apply the details yourself", "The Impact", "Less"].every(t => wkCardText.includes(t)), wkCardText.slice(0, 200));
+step("each topic a row, its hints hidden until you ask for one (0.82.4)", (await yt.$$("#wp-home .wp-wk-trow")).length === 4 && !(await yt.$("#wp-home .wp-wk-hint")) &&
+  (await yt.textContent("#wp-home .wp-wk-hint-count")).includes("0 of 10 hints revealed"));
+await yt.click("#wp-home .wp-wk-trow >> nth=0 >> .wp-wk-reveal");
+step("Reveal a hint: one question worth looking into, with a video, and Another hint for the next",
+  (await yt.$$("#wp-home .wp-wk-hint")).length === 1 && (await yt.textContent("#wp-home .wp-wk-trow >> nth=0")).includes("How do you turn a flow in liters per second into liters per day?") &&
+  (await yt.textContent("#wp-home .wp-wk-trow >> nth=0 >> .wp-wk-reveal")).includes("Another hint") && (await yt.textContent("#wp-home .wp-wk-hint-count")).includes("1 of 10 hints revealed"));
+await yt.click("#wp-home .wp-wk-hint-count button:text-is('Reveal all')");
+const hintsText = await yt.textContent("#wp-home .wp-wk-trows");
+const hintsKept = (await sw.evaluate(() => chrome.storage.local.get("weeklyHints"))).weeklyHints;
+step("Reveal all: every hint, never the answers; what you revealed is kept for the week in this browser, and isn't a score",
+  (await yt.$$("#wp-home .wp-wk-hint button")).length === 10 && !hintsText.includes("6,912") && !hintsText.includes("441") && !(await yt.$("#wp-home .wp-wk-reveal")) &&
+  (await yt.textContent("#wp-home .wp-wk-hint-count")).includes("10 of 10 hints revealed") && hintsKept.title === "Water for the Valley" && hintsKept.shown[3] === 3, JSON.stringify(hintsKept));
 if (process.env.SHOTS) await yt.screenshot({ path: `${process.env.SHOTS}/weekly-card.png` });
 await yt.click("#wp-home .wp-wk-hint button >> nth=0");
 await yt.waitForURL(/search_query=flow%20rate%20unit%20conversion/);

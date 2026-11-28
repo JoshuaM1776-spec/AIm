@@ -28,7 +28,8 @@ const wkMoney = n => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleSt
 
 // What's on screen: this week's story and your playthrough (or an editor's playtest of a draft), and
 // what the open chapter holds while you work on it (drafts survive a redraw).
-let wk = { week: "", story: null, state: null, unavailable: false, playtest: false, hints: false, details: false };
+// revealed: how many of each topic's hints you've chosen to see this week ({ topic index: n }).
+let wk = { week: "", story: null, state: null, unavailable: false, playtest: false, details: false, revealed: {} };
 let wkUi = {};
 const wkFresh = () => { wkUi = { picked: null, why: "", num: "", amounts: {}, error: "", asking: false, answer: "", data: false, waiting: "", debriefing: false, debriefFailed: false }; };
 wkFresh();
@@ -51,7 +52,7 @@ async function weeklyLoad() {
   if (location.hash === "#aim-weekly-playtest") {
     history.replaceState(null, "", "/");
     wkPlaytestLoad = send({ type: "weekly-playtest" }).then(t => {
-      if (t?.story) { wk = { ...wk, week: t.week, story: t.story, state: wkFits(t.story, t.state), playtest: true }; wkFresh(); scene = { view: "home", panel: null }; }
+      if (t?.story) { wk = { ...wk, week: t.week, story: t.story, state: wkFits(t.story, t.state), playtest: true, revealed: {} }; wkFresh(); scene = { view: "home", panel: null }; }
     });
   }
   if (wkPlaytestLoad) await wkPlaytestLoad;
@@ -61,12 +62,13 @@ async function weeklyLoad() {
   const same = wk.story && r.story && wk.week === r.week && wkIds(wk.story) === wkIds(r.story);
   // Never blank a story this week already has while the next one is fetched.
   const keep = !r.story && wk.story && wk.week === r.week && !wk.playtest ? wk.story : null;
+  if (!wk.playtest && wk.hintsWeek !== r.week) { wk.revealed = r.hints || {}; wk.hintsWeek = r.week; } // once per week: a reveal still saving isn't undone
   wk = { ...wk, week: r.week || "", story: r.story || keep, unavailable: !!r.unavailable,
     state: keep ? wk.state : wkLater(same ? wkFits(r.story, wk.state) : null, wkFits(r.story, r.state)) };
   if (!r.fresh) send({ type: "weekly-get" }).then(n => {
     if (!alive || wk.playtest) return;
     if (n?.unavailable && !wk.unavailable) { wk.unavailable = true; if (!scene.panel) renderHome(); }
-    if (n?.story && (!wk.story || wk.story.title !== n.story.title || wkIds(wk.story) !== wkIds(n.story))) { wk = { ...wk, week: n.week, story: n.story, state: wkFits(n.story, n.state) }; renderHome(); }
+    if (n?.story && (!wk.story || wk.story.title !== n.story.title || wkIds(wk.story) !== wkIds(n.story))) { wk = { ...wk, week: n.week, story: n.story, state: wkFits(n.story, n.state), revealed: n.hints || {} }; renderHome(); }
   });
 }
 // What the card shows, for renderHome's key.
@@ -92,7 +94,7 @@ function weeklyCard() {
   const more = s.topics.length || s.impact;
   wkHost = el("section", { class: `wp-wk-card${wk.playtest ? " wp-wk-playtest" : ""}${wk.details ? " open" : ""}`, "aria-label": "This week's challenge" },
     wk.playtest ? el("div", { class: "wp-wk-banner" }, "Playtest of a draft. Only you see it, and it's kept apart from the real challenge.",
-      el("button", { class: "wp-link", onclick: () => { wk = { ...wk, playtest: false, story: null, state: null }; renderHome(); } }, "End playtest")) : null,
+      el("button", { class: "wp-link", onclick: () => { wk = { ...wk, playtest: false, story: null, state: null, hintsWeek: "" }; renderHome(); } }, "End playtest")) : null,
     el("div", { class: "wp-wk-top" },
       s.image ? el("div", { class: "wp-wk-pic", style: `background-image: url("${wkImage(s.image)}")`, role: "img", "aria-label": s.title }) : null,
       el("div", { class: "wp-wk-body" },
@@ -105,18 +107,35 @@ function weeklyCard() {
           more ? el("button", { class: "wp-link wp-wk-more", "aria-expanded": String(!!wk.details), onclick: () => { wk.details = !wk.details; wkRedraw(); } },
             wk.details ? "Less" : "What you'll need") : null))),
     !wk.details ? null : el("div", { class: "wp-wk-details" },
-        s.topics.length ? el("div", { class: "wp-wk-familiar" },
-          el("div", { class: "wp-wk-familiar-head" }, el("b", {}, "Be familiar with:"),
-            withHints.length ? el("button", { class: `wp-wk-hints-btn${wk.hints ? " on" : ""}`, "aria-expanded": String(wk.hints),
-              onclick: () => { wk.hints = !wk.hints; wkRedraw(); } }, icon("bulb"), wk.hints ? "Hide hints" : "Hints") : null),
-          el("div", { class: "wp-wk-topics" }, ...s.topics.map(t => el("span", { class: "wp-wk-topic" }, wkIcon(t.icon), t.name))),
-          wk.hints ? el("div", { class: "wp-wk-hints" }, ...withHints.map(t => el("div", { class: "wp-wk-hint-group" },
-            el("span", { class: "wp-wk-hint-topic" }, wkIcon(t.icon), t.name),
-            ...t.hints.map(h => el("div", { class: "wp-wk-hint" }, el("span", {}, h.q),
-              h.search ? el("button", { class: "wp-link", onclick: () => goSearch(h.search) }, icon("play"), "Find a video") : null))))) : null,
-          el("p", { class: "wp-wk-note" }, "These topics will help you succeed, but you'll need to discover and apply the details yourself.")) : null,
+        s.topics.length ? wkFamiliar(s, withHints) : null,
         s.impact ? el("div", { class: "wp-wk-impact" }, el("span", { class: "wp-wk-impact-label" }, icon("impact"), "The Impact"), el("span", { class: "wp-wk-impact-text" }, s.impact)) : null));
   return wkHost;
+}
+
+// What to be familiar with (0.82.4): each topic, with its hints revealed one at a time, as many or as few
+// as you like. A hint is a question worth looking into, with a video for it, never the answer. How many
+// you've revealed is kept for the week in this browser, never scored and never sent anywhere.
+function wkFamiliar(s, withHints) {
+  const total = withHints.reduce((n, t) => n + t.hints.length, 0);
+  const shown = i => Math.min(s.topics[i].hints?.length || 0, wk.revealed[i] || 0);
+  const seen = s.topics.reduce((n, t, i) => n + shown(i), 0);
+  const reveal = next => { wk.revealed = next; send({ type: "weekly-hints-save", week: wk.week, title: s.title, shown: next, playtest: wk.playtest }); wkRedraw(); };
+  return el("div", { class: "wp-wk-familiar" },
+    el("div", { class: "wp-wk-familiar-head" }, el("b", {}, "Be familiar with"),
+      el("span", { class: "wp-wk-note" }, total ? "These will help. Reveal a hint whenever you want one; you'll still discover and apply the details yourself."
+        : "These will help, but you'll need to discover and apply the details yourself.")),
+    el("div", { class: "wp-wk-trows" }, ...s.topics.map((t, i) => {
+      const n = shown(i), left = (t.hints?.length || 0) - n;
+      return el("div", { class: `wp-wk-trow${n ? " open" : ""}` },
+        el("div", { class: "wp-wk-trow-head" },
+          el("span", { class: "wp-wk-topic-name" }, wkIcon(t.icon), t.name),
+          left > 0 ? el("button", { class: "wp-wk-reveal", onclick: () => reveal({ ...wk.revealed, [i]: n + 1 }) }, icon("bulb"), n ? "Another hint" : "Reveal a hint") : null),
+        n ? el("div", { class: "wp-wk-hints" }, ...t.hints.slice(0, n).map(h => el("div", { class: "wp-wk-hint" }, el("span", {}, h.q),
+          h.search ? el("button", { class: "wp-link", onclick: () => goSearch(h.search) }, icon("play"), "Find a video") : null))) : null);
+    })),
+    total ? el("div", { class: "wp-wk-hint-count" },
+      el("span", { class: "wp-muted" }, `${seen} of ${total} hint${total === 1 ? "" : "s"} revealed`),
+      seen < total ? el("button", { class: "wp-link", onclick: () => reveal(Object.fromEntries(s.topics.map((t, i) => [i, t.hints?.length || 0]))) }, "Reveal all") : null) : null);
 }
 
 // ---------- playing ----------

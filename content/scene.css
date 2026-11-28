@@ -231,8 +231,8 @@ html.wp-scene-on .wp-dropdown { border: 1px solid var(--sc-edge); background: va
 .wp-wk-body { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, .6vw, 9px); min-width: 0; padding-top: 2px; }
 .wp-wk-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; border-radius: 999px; border: 1.5px solid var(--sc-copper-edge);
   color: #f6dfbd; font: 500 13px/1.2 var(--sc-sans); }
-.wp-wk-pill .wp-icon, .wp-wk-facts .wp-icon, .wp-wk-topic .wp-icon, .wp-wk-hints-btn .wp-icon, .wp-wk-impact-label .wp-icon, .wp-wk-accept .wp-icon,
-  .wp-wk-hint .wp-icon, .wp-wk-bar .wp-icon, .wp-wk-event .wp-icon, .wp-wk-team summary .wp-icon, .wp-wk-hint-topic .wp-icon { width: auto; height: auto; }
+.wp-wk-pill .wp-icon, .wp-wk-facts .wp-icon, .wp-wk-impact-label .wp-icon, .wp-wk-accept .wp-icon,
+  .wp-wk-hint .wp-icon, .wp-wk-bar .wp-icon, .wp-wk-event .wp-icon, .wp-wk-team summary .wp-icon { width: auto; height: auto; }
 .wp-wk-pill svg { width: 1.2em; height: 1.2em; color: var(--sc-copper); }
 .wp-wk-pill-time { color: var(--sc-ink-2); }
 .wp .wp-wk-title { margin: 0; font: 700 clamp(22px, 2.3vw, 34px)/1.1 var(--sc-display); letter-spacing: -.5px; color: #fbf3e8; }
@@ -245,21 +245,25 @@ html.wp-scene-on .wp-dropdown { border: 1px solid var(--sc-edge); background: va
 .wp-scene .wp-wk-more { padding: 0; font-size: 14px; }
 .wp-wk-details { display: flex; flex-direction: column; gap: 16px; margin-top: clamp(12px, 1.2vw, 16px); padding-top: clamp(12px, 1.2vw, 16px); border-top: 1px solid rgba(255, 255, 255, .16); }
 .wp-wk-familiar { display: flex; flex-direction: column; gap: 12px; align-self: stretch; }
-.wp-wk-familiar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wp-wk-familiar-head { display: flex; flex-direction: column; gap: 4px; }
 .wp-wk-familiar-head b { font: 700 17px/1.2 var(--sc-display); color: #fbf3e8; }
-.wp .wp-wk-hints-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--sc-edge);
-  background: rgba(255, 255, 255, .05); color: #f6dfbd; font: 500 14px/1 var(--sc-sans); cursor: pointer; }
-.wp .wp-wk-hints-btn:hover, .wp .wp-wk-hints-btn.on { border-color: var(--sc-copper-edge); background: rgba(244, 168, 98, .12); }
-.wp-wk-hints-btn svg { width: 18px; height: 18px; }
-.wp-wk-topics { display: flex; flex-wrap: wrap; gap: 10px 12px; }
-.wp-wk-topic { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--sc-edge);
-  background: rgba(255, 255, 255, .04); font-size: 14px; color: var(--sc-ink); white-space: nowrap; }
-.wp-wk-topic svg { width: 1.35em; height: 1.35em; color: #f6dfbd; }
 .wp-wk-note { margin: 0; font-size: 13px; font-style: italic; color: var(--sc-ink-3); }
-.wp-wk-hints { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--sc-edge); background: rgba(16, 18, 30, .4); }
-.wp-wk-hint-group { display: flex; flex-direction: column; gap: 8px; }
-.wp-wk-hint-topic { display: inline-flex; align-items: center; gap: 8px; color: var(--wp-gold); font-size: 13px; font-weight: 600; }
-.wp-wk-hint-topic svg { width: 18px; height: 18px; }
+/* Each topic a row; its hints revealed one at a time under it (0.82.4). */
+.wp-wk-trows { display: flex; flex-direction: column; gap: 8px; }
+.wp-wk-trow { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; border: 1px solid var(--sc-edge); background: rgba(255, 255, 255, .03); }
+.wp-wk-trow.open { border-color: rgba(255, 226, 196, .3); background: rgba(16, 18, 30, .4); }
+.wp-wk-trow-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; }
+.wp-wk-topic-name { display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1.2 var(--sc-sans); color: #fbf3e8; }
+.wp-wk-topic-name .wp-icon { width: auto; height: auto; }
+.wp-wk-topic-name svg { width: 20px; height: 20px; color: #f6dfbd; }
+.wp .wp-wk-reveal { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--sc-edge);
+  background: rgba(255, 255, 255, .05); color: #f6dfbd; font: 500 13px/1 var(--sc-sans); cursor: pointer; }
+.wp .wp-wk-reveal:hover { border-color: var(--sc-copper-edge); background: rgba(244, 168, 98, .12); }
+.wp-wk-reveal .wp-icon { width: auto; height: auto; }
+.wp-wk-reveal svg { width: 16px; height: 16px; }
+.wp-wk-hints { display: flex; flex-direction: column; gap: 10px; padding: 0 0 2px 30px; }
+.wp-wk-hint-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.wp-scene .wp-wk-hint-count .wp-link { padding: 0; font-size: 13px; }
 .wp-wk-hint { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 14px; line-height: 1.4; color: var(--sc-ink); }
 .wp-scene .wp-wk-hint .wp-link { display: inline-flex; align-items: center; gap: 4px; padding: 0; font-size: 13px; }
 .wp-wk-hint .wp-link svg { width: 16px; height: 16px; }

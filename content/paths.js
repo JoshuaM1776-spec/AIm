@@ -7,6 +7,16 @@
 let pw = { open: false, list: null, adding: false, busy: "", error: "", weekFor: null };
 let pwHost = null;
 function pwRedraw() { if (pwHost?.isConnected) pwHost.replaceWith(pathsWindow()); }
+// The list of plans, loaded and drawn. A newer load always wins: a slow first load landing after you've
+// added an interest mustn't put the old list back.
+let pwSeq = 0;
+async function pwLoad() {
+  const seq = ++pwSeq;
+  const list = (await send({ type: "paths" })) || [];
+  if (seq !== pwSeq) return;
+  pw.list = list;
+  pwRedraw();
+}
 
 // Draft (or continue) a path's plan on Aim's server, then save it here.
 async function draftPath(id, label) {
@@ -44,9 +54,8 @@ async function addInterest(interest, goal) {
   const r = await send({ type: "path-add", interest, goal });
   if (!r || r.result !== "applied") { pw.error = r?.message || "Couldn't add that. Try again."; return pwRedraw(); }
   pw.adding = false;
-  pw.list = (await send({ type: "paths" })) || [];
-  pwRedraw();
-  if (account.on && !r.existed && await draftPath(r.path.id, `Drafting your path for ${interest}…`)) { pw.list = (await send({ type: "paths" })) || []; pwRedraw(); }
+  await pwLoad();
+  if (account.on && !r.existed && await draftPath(r.path.id, `Drafting your path for ${interest}…`)) await pwLoad();
 }
 
 // Your week for a plan (0.80): how much time, and which days. Aim lays the next steps on them, from
@@ -167,8 +176,7 @@ function pathsWindow() {
     if (pw.weekFor !== x.id) return row;
     return el("div", { class: "wp-pw-item" }, row, weekEditor(x, async saved => {
       pw.weekFor = null;
-      if (saved) { pw.list = (await send({ type: "paths" })) || []; applyStatus(await send({ type: "status" })); }
-      pwRedraw();
+      if (saved) { applyStatus(await send({ type: "status" })); await pwLoad(); } else pwRedraw();
     }));
   });
   const add = pw.adding ? (() => {

@@ -96,8 +96,7 @@ async function openContinue() {
   pw.open = true; pw.error = ""; pw.adding = false;
   pw.list = null;
   renderHome();
-  pw.list = (await send({ type: "paths" })) || [];
-  pwRedraw();
+  await pwLoad();
 }
 function continuePanel(p) {
   return scenePanel({ cls: "wp-cl", title: p ? "Continue Learning" : "Learning plans", sub: p ? "Pick up where you left off." : "Pick up a learning plan, or add a new one." },
