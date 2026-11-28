@@ -28,7 +28,7 @@ const wkMoney = n => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleSt
 
 // What's on screen: this week's story and your playthrough (or an editor's playtest of a draft), and
 // what the open chapter holds while you work on it (drafts survive a redraw).
-let wk = { week: "", story: null, state: null, unavailable: false, playtest: false, hints: false };
+let wk = { week: "", story: null, state: null, unavailable: false, playtest: false, hints: false, details: false };
 let wkUi = {};
 const wkFresh = () => { wkUi = { picked: null, why: "", num: "", amounts: {}, error: "", asking: false, answer: "", data: false, waiting: "", debriefing: false, debriefFailed: false }; };
 wkFresh();
@@ -87,7 +87,10 @@ function weeklyCard() {
   const p = wk.state?.play, at = p && wkProgress(s, p);
   const action = !p ? "Accept Challenge" : p.done ? "See how it ended" : `Continue · Chapter ${at.n} of ${at.of}`;
   const withHints = s.topics.filter(t => t.hints?.length);
-  wkHost = el("section", { class: `wp-wk-card${wk.playtest ? " wp-wk-playtest" : ""}`, "aria-label": "This week's challenge" },
+  // Compact on Home (0.82.3): the picture, the title, the premise and its facts, and Accept. What to be
+  // familiar with, its hints and the impact open under "What you'll need", so the card doesn't take the screen.
+  const more = s.topics.length || s.impact;
+  wkHost = el("section", { class: `wp-wk-card${wk.playtest ? " wp-wk-playtest" : ""}${wk.details ? " open" : ""}`, "aria-label": "This week's challenge" },
     wk.playtest ? el("div", { class: "wp-wk-banner" }, "Playtest of a draft. Only you see it, and it's kept apart from the real challenge.",
       el("button", { class: "wp-link", onclick: () => { wk = { ...wk, playtest: false, story: null, state: null }; renderHome(); } }, "End playtest")) : null,
     el("div", { class: "wp-wk-top" },
@@ -97,7 +100,11 @@ function weeklyCard() {
         el("h1", { class: "wp-wk-title" }, s.title),
         el("p", { class: "wp-wk-premise" }, s.premise),
         s.facts.length ? el("div", { class: "wp-wk-facts" }, ...s.facts.map(f => el("span", {}, wkIcon(f.icon), f.text))) : null,
-        s.topics.length ? el("div", { class: "wp-wk-rule" }) : null,
+        el("div", { class: "wp-wk-actions" },
+          el("button", { class: "wp-wk-accept", onclick: openWeekly }, action, icon("right")),
+          more ? el("button", { class: "wp-link wp-wk-more", "aria-expanded": String(!!wk.details), onclick: () => { wk.details = !wk.details; wkRedraw(); } },
+            wk.details ? "Less" : "What you'll need") : null))),
+    !wk.details ? null : el("div", { class: "wp-wk-details" },
         s.topics.length ? el("div", { class: "wp-wk-familiar" },
           el("div", { class: "wp-wk-familiar-head" }, el("b", {}, "Be familiar with:"),
             withHints.length ? el("button", { class: `wp-wk-hints-btn${wk.hints ? " on" : ""}`, "aria-expanded": String(wk.hints),
@@ -107,10 +114,8 @@ function weeklyCard() {
             el("span", { class: "wp-wk-hint-topic" }, wkIcon(t.icon), t.name),
             ...t.hints.map(h => el("div", { class: "wp-wk-hint" }, el("span", {}, h.q),
               h.search ? el("button", { class: "wp-link", onclick: () => goSearch(h.search) }, icon("play"), "Find a video") : null))))) : null,
-          el("p", { class: "wp-wk-note" }, "These topics will help you succeed, but you'll need to discover and apply the details yourself.")) : null)),
-    el("div", { class: "wp-wk-foot" },
-      s.impact ? el("div", { class: "wp-wk-impact" }, el("span", { class: "wp-wk-impact-label" }, icon("impact"), "The Impact"), el("span", { class: "wp-wk-impact-text" }, s.impact)) : el("span"),
-      el("button", { class: "wp-wk-accept", onclick: openWeekly }, action, icon("right"))));
+          el("p", { class: "wp-wk-note" }, "These topics will help you succeed, but you'll need to discover and apply the details yourself.")) : null,
+        s.impact ? el("div", { class: "wp-wk-impact" }, el("span", { class: "wp-wk-impact-label" }, icon("impact"), "The Impact"), el("span", { class: "wp-wk-impact-text" }, s.impact)) : null));
   return wkHost;
 }
 

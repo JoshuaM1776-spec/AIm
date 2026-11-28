@@ -855,9 +855,15 @@ await sw.evaluate(() => chrome.storage.local.remove("weeklyCache"));
 await yt.goto("https://www.youtube.com/");
 await yt.bringToFront();
 await yt.waitForFunction(() => document.querySelector("#wp-home .wp-wk-title")?.textContent === "Water for the Valley", null, { timeout: 10000 });
+const wkClosed = (await yt.textContent("#wp-home .wp-wk-card")).replace(/\s+/g, " ");
+const wkBox = await yt.$eval("#wp-home .wp-wk-card", n => n.getBoundingClientRect().height);
+step("on YouTube: this week's challenge as published, compact (0.82.3): the picture, title, premise, facts, Accept Challenge and What you'll need",
+  ["Weekly Challenge", "Water for the Valley", "~200 people", "Accept Challenge", "What you'll need"].every(t => wkClosed.includes(t)) && !wkClosed.includes("Be familiar with:") && !wkClosed.includes("The Impact") &&
+  wkBox < 300, `${Math.round(wkBox)}px ${wkClosed.slice(0, 200)}`);
+await yt.click("#wp-home .wp-wk-more");
 const wkCardText = (await yt.textContent("#wp-home .wp-wk-card")).replace(/\s+/g, " ");
-step("on YouTube: this week's challenge as published, with what to be familiar with, the impact, and Accept Challenge",
-  ["Weekly Challenge", "~200 people", "Be familiar with:", "Terrain & elevation", "you'll need to discover and apply the details yourself", "The Impact", "Accept Challenge"].every(t => wkCardText.includes(t)), wkCardText.slice(0, 200));
+step("What you'll need: what to be familiar with, the hints, and the impact",
+  ["Be familiar with:", "Terrain & elevation", "you'll need to discover and apply the details yourself", "The Impact", "Less"].every(t => wkCardText.includes(t)), wkCardText.slice(0, 200));
 await yt.click("#wp-home .wp-wk-hints-btn");
 const hintsText = await yt.textContent("#wp-home .wp-wk-hints");
 step("Hints: a few questions worth looking into, each with a video, never the answers", hintsText.includes("How do you turn a flow in liters per second into liters per day?") &&

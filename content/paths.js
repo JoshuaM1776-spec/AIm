@@ -172,11 +172,18 @@ function pathsWindow() {
     }));
   });
   const add = pw.adding ? (() => {
-    const i = el("input", { class: "wp-input", type: "text", placeholder: "An interest, like aviation", "aria-label": "Interest", maxlength: "60" });
-    const g = el("input", { class: "wp-input", type: "text", placeholder: "The goal behind it, like “earn a private pilot's license”", "aria-label": "Goal", maxlength: "160" });
+    // What you've typed survives the window being drawn again (the list arriving, say); focus moves
+    // to the first box only when the form opens.
+    const d = pw.draft ||= { interest: "", goal: "", focus: true };
+    const i = el("input", { class: "wp-input", type: "text", placeholder: "An interest, like aviation", "aria-label": "Interest", maxlength: "60", value: d.interest });
+    const g = el("input", { class: "wp-input", type: "text", placeholder: "The goal behind it, like “earn a private pilot's license”", "aria-label": "Goal", maxlength: "160", value: d.goal });
+    i.addEventListener("input", () => { d.interest = i.value; });
+    g.addEventListener("input", () => { d.goal = g.value; });
     keepKeys(i, () => g.focus());
     keepKeys(g, () => addInterest(i.value, g.value));
-    setTimeout(() => i.focus(), 30);
+    const had = document.activeElement?.getAttribute?.("aria-label");
+    if (d.focus) { d.focus = false; setTimeout(() => i.focus(), 30); }
+    else if (had === "Goal" || had === "Interest") setTimeout(() => (had === "Goal" ? g : i).focus(), 0);
     return el("div", { class: "wp-pw-add" }, i, g, el("div", { class: "wp-row" },
       el("button", { class: "wp-btn wp-btn-primary", onclick: () => addInterest(i.value, g.value) }, "Add"),
       el("button", { class: "wp-btn wp-btn-text", onclick: () => { pw.adding = false; pw.error = ""; pwRedraw(); } }, "Cancel"),
@@ -185,7 +192,7 @@ function pathsWindow() {
   pwHost = el("div", { class: "wp-pw", "aria-label": "Your learning plans" },
     el("div", { class: "wp-pw-head" },
       el("span", { class: "wp-label" }, "Your learning plans"),
-      el("button", { class: "wp-link wp-pw-plus", title: "Add an interest", onclick: () => { pw.adding = true; pw.error = ""; pwRedraw(); } }, icon("plus"), "Add an interest")),
+      el("button", { class: "wp-link wp-pw-plus", title: "Add an interest", onclick: () => { pw.adding = true; pw.draft = null; pw.error = ""; pwRedraw(); } }, icon("plus"), "Add an interest")),
     pw.list === null ? el("div", { class: "wp-muted wp-pw-note" }, "Loading…")
       : rows.length ? el("div", { class: "wp-pw-list" }, ...rows)
       : pw.adding ? null : el("div", { class: "wp-muted wp-pw-note" }, "Add what you're curious about, and the goal behind it. Aim lays out a path, in order, and you pick it up here."),
