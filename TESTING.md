@@ -563,8 +563,15 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] Break is a coffee cup: the Break tab on YouTube's homepage, and Take a Break in the toolbar popup.
 - [ ] Continue Learning: an aim with no video yet shows its subject's picture, the same as its book in the Library.
 - [ ] Beside a lesson's video, while "Before you watch" is open, the next step waits as one line ("Next · Read · On lift"); save or skip the guess and its card opens.
-- [ ] The Library: My Library, Learning Plans and Collections are a slim row of tabs over your aims.
+- [ ] The Library is one page (0.85): your learning, then Saved. No tabs between parts.
 - [ ] The toolbar popup and YouTube's Aim menu: **Change** on the aim card is the one way to change your aim (no second "Change my aim" link).
+
+### 76. One Library (0.85)
+- [ ] The Library is one page: **your learning** first, then **Saved**. Nothing to switch between.
+- [ ] Your learning: your learning plans first (a card each: "Learning plan · Aviation", the goal, and today's piece, or the lesson you're on with its percent), then your aims (in progress and set aside), then what's done. A plan's lessons aren't cards of their own; they're in the plan, which a plan's card opens.
+- [ ] **All**, **In progress** and **Done** cover plans and aims. With more than one subject, chips (All subjects, Aviation 1, Cooking 1…) show one subject's plans and aims.
+- [ ] Saved: **Videos for later** (watching one is a one-video break) and **References**. The search at the top searches all of it.
+- [ ] Old links to the Library's Collections (targets.html#collections) land on Saved.
 
 ## Known issues (not regressions)
 

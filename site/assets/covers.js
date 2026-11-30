@@ -72,6 +72,7 @@ function coverEmblem(id) {
 // How far along, 0..1, or null when there's nothing to measure: the map (with putting it together as
 // the last step), a study session's checks, or a finished aim.
 function coverProgress(a) {
+  if (typeof a.progress === "number") return Math.max(0, Math.min(1, a.progress)); // a plan: its own share done
   const u = a.understanding;
   if (u?.parts?.length) return (u.parts.filter(x => x.status === "explained").length + (u.solid ? 1 : 0)) / (u.parts.length + 1);
   if (a.study?.of) return a.study.checked / a.study.of;

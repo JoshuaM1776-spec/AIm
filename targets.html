@@ -8,23 +8,22 @@
 <link rel="stylesheet" href="aim.css">
 <link rel="stylesheet" href="covers.css">
 <style>
-  /* The Library: every aim as a card with its cover (covers.js, covers.css). */
+  /* The Library (0.85): one page. Your learning (plans and aims, as cards with their covers; covers.js, covers.css), then Saved. */
   /* The Library (0.73; dawn, 0.74): the title, then three cards: My Library (the shelf), Learning Plans
      (your paths) and Collections (your subjects as picture tiles). Each opens its part underneath. */
   .lib-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: clamp(6px, 3vh, 34px) 0 clamp(22px, 4vh, 44px); text-align: center; }
   .lib-hero h1 { font: 700 clamp(46px, 5.2vw, 86px)/1.05 var(--font-display); letter-spacing: -1.4px; text-shadow: 0 3px 24px rgba(0, 0, 0, .35); }
   .lib-hero .lede { margin: 0; font-size: clamp(16px, 1.6vw, 25px); line-height: 1.35; color: var(--text); text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
-  /* 0.83.2: the three parts as a slim row of tabs, so the shelf starts near the top. */
-  .hub { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; width: min(1250px, 100%); margin: 0 auto clamp(18px, 3vh, 30px); }
-  .hub-card { --icon: var(--text); display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 14px; border-radius: 999px; border: 1px solid var(--line);
-    background: linear-gradient(165deg, rgba(52, 54, 76, .55), rgba(30, 32, 48, .5)); backdrop-filter: blur(18px) saturate(1.15); color: #fbf3e8; cursor: pointer; font: inherit;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .22); transition: border-color .2s, box-shadow .2s; }
-  .hub-card:hover { border-color: rgba(255, 255, 255, .45); }
-  .hub-card[aria-selected="true"] { border: 1.5px solid var(--line-strong); box-shadow: 0 0 22px rgba(244, 150, 72, .26), 0 8px 24px rgba(0, 0, 0, .22); }
-  .hub-card:nth-child(1) { --icon: #f4a862; } .hub-card:nth-child(2) { --icon: #8fc0f4; } .hub-card:nth-child(3) { --icon: #ad9af4; }
-  .hub-card svg { width: 24px; height: 24px; color: var(--icon); }
-  .hub-card b { font: 600 17px/1.1 var(--font-display); }
-  .hub-card .hub-d { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* for screen readers */
+  /* One page (0.85): your learning (plans and aims together), then what you've saved. */
+  .subjects { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .subjects button { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line); background: rgba(30, 32, 48, .45); color: #fbf3e8; font: 500 13px var(--font); cursor: pointer; }
+  .subjects button[aria-pressed="true"] { border-color: var(--line-strong); background: rgba(244, 150, 72, .2); }
+  .subjects button .n { margin-left: 5px; opacity: .7; }
+  #sec-saved { margin-top: clamp(30px, 5vh, 52px); }
+  #sec-saved .sec-h, #sec-saved .saved, #sec-saved .refs { width: auto; margin-left: 0; margin-right: 0; }
+  #sec-saved .sec-h { margin-top: 0; }
+  .sec-sub { margin: 18px 0 10px; font: 600 15px/1.3 var(--font); color: rgba(241, 223, 190, .85); }
+  .plan-card .aim-card-subject { color: #8fc0f4; }
   .sec-h { width: min(1100px, 100%); margin: 30px auto 14px; font-size: clamp(18px, 1.6vw, 24px); }
   .sec-h:first-child { margin-top: 0; }
   .saved, .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; width: min(1100px, 100%); margin: 0 auto; }
@@ -44,45 +43,13 @@
     color: var(--text); font: 400 clamp(15px, 1.3vw, 20px) var(--font); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
   .lib-search::placeholder { color: rgba(248, 241, 231, .62); }
   .lib-search:focus { outline: none; border-color: var(--line-strong); box-shadow: 0 0 0 1px var(--line-strong); }
-  .filter { display: flex; align-items: center; gap: 12px; margin: -4px 0 14px; color: var(--muted); }
-  .filter[hidden] { display: none; }
-  .filter button { background: none; border: 0; padding: 0; color: var(--link); font: 500 14px var(--font); cursor: pointer; }
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); width: min(1100px, 100%); margin: 0 auto; }
-  .tile { position: relative; aspect-ratio: 2.05 / 1; padding: 0; border-radius: clamp(16px, 1.6vw, 22px); overflow: hidden; border: 1px solid var(--line); cursor: pointer;
-    background: #262838 center / cover no-repeat; box-shadow: 0 14px 36px rgba(0, 0, 0, .35); transition: transform .2s, border-color .2s; }
-  .tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(14, 14, 24, 0) 38%, rgba(14, 14, 24, .86)); }
-  .tile:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, .45); }
-  .tile.drawn { background: radial-gradient(circle at 50% 30%, #3a3550, #1a1b2a 75%); }
-  .tile.drawn .big { position: absolute; left: 50%; top: 14%; width: 26%; transform: translateX(-50%); --gold: #f3c08f; margin: 0; opacity: .9; }
-  .tile-row { position: absolute; left: clamp(14px, 1.6vw, 24px); right: clamp(14px, 1.6vw, 24px); bottom: clamp(10px, 1.2vw, 18px); z-index: 1; display: flex; align-items: center; gap: 12px; color: var(--text); }
-  .tile-row .book-emblem { width: clamp(24px, 2.2vw, 34px); flex: none; margin: 0; --gold: #f8f1e7; }
-  .tile-name { flex: 1; min-width: 0; text-align: left; font: 700 clamp(18px, 1.9vw, 30px)/1.05 var(--font-display); letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
-  .tile-n { display: inline-flex; align-items: center; gap: 6px; font: 400 clamp(14px, 1.3vw, 19px)/1 var(--font); }
-  .tile-n svg { width: 18px; height: 18px; }
-  .plans { display: flex; flex-direction: column; gap: 12px; width: min(1100px, 100%); margin: 0 auto; }
-  .plan { display: grid; grid-template-columns: clamp(110px, 14vw, 210px) minmax(0, 1fr) auto; align-items: center; gap: clamp(12px, 2vw, 26px); padding: 12px; border-radius: 18px;
-    border: 1px solid var(--line); background: rgba(20, 22, 36, .55); backdrop-filter: blur(16px); color: var(--text); text-decoration: none !important; }
-  .plan:hover { border-color: rgba(255, 255, 255, .45); }
-  .plan .pic { aspect-ratio: 2 / 1; border-radius: 12px; background: #262838 center / cover no-repeat; display: grid; place-items: center; }
-  .plan .pic.drawn { background: radial-gradient(circle at 50% 40%, #3a3550, #1d1e2e 75%); }
-  .plan .pic .book-emblem { width: 34%; margin: 0; --gold: #f3c08f; }
-  .plan .txt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .plan .name { font: 700 clamp(18px, 1.8vw, 28px)/1.15 var(--font-display); letter-spacing: -.3px; }
-  .plan .goal { color: #f3bf8a; font-size: 14px; }
-  .plan .at { color: var(--muted); }
-  .plan .bar { display: flex; align-items: center; gap: 14px; }
-  .plan .bar i { flex: 1; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
-  .plan .bar i b { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f0a05c, #fbe3c2); }
-  .plan .next { color: var(--muted); font-size: 13px; }
-  .plan .open { color: var(--link); font-weight: 500; white-space: nowrap; padding-right: 8px; }
-  .plans-empty { text-align: center; color: var(--muted); padding: 20px; }
   .lib-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
   .lib-bar .tabs { margin: 0; }
   body.lib-scene::before { background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(16, 17, 30, .35), rgba(16, 17, 30, .1) 75%),
     linear-gradient(rgba(14, 15, 26, .35), rgba(14, 15, 26, .05) 28%, rgba(14, 15, 26, .55) 80%, rgba(14, 15, 26, .75)); }
   .lib-scene .page-sub { margin: 26px 0 0; }
   .lib-scene .lib-tabs { margin: 30px 0 0; }
-  @media (max-width: 760px) { .tiles, .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan { grid-template-columns: 90px minmax(0, 1fr); } .plan .open { display: none; } }
+  @media (max-width: 760px) { .aims { grid-template-columns: 1fr; } }
   .tabs { display: flex; gap: 8px; margin: 0; flex-wrap: wrap; }
   .tabs button { height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid var(--card-border); background: var(--surface); color: var(--text); font: 500 14px var(--font); cursor: pointer; }
   .tabs button:hover { background: var(--tonal); }
@@ -115,34 +82,27 @@
   <header class="page-head">
     <img class="for-light" src="icons/48.png" alt=""><img class="for-dark" src="icons/light/48.png" alt="">
     <span class="brand" data-brand>Aim</span><span class="crumb">Library</span>
-    <span class="end"><a href="path.html">Learning plans</a> · <a href="welcome.html?again=1">Personalize</a> · <a href="channels.html">Your subscriptions</a> · <a href="references.html">References</a></span>
+    <span class="end"><a href="welcome.html?again=1">Personalize</a> · <a href="channels.html">Your subscriptions</a> · <a href="references.html">References</a></span>
   </header>
   <div class="lib-hero">
     <h1>Library</h1>
     <p class="lede">Your personal collection of ideas, lessons, and challenges.</p>
     <input class="lib-search" id="search" type="search" placeholder="Search your library…" aria-label="Search your library">
   </div>
-  <div class="hub" role="tablist" aria-label="Library">
-    <button class="hub-card" type="button" role="tab" data-sec="aims" aria-selected="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7L6 16l18 9 18-9z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 24l18 9 18-9M6 32l18 9 18-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><b>My Library</b><span class="hub-d">Videos, notes, and ideas you've built</span></button>
-    <button class="hub-card" type="button" role="tab" data-sec="plans" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 6h22a2 2 0 0 1 2 2v34l-13-9-13 9V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><b>Learning Plans</b><span class="hub-d">Your goals, challenges, and progress</span></button>
-    <button class="hub-card" type="button" role="tab" data-sec="collections" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 18v19a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3V18" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M19 26c1.5 2 8.5 2 10 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><b>Collections</b><span class="hub-d">Curated topics and saved resources</span></button>
-  </div>
-  <section class="sec" id="sec-aims">
+  <section class="sec" id="sec-learning" aria-label="Your learning">
     <div class="lib-bar">
       <div class="tabs" role="tablist" id="tabs"></div>
       <a class="btn" id="newAim" href="https://www.youtube.com/">+ New aim</a>
     </div>
-    <div class="filter" id="filter" hidden></div>
+    <div class="subjects" id="subjects" role="group" aria-label="Subjects" hidden></div>
     <div class="aims" id="list" aria-live="polite"></div>
     <details class="quick" id="quick" hidden></details>
   </section>
-  <section class="sec" id="sec-plans" hidden><div class="plans" id="plans"></div></section>
-  <section class="sec" id="sec-collections" hidden>
-    <h2 class="sec-h">Your topics</h2>
-    <div class="tiles" id="tiles" role="group" aria-label="Your topics"></div>
-    <h2 class="sec-h">Saved for later</h2>
+  <section class="sec" id="sec-saved" aria-label="Saved">
+    <h2 class="sec-h">Saved</h2>
+    <h3 class="sec-sub">Videos for later</h3>
     <div class="saved" id="saved"></div>
-    <h2 class="sec-h">References</h2>
+    <h3 class="sec-sub">References</h3>
     <div class="refs" id="refs"></div>
   </section>
   <div class="lib-tabs-slot"></div>

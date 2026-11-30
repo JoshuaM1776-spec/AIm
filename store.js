@@ -272,7 +272,7 @@ function summary(p, state) {
     usedSec: Math.round(p.usedSec || 0), videos: (p.videos || []).length, searches: (p.searches || []).length,
     outcome: p.outcome || null, last: p.last || null, study: studyProgress(p), notes: p.notes || "", elsewhere: !!p.elsewhere, recent: recentVideos(p), trail: searchTrail(p),
     exploring: !!p.learn, subject: aimSubject(p), kind: p.librarian?.kind || p.kind || null, keep: !!p.keep, goal: isAim(p), challenge: p.challenge ? { title: p.challenge.title, kind: p.challenge.kind, status: p.challenge.status, minutes: p.challenge.minutes } : null, suggestion: isAim(p) ? null : suggestGoal(p.text),
-    practice: p.practice ? { title: p.practice.title, tried: !!p.practice.triedAt } : null,
+    practice: p.practice ? { title: p.practice.title, tried: !!p.practice.triedAt } : null, plan: p.pathRef?.id || null,
     understanding: p.map?.parts?.length ? { parts: p.map.parts.map(x => ({ title: x.title, status: x.status })), ready: mapReady(p.map), solid: p.map.synthesis?.verdict === "solid" } : null };
 }
 
@@ -534,7 +534,7 @@ async function pathsView() {
     const lessons = p.lessons || [], cur = lessons.find(l => l.status === "active") || lessons.find(l => l.status === "new");
     const wk = pathWeekView(p, aims);
     return { id: p.id, interest: p.interest, goal: p.goal, planned: !!p.plan, title: p.plan?.title || p.goal, progress: p.plan ? pathProgress(p) : null,
-      subject: aimSubject({ text: `${p.interest} ${p.goal}` }).id, lesson: cur ? { n: lessons.indexOf(cur) + 1, title: cur.title } : null,
+      subject: aimSubject({ text: `${p.interest} ${p.goal}` }).id, subjectName: aimSubject({ text: `${p.interest} ${p.goal}` }).name, lesson: cur ? { n: lessons.indexOf(cur) + 1, title: cur.title } : null,
       week: p.week || null, today: wk?.today || null, next: wk?.next || null };
   });
 }

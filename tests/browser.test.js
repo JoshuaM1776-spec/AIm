@@ -749,28 +749,24 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
     (await all.getAttribute(".aim-card:has-text('Study for my biology exam') .cover", "aria-label")) === "Science" &&
     (await all.textContent(".aim-card:has-text('Study for my biology exam') .aim-card-title")) === "Study for my biology exam" &&
     (await all.textContent(".aim-card:has-text('Study for my biology exam') .where")).startsWith("Set aside") && !(await all.$("#list .book, .plank")));
-  step("the Library (0.74): My Library, Learning Plans and Collections; My Library is open",
-    (await all.$$eval(".hub-card b", b => b.map(x => x.textContent).join())) === "My Library,Learning Plans,Collections" &&
-    (await all.getAttribute(".hub-card[data-sec='aims']", "aria-selected")) === "true" && !(await all.isVisible("#sec-collections")) &&
-    (await all.$$eval(".hub-card .hub-d", b => b.map(x => x.textContent).join("|"))) === "Videos, notes, and ideas you've built|Your goals, challenges, and progress|Curated topics and saved resources");
-  await all.click(".hub-card[data-sec='collections']");
-  await all.waitForSelector("#tiles .tile");
-  const firstTile = (await all.textContent("#tiles .tile .tile-name")).trim();
-  await all.click("#tiles .tile >> nth=0");
-  await all.waitForSelector("#filter:not([hidden])");
-  step("Collections: your subjects as picture tiles; one shows only its books", await all.isVisible("#sec-aims") &&
-    (await all.textContent("#filter")).includes(`Only ${firstTile}`) && (await all.$$("#list .aim-card .cover")).length >= 1, firstTile);
-  await all.click("#filter button");
-  await all.click(".hub-card[data-sec='plans']");
-  await all.waitForSelector("#plans .plan, #plans .plans-empty");
-  step("Learning Plans: your paths, each opening its whole plan", (await all.textContent("#plans")).includes("Aviation") &&
-    (await all.getAttribute("#plans .plan", "href")).startsWith("path.html?id=") && all.url().endsWith("#plans"));
-  await all.click(".hub-card[data-sec='aims']");
+  step("the Library (0.85): one page, your learning (plans and aims together) then Saved; no parts to switch between",
+    !(await all.$(".hub-card, #sec-collections, #sec-plans")) && await all.isVisible("#sec-learning") && await all.isVisible("#sec-saved") &&
+    (await all.textContent("#sec-saved")).includes("Videos for later") && (await all.textContent("#sec-saved")).includes("References"));
+  const planCard = await all.$("#list .plan-card");
+  step("a learning plan is a card in the same list, first, opening its whole plan", !!planCard && (await planCard.textContent()).includes("Learning plan · Aviation") &&
+    (await planCard.getAttribute("href")).startsWith("path.html?id=") && (await all.$eval("#list .aim-card", n => n.classList.contains("plan-card"))));
+  await all.waitForSelector("#subjects:not([hidden]) button");
+  const chip = all.locator("#subjects button >> nth=1");
+  const chipName = (await chip.textContent()).replace(/\d+$/, "").trim();
+  await chip.click();
+  step("subjects are chips: one shows only its plans and aims", (await chip.getAttribute("aria-pressed")) === "true" &&
+    (await all.$$eval("#list .aim-card:not(.new-aim) .aim-card-subject", ns => ns.map(n => n.textContent))).every(t => t.includes(chipName)), chipName);
+  await all.click("#subjects button:text-is('All subjects')");
   await all.fill("#search", "truck");
   step("search the library", (await all.$$("#list .aim-card .cover")).length === 1);
   await all.fill("#search", "");
-  await all.click("#tabs button:has-text('Completed')");
-  step("Completed shows only finished aims", !(await all.textContent("#list")).includes("Study for my biology exam") && (await all.textContent("#list")).includes("learn to sharpen a chisel"));
+  await all.click("#tabs button:has-text('Done')");
+  step("Done shows only finished plans and aims", !(await all.textContent("#list")).includes("Study for my biology exam") && (await all.textContent("#list")).includes("learn to sharpen a chisel"));
   if (process.env.SHOTS) { await all.click("#tabs button:has-text('All')"); await all.setViewportSize({ width: 1200, height: 860 }); await all.screenshot({ path: `${process.env.SHOTS}/library.png` }); }
   await all.click("#tabs button:has-text('All')");
   await all.click(".aim-card:has-text('Study for my biology exam')");
@@ -850,11 +846,11 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
     const lib = await ctx.newPage();
     await lib.goto(`chrome-extension://${extId}/targets.html#collections`);
     await lib.waitForSelector("#saved .saved-item");
-    step("the Library's Collections: your saved videos too, newest first, and your references", (await lib.$$eval("#saved .saved-item .t", ns => ns.map(n => n.textContent).join())) === "Saved two,Saved one" &&
+    step("the Library's Saved: your saved videos, newest first, and your references", (await lib.$$eval("#saved .saved-item .t", ns => ns.map(n => n.textContent).join())) === "Saved two,Saved one" &&
       (await lib.textContent("#refs")).includes("Add a reference"));
     await lib.fill("#search", "one");
     await lib.waitForFunction(() => document.querySelectorAll("#saved .saved-item").length === 1);
-    step("the search above the cards searches the open part", (await lib.textContent("#saved .saved-item .t")) === "Saved one");
+    step("the search covers the whole Library", (await lib.textContent("#saved .saved-item .t")) === "Saved one");
     await lib.close();
   }
   step("Break: Saved for later, newest first", (await p.$$eval(".wp-home-saved .wp-mini-play", ns => ns.map(n => n.title).join())) === "Saved two,Saved one");
