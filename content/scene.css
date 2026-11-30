@@ -242,7 +242,6 @@ html.wp-scene-on .wp-dropdown { border: 1px solid var(--sc-edge); background: va
 .wp-wk-facts > span { display: inline-flex; align-items: center; gap: 7px; }
 .wp-wk-facts svg { width: 1.3em; height: 1.3em; color: #f6dfbd; }
 .wp-wk-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; }
-.wp-scene .wp-wk-more { padding: 0; font-size: 14px; }
 .wp-wk-details { display: flex; flex-direction: column; gap: 16px; margin-top: clamp(12px, 1.2vw, 16px); padding-top: clamp(12px, 1.2vw, 16px); border-top: 1px solid rgba(255, 255, 255, .16); }
 .wp-wk-familiar { display: flex; flex-direction: column; gap: 12px; align-self: stretch; }
 .wp-wk-familiar-head { display: flex; flex-direction: column; gap: 4px; }
@@ -282,8 +281,29 @@ html.wp-scene-on .wp-dropdown { border: 1px solid var(--sc-edge); background: va
   font-size: 14px; color: #f6dfbd; }
 
 /* Under the card: a slim search, and where you left off. */
-.wp-home-under { display: flex; align-items: center; gap: 12px; width: min(920px, 100%); flex-wrap: wrap; }
-.wp-scene .wp-home-under .wp-home-search { flex: 1 1 360px; width: auto; height: 50px; }
+/* Home (0.83): a question, the search, and two ways in under it. */
+.wp-scene-main.wp-home-main { margin-top: clamp(48px, 18vh, 210px); gap: clamp(18px, 2.4vh, 28px); }
+.wp .wp-home-main .wp-scene-title { font-size: clamp(30px, 3.4vw, 54px); }
+.wp-home-under { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(760px, 100%); }
+.wp-home-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wp .wp-home-chips .wp-home-chip { width: 100%; height: 60px; min-width: 0; justify-content: flex-start; }
+.wp-home-chips .wp-home-chip > span:not(.wp-home-weekly-pic):not(.wp-icon) { flex: 1; min-width: 0; max-width: none; text-align: left; }
+.wp .wp-home-weekly { border-color: var(--sc-copper-edge); padding-left: 10px; position: relative; }
+.wp-home-weekly-pic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #2a2838 center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.wp-home-weekly-text { display: flex; flex-direction: column; gap: 2px; }
+.wp-home-weekly-text b { font: 600 15px/1.2 var(--sc-sans); color: #fbf3e8; }
+.wp-home-weekly-text small { font-size: 13px; line-height: 1.25; color: var(--sc-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-home-weekly-new { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sc-copper); box-shadow: 0 0 0 3px rgba(244, 150, 72, .22); }
+@media (max-width: 640px) { .wp-home-chips { grid-template-columns: 1fr; } }
+/* The challenge's own page (0.83): the card full size, with a way back to Home. */
+.wp-wk-page { display: flex; justify-content: center; width: 100%; }
+.wp-wk-page .wp-wk-card { position: relative; width: min(1040px, 100%); padding: clamp(16px, 1.6vw, 24px); }
+.wp-wk-page .wp-wk-top { grid-template-columns: clamp(180px, 32%, 360px) minmax(0, 1fr); }
+.wp-wk-page .wp-wk-pic { min-height: clamp(180px, 18vw, 300px); }
+.wp-wk-page .wp-wk-body { padding-right: clamp(48px, 4vw, 64px); }
+.wp .wp-wk-page .wp-wk-title { font-size: clamp(26px, 2.9vw, 44px); }
+.wp-wk-page .wp-wk-premise { -webkit-line-clamp: unset; display: block; font-size: clamp(15px, 1.25vw, 18px); }
+.wp-scene .wp-home-under .wp-home-search { flex: none; width: 100%; height: 56px; box-sizing: border-box; }
 .wp-scene .wp-home-under .wp-home-input { font-size: 16px; }
 .wp-scene .wp-home-under .wp-home-go { width: 38px; height: 38px; }
 .wp-scene .wp-home-under .wp-home-search-icon svg { width: 22px; height: 22px; }

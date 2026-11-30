@@ -316,10 +316,10 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("early hide hands over to the card", await p.evaluate(() =>
     !document.documentElement.classList.contains("wp-boot") && document.documentElement.classList.contains("wp-home")));
   const sceneImg = () => p.evaluate(() => getComputedStyle(document.querySelector("#wp-home .wp-scene-bg")).backgroundImage);
-  await p.waitForFunction(() => document.querySelector("#wp-home .wp-wk-title")?.textContent === "A Resilient Water System", null, { timeout: 5000 }).catch(() => {});
-  step("homepage (0.76): Home, Break and Library at the top, this week's challenge (0.82.1: with no server here, Aim's first story, built in, with its picture), then the search and Learning plans",
-    (await text("#wp-home .wp-wk-title")) === "A Resilient Water System" && (await text("#wp-home .wp-wk-card")).includes("Accept Challenge") &&
-    (await p.$eval("#wp-home .wp-wk-pic", n => n.style.backgroundImage)).includes("scenes/weekly/water-system.jpg") &&
+  await p.waitForFunction(() => document.querySelector("#wp-home .wp-home-weekly")?.textContent.includes("A Resilient Water System"), null, { timeout: 5000 }).catch(() => {});
+  step("homepage (0.83): Home, Break and Library at the top, What are you here for?, the search, then Learning plans and the Weekly Challenge (with no server here, Aim's first story, built in, with its picture)",
+    (await text("#wp-home .wp-scene-title")) === "What are you here for?" && (await text("#wp-home .wp-home-weekly")).includes("A Resilient Water System") &&
+    (await p.$eval("#wp-home .wp-home-weekly-pic", n => n.style.backgroundImage)).includes("scenes/weekly/water-system.jpg") && !(await p.$("#wp-home .wp-wk-card")) &&
     (await p.getAttribute("#wp-home .wp-home-input", "placeholder")) === "Search for videos, topics, or anything you want to learn…" && !card0.includes("Search YouTube") &&
     (await p.$$eval("#wp-home .wp-scene-tab", b => b.map(x => x.textContent).join())) === "Home,Break,Library" && !!(await p.$("#wp-home .wp-scene-tab.on:has-text('Home')")) &&
     (await text("#wp-home .wp-home-continue")) === "Learning plans" && !(await p.$("#wp-home .wp-home-daily")) &&
@@ -513,15 +513,15 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("Done is one tap; a light card follows at the top of the homepage card: time, found it?, and a way back in", !(await p.$(".wp-done-dialog")) &&
     ["min on Learn how sourdough", "Found what you needed?", "Yes", "Partly", "Not done? Pick it back up"].every(t => endText.includes(t)), endText.slice(0, 160));
   if (process.env.SHOTS) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SHOTS}/after-done.png` }); }
-  step("the card sits on the homepage, above this week's challenge, covering nothing", await p.evaluate(() => {
-    const end = document.querySelector(".wp-home-end").getBoundingClientRect(), h = document.querySelector(".wp-wk-card").getBoundingClientRect();
+  step("the card sits on the homepage, above the question and the search, covering nothing", await p.evaluate(() => {
+    const end = document.querySelector(".wp-home-end").getBoundingClientRect(), h = document.querySelector("#wp-home .wp-scene-titlerow").getBoundingClientRect();
     return end.bottom <= h.top && !document.querySelector(".wp-notice");
   }));
   await p.click('.wp-home-end .wp-end-rate button:text-is("Yes")');
   await p.waitForTimeout(400);
   step("answering is quiet: the card says thanks in place", (await text(".wp-home-end")).includes("Nice work"));
   await p.click('.wp-home-end [aria-label="Dismiss"]');
-  step("dismissing it leaves the homepage card as usual", !(await p.$(".wp-home-end")) && !!(await p.$("#wp-home .wp-wk-card")));
+  step("dismissing it leaves the homepage as usual", !(await p.$(".wp-home-end")) && !!(await p.$("#wp-home .wp-home-weekly")));
   await aimMenu();
   await p.click('.wp-dropdown .wp-dd-actions button:text-is("Set aim")');
   await p.waitForSelector(".wp-dialog .wp-recent", { timeout: 3000 });
@@ -965,7 +965,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("what you watched isn't offered again, and a channel you took out is gone", !exIds3.includes("tbobvid1") && !exIds3.some(id => id.startsWith("numb")), exIds3.join());
   await p.click("#wp-home .wp-scene-tab:has-text('Home')");
   await p.waitForFunction(() => !document.querySelector("#wp-home .wp-explore-head"));
-  step("Home returns to this week's challenge", !!(await p.$("#wp-home .wp-wk-card")) && (await p.getAttribute("#wp-home", "data-view")) === "home");
+  step("Home returns to the search and its two ways in", !!(await p.$("#wp-home .wp-home-weekly")) && (await p.getAttribute("#wp-home", "data-view")) === "home");
   await sw.evaluate(() => serial(async () => { await startPurpose({ text: "fix a leaky faucet" }); }));
   await p.goto("https://www.youtube.com/");
   await p.waitForSelector("#wp-home .wp-home-continue");

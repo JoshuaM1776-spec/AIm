@@ -790,9 +790,9 @@ srv.weeklyDown = true;
 await sw.evaluate(() => chrome.storage.local.set({ weeklyCache: { week: wkWeekOf(localDay()), story: null, at: Date.now() - 10 * 60e3 } }));
 await yt.goto("about:blank");
 await yt.goto("https://www.youtube.com/");
-await yt.waitForFunction(() => document.querySelector("#wp-home .wp-wk-title")?.textContent === "A Resilient Water System", null, { timeout: 8000 });
+await yt.waitForFunction(() => document.querySelector("#wp-home .wp-home-weekly")?.textContent.includes("A Resilient Water System"), null, { timeout: 8000 });
 step("nothing published, the server failing, an empty answer kept from before: the box still shows the first story, with its picture",
-  (await yt.textContent("#wp-home .wp-wk-card")).includes("Accept Challenge") && (await yt.$eval("#wp-home .wp-wk-pic", n => n.style.backgroundImage)).includes("scenes/weekly/water-system.jpg"));
+  (await yt.$eval("#wp-home .wp-home-weekly-pic", n => n.style.backgroundImage)).includes("scenes/weekly/water-system.jpg"));
 srv.weeklyDown = false;
 await sw.evaluate(() => chrome.storage.local.remove("weeklyCache"));
 const wkEd = await ctx.newPage();
@@ -854,16 +854,19 @@ await wkEd.close();
 await sw.evaluate(() => chrome.storage.local.remove("weeklyCache"));
 await yt.goto("https://www.youtube.com/");
 await yt.bringToFront();
-await yt.waitForFunction(() => document.querySelector("#wp-home .wp-wk-title")?.textContent === "Water for the Valley", null, { timeout: 10000 });
-const wkClosed = (await yt.textContent("#wp-home .wp-wk-card")).replace(/\s+/g, " ");
-const wkBox = await yt.$eval("#wp-home .wp-wk-card", n => n.getBoundingClientRect().height);
-step("on YouTube: this week's challenge as published, compact (0.82.3): the picture, title, premise, facts, Accept Challenge and What you'll need",
-  ["Weekly Challenge", "Water for the Valley", "~200 people", "Accept Challenge", "What you'll need"].every(t => wkClosed.includes(t)) && !wkClosed.includes("Be familiar with") && !wkClosed.includes("The Impact") &&
-  wkBox < 300, `${Math.round(wkBox)}px ${wkClosed.slice(0, 200)}`);
-await yt.click("#wp-home .wp-wk-more");
+await yt.waitForFunction(() => document.querySelector("#wp-home .wp-home-weekly")?.textContent.includes("Water for the Valley"), null, { timeout: 10000 });
+const wkChip = (await yt.textContent("#wp-home .wp-home-weekly")).replace(/\s+/g, " ");
+step("Home (0.83): what you're here for, the search, and the Weekly Challenge as a button beside Learning plans, with a dot until you open it",
+  (await yt.textContent("#wp-home .wp-scene-title")) === "What are you here for?" && !(await yt.$("#wp-home .wp-wk-card")) && wkChip.includes("Weekly Challenge") &&
+  !!(await yt.$("#wp-home .wp-home-chips .wp-home-continue")) && !!(await yt.$("#wp-home .wp-home-weekly-new")), wkChip);
+if (process.env.SHOTS) await yt.screenshot({ path: `${process.env.SHOTS}/home-0.83.png` });
+await yt.click("#wp-home .wp-home-weekly");
+await yt.waitForSelector("#wp-home .wp-wk-page .wp-wk-card");
 const wkCardText = (await yt.textContent("#wp-home .wp-wk-card")).replace(/\s+/g, " ");
-step("What you'll need: what to be familiar with, the hints, and the impact",
-  ["Be familiar with", "Terrain & elevation", "you'll still discover and apply the details yourself", "The Impact", "Less"].every(t => wkCardText.includes(t)), wkCardText.slice(0, 200));
+step("its own page: the picture, title, premise and facts, Accept Challenge, what to be familiar with, and the impact",
+  ["Weekly Challenge", "Water for the Valley", "~200 people", "Accept Challenge", "Be familiar with", "Terrain & elevation", "you'll still discover and apply the details yourself", "The Impact"].every(t => wkCardText.includes(t)) &&
+  !!(await yt.$("#wp-home .wp-wk-card .wp-wk-pic")), wkCardText.slice(0, 200));
+if (process.env.SHOTS) await yt.screenshot({ path: `${process.env.SHOTS}/weekly-page.png` });
 step("each topic a row, its hints hidden until you ask for one (0.82.4)", (await yt.$$("#wp-home .wp-wk-trow")).length === 4 && !(await yt.$("#wp-home .wp-wk-hint")) &&
   (await yt.textContent("#wp-home .wp-wk-hint-count")).includes("0 of 10 hints revealed"));
 await yt.click("#wp-home .wp-wk-trow >> nth=0 >> .wp-wk-reveal");
@@ -880,6 +883,9 @@ if (process.env.SHOTS) await yt.screenshot({ path: `${process.env.SHOTS}/weekly-
 await yt.click("#wp-home .wp-wk-hint button >> nth=0");
 await yt.waitForURL(/search_query=flow%20rate%20unit%20conversion/);
 await yt.goto("https://www.youtube.com/");
+await yt.waitForSelector("#wp-home .wp-home-weekly");
+step("opened once, the dot is gone", !(await yt.$("#wp-home .wp-home-weekly-new")));
+await yt.click("#wp-home .wp-home-weekly");
 await yt.waitForSelector("#wp-home .wp-wk-accept");
 await yt.click("#wp-home .wp-wk-accept");
 await yt.waitForSelector("#wp-home .wp-wk-panel .wp-wk-num");
@@ -901,8 +907,12 @@ await yt.waitForSelector("#wp-home .wp-wk-ok");
 await yt.click("#wp-home .wp-wk-next-btn");
 await yt.waitForSelector("#wp-home .wp-wk-option");
 await yt.reload();
+await yt.waitForSelector("#wp-home .wp-home-weekly");
+const savedChip = await yt.textContent("#wp-home .wp-home-weekly");
+await yt.click("#wp-home .wp-home-weekly");
 await yt.waitForSelector("#wp-home .wp-wk-accept");
-step("a save point between chapters: the card picks up at chapter 3", (await yt.textContent("#wp-home .wp-wk-accept")).includes("Continue · Chapter 3 of 8"));
+step("a save point between chapters: the button says chapter 3, and the page picks up there", savedChip.includes("Chapter 3 of 8") &&
+  (await yt.textContent("#wp-home .wp-wk-accept")).includes("Continue · Chapter 3 of 8"), savedChip);
 await yt.click("#wp-home .wp-wk-accept");
 await yt.waitForSelector("#wp-home .wp-wk-option");
 await yt.click("#wp-home .wp-wk-team summary");
@@ -957,8 +967,8 @@ if (process.env.SHOTS) await yt.screenshot({ path: `${process.env.SHOTS}/weekly-
 const wkPlay = (await sw.evaluate(() => chrome.storage.local.get("weeklyPlay"))).weeklyPlay;
 step("kept in this browser: the playthrough, the narrator's feedback and the debrief", wkPlay.play.done && wkPlay.play.log.length === 8 && !!wkPlay.feedback.pipe?.said && !!wkPlay.debrief?.summary);
 await yt.click("#wp-home .wp-scene-x");
-await yt.waitForSelector("#wp-home .wp-wk-accept");
-step("back on the card: See how it ended", (await yt.textContent("#wp-home .wp-wk-accept")).includes("See how it ended"));
+await yt.waitForSelector("#wp-home .wp-home-weekly");
+step("back on Home: the button says See how it ended", (await yt.textContent("#wp-home .wp-home-weekly")).includes("See how it ended"));
 // ---------- A lesson's challenge (0.70): a success condition decided up front, and a short plan ----------
 // Each lesson on a learning plan starts this way (Paths, below, picks one from a plan).
 const LIFT = { title: "How can an airplane fly upside down?", kind: "investigate", minutes: 15, difficulty: "intro", why: "Lift isn't only about the wing's shape.",
@@ -1273,7 +1283,7 @@ await yt.waitForTimeout(300);
 let talkState = (await sw.evaluate(() => chrome.storage.local.get("talk"))).talk;
 step("Maybe later: it goes, and the next one waits twice as long", !(await yt.$(".wp-talk-offer")) && talkState.wait === 2 * 86400000);
 await yt.reload();
-await yt.waitForSelector("#wp-home .wp-wk-card");
+await yt.waitForSelector("#wp-home .wp-home-weekly");
 await yt.waitForTimeout(800);
 step("and it isn't offered again for this session", !(await yt.$(".wp-talk-offer")));
 // While watching: a video that connects to something you explained before.

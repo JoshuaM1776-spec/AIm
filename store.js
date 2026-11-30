@@ -636,10 +636,16 @@ async function weeklyCached() {
   const from = weeklyCache?.from || "week";
   // Nothing cached is never "fresh": an empty answer kept by an older version mustn't hold the box empty.
   const fresh = mine && !!weeklyCache.story && (from === "week" || Date.now() - (weeklyCache.at || 0) < 3600e3);
-  const { weeklyHints } = await chrome.storage.local.get("weeklyHints");
+  const { weeklyHints, weeklySeen } = await chrome.storage.local.get(["weeklyHints", "weeklySeen"]);
   const title = mine ? weeklyCache.story?.title : "";
   const hints = weeklyHints?.week === week && (!title || weeklyHints.title === title) ? weeklyHints.shown || {} : {};
-  return { week, fresh, from, story: mine ? weeklyCache.story || null : null, state: weeklyPlay?.week === week ? weeklyPlay : null, hints };
+  return { week, fresh, from, story: mine ? weeklyCache.story || null : null, state: weeklyPlay?.week === week ? weeklyPlay : null, hints, seen: weeklySeen === week };
+}
+// You've opened this week's challenge (0.83): Home's button drops its dot.
+async function weeklySeenSave(week) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(week || ""))) return { result: "invalid" };
+  await chrome.storage.local.set({ weeklySeen: week });
+  return { result: "applied" };
 }
 // The hints you've revealed on this week's story (0.82.4): for this browser only, never a score.
 async function weeklyHintsSave(week, title, shown) {

@@ -29,7 +29,8 @@ const wkMoney = n => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleSt
 // What's on screen: this week's story and your playthrough (or an editor's playtest of a draft), and
 // what the open chapter holds while you work on it (drafts survive a redraw).
 // revealed: how many of each topic's hints you've chosen to see this week ({ topic index: n }).
-let wk = { week: "", story: null, state: null, unavailable: false, playtest: false, details: false, revealed: {} };
+// seenWeek: the week whose challenge you've opened (Home's button has a dot until you have).
+let wk = { week: "", story: null, state: null, unavailable: false, playtest: false, revealed: {}, seenWeek: "" };
 let wkUi = {};
 const wkFresh = () => { wkUi = { picked: null, why: "", num: "", amounts: {}, error: "", asking: false, answer: "", data: false, waiting: "", debriefing: false, debriefFailed: false }; };
 wkFresh();
@@ -52,7 +53,7 @@ async function weeklyLoad() {
   if (location.hash === "#aim-weekly-playtest") {
     history.replaceState(null, "", "/");
     wkPlaytestLoad = send({ type: "weekly-playtest" }).then(t => {
-      if (t?.story) { wk = { ...wk, week: t.week, story: t.story, state: wkFits(t.story, t.state), playtest: true, revealed: {} }; wkFresh(); scene = { view: "home", panel: null }; }
+      if (t?.story) { wk = { ...wk, week: t.week, story: t.story, state: wkFits(t.story, t.state), playtest: true, revealed: {} }; wkFresh(); scene = { view: "home", panel: "weekly" }; }
     });
   }
   if (wkPlaytestLoad) await wkPlaytestLoad;
@@ -63,6 +64,7 @@ async function weeklyLoad() {
   // Never blank a story this week already has while the next one is fetched.
   const keep = !r.story && wk.story && wk.week === r.week && !wk.playtest ? wk.story : null;
   if (!wk.playtest && wk.hintsWeek !== r.week) { wk.revealed = r.hints || {}; wk.hintsWeek = r.week; } // once per week: a reveal still saving isn't undone
+  if (r.seen) wk.seenWeek = r.week;
   wk = { ...wk, week: r.week || "", story: r.story || keep, unavailable: !!r.unavailable,
     state: keep ? wk.state : wkLater(same ? wkFits(r.story, wk.state) : null, wkFits(r.story, r.state)) };
   if (!r.fresh) send({ type: "weekly-get" }).then(n => {
@@ -72,13 +74,33 @@ async function weeklyLoad() {
   });
 }
 // What the card shows, for renderHome's key.
-const wkStateKey = () => [wk.week, wk.story?.title || "", wk.state?.play?.chapter ?? "", wk.state?.play?.done ? "done" : "", wk.playtest, wk.unavailable].join(":");
+const wkStateKey = () => [wk.week, wk.story?.title || "", wk.state?.play?.chapter ?? "", wk.state?.play?.done ? "done" : "", wk.playtest, wk.unavailable, wk.seenWeek === wk.week].join(":");
+
+// ---------- Home's button (0.83): the challenge has its own page ----------
+// Beside Learning plans under the search: a crop of the story's picture, its title or where you are in
+// it, and a dot until you've opened this week's.
+function weeklyChip() {
+  const s = wk.story, p = wk.state?.play, at = s && p && wkProgress(s, p);
+  const sub = !s ? "On its way" : !p ? s.title : p.done ? `${s.title} · See how it ended` : `${s.title} · Chapter ${at.n} of ${at.of}`;
+  const fresh = !!s && !p && wk.seenWeek !== wk.week && !wk.playtest;
+  return el("button", { class: "wp-home-chip wp-home-weekly", onclick: openWeeklyPage, title: s ? `Weekly Challenge: ${s.title}` : "Weekly Challenge" },
+    s?.image ? el("span", { class: "wp-home-weekly-pic", style: `background-image: url("${wkImage(s.image)}")`, "aria-hidden": "true" }) : icon("sprout"),
+    el("span", { class: "wp-home-weekly-text" }, el("b", {}, "Weekly Challenge"), el("small", {}, sub)),
+    fresh ? el("i", { class: "wp-home-weekly-new", role: "img", "aria-label": "New this week" }) : null,
+    icon("right"));
+}
+function openWeeklyPage() {
+  if (wk.story && wk.seenWeek !== wk.week && !wk.playtest) { wk.seenWeek = wk.week; send({ type: "weekly-seen", week: wk.week }); }
+  scene.panel = "weekly";
+  renderHome();
+}
 
 // ---------- the card ----------
 function weeklyCard() {
   const s = wk.story;
   if (!s) {
     wkHost = el("section", { class: "wp-wk-card wp-wk-empty", "aria-label": "This week's challenge" },
+      el("button", { class: "wp-scene-x", "aria-label": "Back to Home", title: "Back to Home", onclick: closePanel }, icon("close")),
       el("div", { class: "wp-wk-body" },
         el("span", { class: "wp-wk-pill" }, icon("sprout"), "Weekly Challenge"),
         el("h1", { class: "wp-wk-title" }, "This week's challenge is on its way"),
@@ -89,10 +111,10 @@ function weeklyCard() {
   const p = wk.state?.play, at = p && wkProgress(s, p);
   const action = !p ? "Accept Challenge" : p.done ? "See how it ended" : `Continue · Chapter ${at.n} of ${at.of}`;
   const withHints = s.topics.filter(t => t.hints?.length);
-  // Compact on Home (0.82.3): the picture, the title, the premise and its facts, and Accept. What to be
-  // familiar with, its hints and the impact open under "What you'll need", so the card doesn't take the screen.
-  const more = s.topics.length || s.impact;
-  wkHost = el("section", { class: `wp-wk-card${wk.playtest ? " wp-wk-playtest" : ""}${wk.details ? " open" : ""}`, "aria-label": "This week's challenge" },
+  // Its own page (0.83): the picture, the title, the premise and its facts, Accept, then what to be
+  // familiar with (its hints revealed one at a time) and the impact.
+  wkHost = el("section", { class: `wp-wk-card${wk.playtest ? " wp-wk-playtest" : ""}`, "aria-label": "This week's challenge" },
+    el("button", { class: "wp-scene-x", "aria-label": "Back to Home", title: "Back to Home", onclick: closePanel }, icon("close")),
     wk.playtest ? el("div", { class: "wp-wk-banner" }, "Playtest of a draft. Only you see it, and it's kept apart from the real challenge.",
       el("button", { class: "wp-link", onclick: () => { wk = { ...wk, playtest: false, story: null, state: null, hintsWeek: "" }; renderHome(); } }, "End playtest")) : null,
     el("div", { class: "wp-wk-top" },
@@ -103,10 +125,8 @@ function weeklyCard() {
         el("p", { class: "wp-wk-premise" }, s.premise),
         s.facts.length ? el("div", { class: "wp-wk-facts" }, ...s.facts.map(f => el("span", {}, wkIcon(f.icon), f.text))) : null,
         el("div", { class: "wp-wk-actions" },
-          el("button", { class: "wp-wk-accept", onclick: openWeekly }, action, icon("right")),
-          more ? el("button", { class: "wp-link wp-wk-more", "aria-expanded": String(!!wk.details), onclick: () => { wk.details = !wk.details; wkRedraw(); } },
-            wk.details ? "Less" : "What you'll need") : null))),
-    !wk.details ? null : el("div", { class: "wp-wk-details" },
+          el("button", { class: "wp-wk-accept", onclick: openWeekly }, action, icon("right"))))),
+    !s.topics.length && !s.impact ? null : el("div", { class: "wp-wk-details" },
         s.topics.length ? wkFamiliar(s, withHints) : null,
         s.impact ? el("div", { class: "wp-wk-impact" }, el("span", { class: "wp-wk-impact-label" }, icon("impact"), "The Impact"), el("span", { class: "wp-wk-impact-text" }, s.impact)) : null));
   return wkHost;

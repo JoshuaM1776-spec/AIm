@@ -95,6 +95,7 @@ const writes = {
   "talk-offered": m => talkOffered({ aimId: m.aimId, answer: m.answer }),
   "talk-marks": m => talkMarks(m.aimId, m.marks),
   "path-week": m => pathWeekSet(String(m.id || ""), m.week || null),
+  "weekly-seen": m => weeklySeenSave(m.week),
   "weekly-hints-save": m => (m.playtest ? { result: "applied" } : weeklyHintsSave(m.week, m.title, m.shown)),
   "lesson-step": m => lessonStep(String(m.aimId || ""), m.index, { note: m.note, skip: m.skip === true }),
   "talk-verdict": m => talkVerdict(m.aimId, m.verdict),
