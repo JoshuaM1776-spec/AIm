@@ -157,8 +157,8 @@ async function render() {
   data ||= await send({ type: "targets" });
   const list = document.getElementById("list");
   if (!data) { list.replaceChildren(node("p", { className: "error", textContent: "Couldn't load your library. Reload this page." })); return; }
-  // Only goals become books (0.67): searches and quick answers ("how do I change a tire", "roman
-  // empire") stay off the shelf until you make one an aim (docs/SPEC.md §3; isAim in store.js).
+  // Only goals are kept as aims (0.67): searches and quick answers ("how do I change a tire", "roman
+  // empire") stay out of the Library until you make one an aim (docs/SPEC.md §3; isAim in store.js).
   const book = t => t.goal;
   const quick = [data.current, ...data.paused, ...data.completed].filter(t => t && !book(t));
   const live = [data.current, ...data.paused].filter(t => t && book(t));
@@ -172,20 +172,23 @@ async function render() {
   const q = query.trim().toLowerCase();
   const shown = groups[tab].filter(t => !q || t.text.toLowerCase().includes(q) || t.subject?.name.toLowerCase().includes(q));
   list.replaceChildren(...[
-    ...shown.map(t => node("div", { className: "slot" },
-      node("button", { type: "button", title: `Open “${t.text}”`, onclick: () => (location.href = `aim.html?id=${encodeURIComponent(t.id)}`) }, cover(t)),
-      node("div", { className: "plank" }),
-      node("span", { className: "where", textContent: where(t) }))),
-    q || tab === "completed" ? null : node("div", { className: "slot" },
-      node("a", { className: "new-book", href: "https://www.youtube.com/" }, node("b", { textContent: "+ New aim" }), "Start something new on YouTube"),
-      node("div", { className: "plank" })),
+    // Each aim a card (0.84): its cover, its subject, its name in full, and where it stands.
+    ...shown.map(t => node("a", { className: `aim-card${t.state === "completed" ? " done" : ""}`, href: `aim.html?id=${encodeURIComponent(t.id)}`, title: `Open “${t.text}”` },
+      cover(t),
+      node("span", { className: "aim-card-text" },
+        node("span", { className: "aim-card-subject", textContent: t.subject?.name || "Learning" }),
+        node("b", { className: "aim-card-title", textContent: t.text }),
+        node("span", { className: "where", textContent: where(t) })))),
+    q || tab === "completed" ? null : node("a", { className: "aim-card new-aim", href: "https://www.youtube.com/" },
+      node("span", { className: "new-aim-plus", textContent: "+" }),
+      node("span", { className: "aim-card-text" }, node("b", { className: "aim-card-title", textContent: "New aim" }), node("span", { className: "where", textContent: "Start something new on YouTube" }))),
     shown.length ? null : node("p", { className: "empty-tab", textContent: q ? `Nothing in your library matches “${query}”.`
       : { all: "Your library is empty. Search on YouTube, and your search becomes your first aim.", progress: "Nothing in progress.", completed: "Finished aims show up here." }[tab] })].filter(Boolean));
   // Quick answers, kept off the shelf: listed, with a way to put any of them in the library.
   const qa = document.getElementById("quick");
   qa.hidden = !quick.length || !!q;
   qa.replaceChildren(node("summary", { textContent: `Searches and quick answers · ${quick.length}` }),
-    node("p", { className: "muted", textContent: "What you searched for without a goal stays off the shelf. Working toward one of them? Make it an aim: it becomes a book." }),
+    node("p", { className: "muted", textContent: "What you searched for without a goal stays out of the Library. Working toward one of them? Make it an aim, and it joins your aims." }),
     ...quick.slice(0, 20).map(t => {
       const row = node("div", { className: "qa" },
         node("a", { href: `aim.html?id=${encodeURIComponent(t.id)}`, textContent: t.text }),

@@ -406,7 +406,7 @@ From a cloud session, the environment must allow `*.youtube.com`, `*.ytimg.com`,
 - [ ] Under the title, three separate counts: videos watched (and minutes), ideas explained in your own words, things you tried (practice and scenarios). Watching never counts as understanding.
 - [ ] Learn, Explain and Apply each show this aim's real next step (the next part to explore, talking it through or putting it together, the practice or a scenario), with one marked "Next for this aim".
 - [ ] Chapters are divided by a rule with a small brass mark, not boxes. Notes are lined like paper. Dark mode reads well.
-- [ ] A finished book has a small gilt star on its spine, on the shelf and on its page.
+- [ ] A finished aim's cover has a small check in its corner, in the Library and on its page.
 
 ### 56. The aim panel on YouTube (0.63)
 - [ ] Watching a video for an aim: the top of YouTube's sidebar shows Aim's panel: your aim with how far you've got (parts explained, or study topics checked; otherwise how many videos you've watched, never a progress bar for watching), then Learn, Explain and Apply, one marked Next, then Notes, Library and Save. More from your search is folded in at the bottom (0.78: one panel, see §70).
@@ -426,7 +426,7 @@ From a cloud session, the environment must allow `*.youtube.com`, `*.ytimg.com`,
 - [ ] The welcome tour's last screen offers **Personalize your YouTube**; the library's header links Personalize and Your subscriptions. Every step can be skipped ("Skip for now" goes to YouTube).
 - [ ] Step 1: pick reasons (learning skills, exploring, solving problems, study, unwinding); several at once.
 - [ ] Step 2 without subscriptions: **Read my subscriptions** opens YouTube's channel list, reads it, and the page refreshes with them. With them: groups suggested at once in your browser (Aviation, Woodworking, History… and Unwinding for breaks), as cards with a name you can edit, a count, Learning or For breaks, and Keep. Open a card: tick channels in or out (a channel can be in two groups) and set each one Preferred, Normal or Exclude from learning. **+ New group**. Signed in: **Suggest better groups** (sends only channel names to Aim's AI) replaces them with the AI's groups and suggests first aims.
-- [ ] Step 3: two or three specific aims (the AI's, or yours), one marked Start with this. **Create aims**: they're books in the library (kept), the chosen one is current; the aim you had waits on the shelf. "Your library is ready" offers Start on YouTube.
+- [ ] Step 3: two or three specific aims (the AI's, or yours), one marked Start with this. **Create aims**: they're aims in the Library (kept), the chosen one is current; the aim you had waits on the shelf. "Your library is ready" offers Start on YouTube.
 - [ ] Afterwards: preferred channels lead the librarian's picks and the panel's Up next ("From …, one of your preferred channels"); excluded ones are never suggested; on search results with picks from your channels, filter **All worthwhile sources / My preferred channels / Other perspectives**. Your YouTube subscriptions themselves never change.
 
 ### 59. TeachBack with one student, spaced review, four places (0.66)
@@ -445,7 +445,7 @@ The librarian part needs the server redeployed.
 - [ ] Say a goal on the homepage ("I want to learn automotive maintenance", "Fix my truck's AC", "Study for my biology exam", "Learn to sharpen my chisels"): it's an aim from the start, a book on the shelf. Signed in, the librarian names learning and projects as goals ("Understand why the Western Roman Empire fell"); a single question ("why is the sky blue?") or a bare topic stays a search.
 - [ ] Watch three videos on a search, or come back to it another day: the panel asks "Make it an aim?" with a goal to edit ("Understand roman empire", "Learn to cut dovetails"). **Make it an aim** puts it on the shelf under that name; **Not now** waits two days; **Just searching** doesn't ask again for that search. Typing in the box survives the panel redrawing.
 - [ ] Any time: the menu's "Working toward something? Make it an aim", **Make it an aim** next to the search on results pages, the library's Searches list, or the aim page's "This is a search, not an aim yet".
-- [ ] An aim's page has "Not really a goal? Take it off the shelf"; it moves to Searches.
+- [ ] An aim's page has "Not really a goal? Move it to Searches"; it moves to Searches.
 - [ ] Aims from before 0.67 stay on the shelf if they were learning or a project, or have real work behind them (three videos, 20 minutes, a map, notes, practice); bare searches with little behind them move to Searches. Nothing is deleted.
 
 ### 61. Getting started is one conversation (0.68)
@@ -497,7 +497,7 @@ Needs a signed-in account and the server redeployed to draft paths.
 - [ ] YouTube's homepage: mountains at dawn, navy glass, bold sans titles (Home's card is the Weekly Challenge since 0.76).
 - [ ] Break: a lake at dawn. **5 Minutes · 15 Minutes · 30 Minutes** as cards (15 picked to start; longer than today's leisure left can't be picked), then **Start Break**, a Custom length, and further down "Or explore something new" and Saved for later. Breaks everywhere offer 5, 15 and 30 minutes.
 - [ ] Library (0.74.1): a lantern-lit cabin, "Library", "Your personal collection of ideas, lessons, and challenges.", the search (it searches whichever part is open), then **My Library** (the shelf, with All/In progress/Completed), **Learning Plans** (your paths, each with its lesson and percent, opening its whole plan) and **Collections** (your topics as picture tiles, a tile showing that subject's books in My Library; your videos saved for later, watching one a one-video break, with × to remove; and your references). Your aims and Learning record tabs are at the bottom.
-- [ ] Aim's other pages and the toolbar popup: the same navy and copper colors and bold headings; book covers keep their serif.
+- [ ] Aim's other pages and the toolbar popup: the same navy and copper colors and bold headings; covers are clean tiles in the subject's color (0.84).
 - [ ] The pictures are sharp all the way across (0.74.2): mountains behind Home, the lake behind Break, the cabin behind the Library and Aim's other pages.
 
 ### 68. The Weekly Challenge (0.76)
@@ -563,7 +563,7 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] Break is a coffee cup: the Break tab on YouTube's homepage, and Take a Break in the toolbar popup.
 - [ ] Continue Learning: an aim with no video yet shows its subject's picture, the same as its book in the Library.
 - [ ] Beside a lesson's video, while "Before you watch" is open, the next step waits as one line ("Next · Read · On lift"); save or skip the guess and its card opens.
-- [ ] The Library: My Library, Learning Plans and Collections are a slim row of tabs over the shelf.
+- [ ] The Library: My Library, Learning Plans and Collections are a slim row of tabs over your aims.
 - [ ] The toolbar popup and YouTube's Aim menu: **Change** on the aim card is the one way to change your aim (no second "Change my aim" link).
 
 ## Known issues (not regressions)
@@ -658,6 +658,7 @@ Needs a signed-in account and the server redeployed.
 - [ ] Popup: your aim with its book (as on the library shelf), Resume / Done, and tiles for **Take a Break**, **Librarian** (signed in; opens the conversation on your YouTube tab) and **My Library**. With a time limit: "Session · 32 of 90 minutes" and a bar.
 - [ ] Talking it through: sometimes, after you reply, the librarian suggests a video ("A visual explanation", "A simpler explanation", "A different perspective", "Going deeper") with why. The card is a real video (YouTube's top result for its search). Clicking it plays it as part of your aim. It never says it will draw or show something itself.
 
-### 47. Book covers (0.57.1)
-- [ ] The library is a bookcase: dark wood, each row of books on a plank. Covers are clothbound: woven texture, a spine with raised bands, a double gilt frame, the subject in small capitals between rules, the name in gold serif type, and an engraved emblem (the Colosseum for history, an atom for science, a hand plane for craft, a column for leadership, an open book, a seedling…).
-- [ ] Long names fit (a smaller size), and so does a single long word. The aim page's large cover and the popup's small one match.
+### 47. Covers (0.84; books until then)
+- [ ] The Library is a grid of cards: each aim's cover (a rounded tile in its subject's color with its emblem, a slim bar for how far along, a check when it's done), its subject in small capitals, its name in full, and where it stands. **New aim** is a dashed card at the end. No shelf, no planks, no book spines.
+- [ ] The same cover, larger, on an aim's page; smaller in the toolbar popup, YouTube's Aim menu and Change my aim, always with the name beside it as text. Related aims on an aim's page show the cover and the name.
+- [ ] The website's library section shows four aims the same way.

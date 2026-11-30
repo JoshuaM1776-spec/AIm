@@ -107,11 +107,13 @@ section { padding: 72px 0; }
 .btn.wide { width: 100%; cursor: default; }
 .panel-mock .links { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; color: var(--muted); }
 
-/* The shelf: real covers, drawn by covers.js */
-.shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 22px 22px 0; border-radius: 12px;
-  background: linear-gradient(#3a2a1c, #2a1d13); box-shadow: inset 0 2px 10px rgba(0, 0, 0, .45); }
-.shelf::after { content: ""; grid-column: 1 / -1; height: 14px; margin: 0 -22px; border-radius: 0 0 12px 12px; background: linear-gradient(#8a6040, #5b3d26); }
-@media (max-width: 520px) { .shelf { grid-template-columns: repeat(2, 1fr); } }
+/* A few aims as the Library shows them (0.84): real covers, drawn by covers.js. */
+.shelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0; }
+@media (max-width: 520px) { .shelf { grid-template-columns: 1fr; } }
+.shelf .aim-card { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; border: 1px solid var(--card-border, rgba(0, 0, 0, .1)); background: var(--surface, #fff); }
+.shelf .aim-card span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.shelf .aim-card small { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #666); }
+.shelf .aim-card b { font-size: 15px; line-height: 1.3; }
 
 /* Homeschool: a parent's approved week, and the student's day */
 .hs-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 22px; }

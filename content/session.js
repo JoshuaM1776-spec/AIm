@@ -280,7 +280,7 @@ function openPivotDialog(prefill = "", { afterConfirm = null, video = null } = {
   setTimeout(() => (fresh ? input : switchBox.querySelector("button") || input).focus(), 50);
 }
 
-// Set-aside aims to switch to, newest first, with their books, as on the library's shelf.
+// Set-aside aims to switch to, newest first, with their covers, as in the Library.
 async function fillSwitchList(box) {
   const d = await send({ type: "targets" });
   const list = (d?.paused || []).filter(a => a.id !== purpose?.id);

@@ -1,6 +1,6 @@
 // Aim's website: points the download buttons at the Chrome Web Store once there's a listing
-// (config.js), shows the Plus price and contact address when set, and draws the library shelf
-// with the extension's own book covers (assets/covers.js).
+// (config.js), shows the Plus price and contact address when set, and draws a few aims as the Library
+// does, with the extension's own covers (assets/covers.js).
 (() => {
   const C = window.AIM_SITE || {};
   for (const a of document.querySelectorAll("[data-get]")) {
@@ -30,6 +30,14 @@
       { text: "Why did the Roman Republic fall", subject: { id: "history", name: "History" } },
       { text: "Pass my biology exam", subject: { id: "science", name: "Science" }, state: "completed" }
     ];
-    shelf.append(...books.map(b => cover(b, "shelf")));
+    shelf.append(...books.map(b => {
+      const card = document.createElement("div");
+      card.className = "aim-card";
+      const text = document.createElement("span"), sub = document.createElement("small"), name = document.createElement("b");
+      sub.textContent = b.subject.name; name.textContent = b.text;
+      text.append(sub, name);
+      card.append(cover(b, "shelf"), text);
+      return card;
+    }));
   }
 })();

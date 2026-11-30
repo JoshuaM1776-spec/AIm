@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aim</title>
 <link rel="stylesheet" href="aim.css">
+<link rel="stylesheet" href="covers.css">
 <style>
   /* One aim, opened like a book: its cover and a ribbon of chapters on the left; on the right one
      continuous page with the title, where you are (watched, explained, done), the three things to do
@@ -92,10 +93,8 @@
     background-image: repeating-linear-gradient(transparent 0 23px, var(--divider) 23px 24px); resize: vertical; }
   .notes textarea:focus { box-shadow: none; outline: none; }
   .related { display: flex; gap: 18px; flex-wrap: wrap; }
-  .related a { width: 110px; text-decoration: none; color: var(--text); }
-  .related .book { width: 110px; }
-  .related .book-title { font-size: 13px; line-height: 16px; }
-  .related .book-subject { font-size: 7px; }
+  .related a { display: flex; align-items: center; gap: 10px; width: 220px; text-decoration: none; color: var(--text); font-size: 14px; line-height: 1.3; }
+  .related a span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   textarea.field { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--field-border); border-radius: 10px; padding: 10px 12px; resize: vertical; }
   @media (max-width: 960px) { .ways, .ledger { grid-template-columns: 1fr; } .ledger > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider); } }

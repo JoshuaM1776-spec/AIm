@@ -717,7 +717,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   const changeText = await text(".wp-change-dialog");
   step("Change my aim offers the aims you have (with their books), a new one, and the library", changeText.includes("Switch to one you have") &&
     changeText.includes("Fix my truck's AC") && changeText.includes("Start a new aim") && changeText.includes("Open my library") &&
-    !!(await p.$(".wp-switch-item .book")) && !/null|undefined/.test(changeText), changeText.slice(0, 200));
+    !!(await p.$(".wp-switch-item .cover")) && !/null|undefined/.test(changeText), changeText.slice(0, 200));
   const bioId = (await store()).purpose.id;
   await p.click(".wp-switch-item:has-text(\"Fix my truck's AC\")");
   await p.waitForFunction(() => !document.querySelector(".wp-change-dialog"));
@@ -739,14 +739,16 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("Library opens in the same tab, like a place", p.url().endsWith("/targets.html"));
   const all = await ctx.newPage();
   await all.goto(`chrome-extension://${extId}/targets.html`);
-  await all.waitForSelector("#list .book");
+  await all.waitForSelector("#list .aim-card .cover");
   const allText = await all.textContent("main");
-  step("Your library: every aim as a book, set-aside and finished ones too, and a New aim at the end",
+  step("Your library (0.84): every aim as a card, set-aside and finished ones too, and a New aim at the end",
     allText.includes("Study for my biology exam") && allText.includes("learn to sharpen a chisel") && allText.includes("+ New aim") &&
-    (await all.textContent("#tabs")).replace(/\s+/g, "").startsWith("All") && (await all.$$("#list .book")).length >= 4, allText.slice(0, 200));
-  step("a book's cover: its subject, its name in a serif, and where it stands",
-    (await all.textContent(".slot:has-text('Study for my biology exam') .book-subject")) === "Science" &&
-    (await all.textContent(".slot:has-text('Study for my biology exam') .where")).startsWith("Set aside"));
+    (await all.textContent("#tabs")).replace(/\s+/g, "").startsWith("All") && (await all.$$("#list .aim-card .cover")).length >= 4, allText.slice(0, 200));
+  step("an aim's card: its cover in the subject's color, its subject, its name in full, and where it stands",
+    (await all.textContent(".aim-card:has-text('Study for my biology exam') .aim-card-subject")) === "Science" &&
+    (await all.getAttribute(".aim-card:has-text('Study for my biology exam') .cover", "aria-label")) === "Science" &&
+    (await all.textContent(".aim-card:has-text('Study for my biology exam') .aim-card-title")) === "Study for my biology exam" &&
+    (await all.textContent(".aim-card:has-text('Study for my biology exam') .where")).startsWith("Set aside") && !(await all.$("#list .book, .plank")));
   step("the Library (0.74): My Library, Learning Plans and Collections; My Library is open",
     (await all.$$eval(".hub-card b", b => b.map(x => x.textContent).join())) === "My Library,Learning Plans,Collections" &&
     (await all.getAttribute(".hub-card[data-sec='aims']", "aria-selected")) === "true" && !(await all.isVisible("#sec-collections")) &&
@@ -757,7 +759,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   await all.click("#tiles .tile >> nth=0");
   await all.waitForSelector("#filter:not([hidden])");
   step("Collections: your subjects as picture tiles; one shows only its books", await all.isVisible("#sec-aims") &&
-    (await all.textContent("#filter")).includes(`Only ${firstTile}`) && (await all.$$("#list .book")).length >= 1, firstTile);
+    (await all.textContent("#filter")).includes(`Only ${firstTile}`) && (await all.$$("#list .aim-card .cover")).length >= 1, firstTile);
   await all.click("#filter button");
   await all.click(".hub-card[data-sec='plans']");
   await all.waitForSelector("#plans .plan, #plans .plans-empty");
@@ -765,19 +767,19 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
     (await all.getAttribute("#plans .plan", "href")).startsWith("path.html?id=") && all.url().endsWith("#plans"));
   await all.click(".hub-card[data-sec='aims']");
   await all.fill("#search", "truck");
-  step("search the library", (await all.$$("#list .book")).length === 1);
+  step("search the library", (await all.$$("#list .aim-card .cover")).length === 1);
   await all.fill("#search", "");
   await all.click("#tabs button:has-text('Completed')");
   step("Completed shows only finished aims", !(await all.textContent("#list")).includes("Study for my biology exam") && (await all.textContent("#list")).includes("learn to sharpen a chisel"));
   if (process.env.SHOTS) { await all.click("#tabs button:has-text('All')"); await all.setViewportSize({ width: 1200, height: 860 }); await all.screenshot({ path: `${process.env.SHOTS}/library.png` }); }
   await all.click("#tabs button:has-text('All')");
-  await all.click(".slot:has-text('Study for my biology exam') button");
+  await all.click(".aim-card:has-text('Study for my biology exam')");
   await all.waitForSelector(".aim-head h1");
   const aimText = (await all.textContent("main")).replace(/\s+/g, " ");
   step("an aim's page: its book, where it stands, its key videos (where you stopped), notes and related aims",
     aimText.includes("Study for my biology exam") && aimText.includes("Set aside") && aimText.includes("Key videos") && aimText.includes("Video bio1") &&
     aimText.includes("Your notes") && aimText.includes("Related aims") &&
-    ["explored", "videos watched", "in your own words", "applied"].every(t => aimText.includes(t)) && !!(await all.$(".aim-side .book-large")) && !/undefined|null|NaN/.test(aimText), aimText.slice(0, 240));
+    ["explored", "videos watched", "in your own words", "applied"].every(t => aimText.includes(t)) && !!(await all.$(".aim-side .cover-large")) && !/undefined|null|NaN/.test(aimText), aimText.slice(0, 240));
   if (process.env.SHOTS) await all.screenshot({ path: `${process.env.SHOTS}/aim-page.png`, fullPage: true });
   await all.fill("#notes textarea", "Exam is Friday.");
   await all.click("#notes button:text-is('Save notes')");
@@ -809,7 +811,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("References: remove one, and its text goes too", !(await store()).references.length && !Object.keys(await store()).some(k => k.startsWith("ref:")));
   await refs.close();
   await all.goto(`chrome-extension://${extId}/targets.html`);
-  await all.waitForSelector("#list .book");
+  await all.waitForSelector("#list .aim-card .cover");
   const rec = await ctx.newPage();
   await rec.goto(`chrome-extension://${extId}/record.html`);
   await rec.waitForSelector("#record .totals");
@@ -831,7 +833,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
     !!(await optPage.$(".me-menu a[href='pathways.html']")) && await optPage.isChecked("#spacedReview"));
   await optPage.close();
   await rec.close();
-  await all.click(".slot:has-text(\"Fix my truck's AC\") button");
+  await all.click(".aim-card:has-text(\"Fix my truck's AC\")");
   await all.waitForSelector(".aim-head h1");
   await all.click(".aim-head button:text-is('Pick it up')");
   await all.waitForURL(/results\?search_query=truck/);
@@ -892,7 +894,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   {
     const lib = await ctx.newPage();
     await lib.goto(`chrome-extension://${extId}/targets.html`);
-    await lib.waitForSelector("#list .slot");
+    await lib.waitForSelector("#list .aim-card");
     const shelf = await lib.textContent("#list");
     step("a quick answer stays off the shelf, listed under Searches and quick answers with Make it an aim", !shelf.includes("how do I reset my router") &&
       (await lib.textContent("#quick")).includes("how do I reset my router") && !(await lib.$eval("#quick", n => n.hidden)));

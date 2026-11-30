@@ -48,7 +48,7 @@ try {
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     step(`${page}: no errors, and no sideways scrolling on a phone`, !errors.length && over <= 0, errors.join(" | ") || `${over}px wider`);
     if (page === "index.html") {
-      step("the shelf shows Aim's own book covers", (await p.$$("#shelf .book")).length === 4);
+      step("a few aims, as the Library shows them, with Aim's own covers", (await p.$$("#shelf .aim-card .cover")).length === 4);
       step("until there's a store listing, the buttons lead to the preview", (await p.getAttribute("a[data-get]", "href")) === "install.html" && (await p.textContent("a.btn.big")).includes("preview"));
       await p.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: 'window.AIM_SITE = { storeUrl: "https://chromewebstore.google.com/detail/aim/abc", plusPrice: "$6 a month", contactEmail: "hi@example.com" };' }));
       await p.reload();

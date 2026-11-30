@@ -78,14 +78,14 @@ On the server, `supabase/functions/ai/homeschool.ts` holds every rule (approval,
 | `popup.html/js` | Toolbar popup |
 | `record.html/js` | The learning record: totals, then each aim with its time, videos, study checks and projects; printable |
 | `channels.html/js` | Your channels: subscriptions sorted into Not sorted, Learn from (with your own topics), For breaks and Keep out, by tap or drag, with suggestions |
-| `targets.html/js` | Your library: every aim as a book (All, In progress, Completed, search, New aim) |
+| `targets.html/js` | Your library: every aim as a card with its cover (All, In progress, Completed, search, New aim) |
 | `aim.html/js` | One aim, opened like a book: the title, where you are (videos watched, ideas explained, things tried, kept apart), Learn / Explain / Apply with this aim's next step in each, then the chapters Learn, Understand (what it takes, Go deeper, what you've learned), Practice and Notes, with a ribbon of chapters beside the cover |
 | `scenario.html/js` | Scenarios (Aim Plus): medical, aviation or another emergency, as it unfolds from your references, with a drawn monitor, instrument panel or situation board, citations that open the passage, and a debrief (what was happening, why, what counteracts it); doses not in your references are removed on the server (`supabase/functions/ai/scenario.ts`) |
 | `deeper.js` | Go deeper (Aim Plus): a ladder of why, one level at a time, under a map part or a scenario debrief; kept with the aim (`supabase/functions/ai/deeper.ts`) |
 | `references.html/js` | Your references: protocols and course texts (uploaded or pasted, read in the browser), with level and region, kept in passages for scenarios; search shows what a scenario would read |
 | `content/steps.js` | A lesson's steps (0.79), each one way of learning: Watch, Read (a search of a trusted free source, never a link the AI wrote, plus matching passages of your own documents), Try (a small task, with a line on how it went), Explain (a short conversation on the step's question) and Show it (the Final Challenge); the card for the next one, in the panel |
 | `content/aimpanel.js` | The one panel beside the video (0.78): where you are (a lesson's plan, unit and number, or a study session's topic) with its steps and the one you're on, then the one thing to do now (a guess before, one next action after, else the next step's video), Explain · Try it · Notes, and folded in What this video covers and More from your search; More opens Learn / Explain / Apply |
-| `covers.js` | Book covers for aims: the subject's color and icon, the name in a serif, a progress line (subjects guessed in store.js, no AI) |
+| `covers.js/css` | An aim's cover (0.84): a clean tile in its subject's color with the subject's emblem, a slim bar for how far along, and a check when done; the name sits beside it as text (subjects guessed in store.js, no AI) |
 | `aim.css` | The shared look for all of Aim's own pages (see Design) |
 | `tokens.css` | Aim's fonts and colors, from the mark (used by `aim.css` and the popup) |
 | `fonts/` | Inter and Inter Display, Latin subsets (SIL Open Font License) |

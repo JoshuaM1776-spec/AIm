@@ -19,7 +19,7 @@ function goalEditor({ aimId, suggestion, lead = null, offer = false, onDone = ()
     const r = await send({ type: "aim-goal", aimId, text });
     if (r?.result !== "applied") return toast(r?.message || "Couldn't make it an aim. Try again.");
     applyStatus(await send({ type: "status" }));
-    toast(`Now an aim: ${shorten(r.text, 50)}. It's a book in your library.`);
+    toast(`Now an aim: ${shorten(r.text, 50)}. It's in your Library.`);
     onDone(true);
     renderChip?.();
     renderAimPanel?.();
@@ -41,7 +41,7 @@ function openGoalDialog() {
   if (!p) return;
   openModal(el("div", { class: "wp-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Make this an aim" },
     el("div", { class: "wp-title" }, "Make this an aim"),
-    el("p", { class: "wp-muted" }, "An aim is something you're working toward. It becomes a book in your library, with what it takes, what you've explained, and practice."),
+    el("p", { class: "wp-muted" }, "An aim is something you're working toward. It's kept in your Library, with what it takes, what you've explained, and practice."),
     goalEditor({ aimId: p.id, suggestion: status.goalSuggestion || p.text, onDone: () => closeModal() })));
   setTimeout(() => $(".wp-goal-input")?.select(), 50);
 }

@@ -204,7 +204,7 @@ function notes(a) {
 
 function related(list) {
   return node("div", { className: "block", id: "related" }, node("h3", { textContent: "Related aims" }),
-    list.length ? node("div", { className: "related" }, list.map(r => node("a", { href: `aim.html?id=${encodeURIComponent(r.id)}`, title: r.text }, cover(r)))) :
+    list.length ? node("div", { className: "related" }, list.map(r => node("a", { href: `aim.html?id=${encodeURIComponent(r.id)}`, title: r.text }, cover(r, "small"), node("span", { textContent: r.text })))) :
       node("p", { className: "muted", textContent: "Aims about the same things show up here." }));
 }
 
@@ -215,7 +215,7 @@ const chapter = (id, eyebrow, title, sub, ...kids) => node("section", { classNam
 // shelved automatically can be taken off the shelf.
 function goalNote(a) {
   if (a.goal) return node("p", { className: "goal-note muted" }, "Not really a goal? ",
-    node("button", { className: "linkish", type: "button", textContent: "Take it off the shelf", onclick: async () => {
+    node("button", { className: "linkish", type: "button", textContent: "Move it to Searches", onclick: async () => {
       const r = await send({ type: "aim-goal", aimId: a.id, on: false });
       if (r?.result === "applied") { toast("Off the shelf. It's under Searches in your library."); render(); }
     } }));
@@ -229,7 +229,7 @@ function goalNote(a) {
   input.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
   return node("div", { className: "goal-box" },
     node("b", { textContent: "This is a search, not an aim yet" }),
-    node("p", { className: "muted", textContent: "Searches stay off your library's shelf. If you're working toward something, say it as a goal and it becomes a book." }),
+    node("p", { className: "muted", textContent: "Searches stay out of your Library's aims. If you're working toward something, say it as a goal and it becomes an aim." }),
     node("div", { className: "goal-row" }, input, btn("Make it an aim", "", save)));
 }
 

@@ -1,8 +1,8 @@
-// Aim — book covers for aims (the library, an aim's page, the popup). Each aim is a clothbound book:
-// the subject's color, a spine with raised bands, a gilt frame, its name in gold serif type and an
-// engraved emblem for the subject. Drawn (SVG and CSS), not pictures: light, sharp at any size, the
-// same in both themes, and nothing to license. Styles: covers.css. subject: { id, name } from
-// aimSubject in store.js.
+// Aim — covers for aims (the Library, an aim's page, the popup, YouTube's menu, the website). Since 0.84
+// a clean tile: the subject's color and its engraved emblem, with the aim's name beside it as text (it
+// was a clothbound book before). Drawn (SVG and CSS), not pictures: light, sharp at any size, the same
+// in both themes, and nothing to license. Styles: covers.css. subject: { id, name } from aimSubject in
+// store.js.
 
 const COVER_COLORS = {
   history: "#1d3a2d", science: "#1a3150", math: "#2f2a55", space: "#151f3d", engineering: "#2c3a42", craft: "#6a2c14",
@@ -79,24 +79,22 @@ function coverProgress(a) {
   return null;
 }
 
-// A book. size: "shelf" (the library), "large" (an aim's page) or "small" (the popup).
+// An aim's cover (0.84): a clean tile in its subject's color with the subject's emblem, a slim bar for how
+// far along, and a check when it's done. Its name goes beside it, as text. size: "shelf" (the Library's
+// cards), "large" (an aim's page) or "small" (the popup and YouTube's menu).
 function cover(a, size = "shelf") {
   const subject = a.subject || { id: "general", name: "Learning" };
-  const mk = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, ...(text ? { textContent: text } : {}) });
-  // Long names set a little smaller, so the whole name and the emblem both fit.
-  const len = Math.max(String(a.text || "").length, ...String(a.text || "").split(/\s+/).map(w => (w.length > 12 ? 31 : 0)));
-  const book = mk("div", `book book-${size}${a.state === "completed" ? " book-done" : ""}${len > 52 ? " book-longer" : len > 30 ? " book-long" : ""}`);
-  book.style.setProperty("--book", COVER_COLORS[subject.id] || COVER_COLORS.general);
-  const frame = mk("span", "book-frame");
-  const label = mk("span", "book-subject");
-  label.append(mk("i", ""), mk("span", "", subject.name), mk("i", ""));
-  frame.append(label, mk("span", "book-title", a.text), coverEmblem(subject.id));
+  const mk = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
+  const tile = mk("div", `cover cover-${size}${a.state === "completed" ? " cover-done" : ""}`);
+  tile.style.setProperty("--cover", COVER_COLORS[subject.id] || COVER_COLORS.general);
+  tile.setAttribute("role", "img");
+  tile.setAttribute("aria-label", `${subject.name}${a.state === "completed" ? ", done" : ""}`);
+  tile.append(coverEmblem(subject.id));
   const p = coverProgress(a);
   if (p !== null) {
-    const bar = mk("span", "book-progress");
+    const bar = mk("span", "cover-progress");
     bar.append(Object.assign(mk("i", ""), { style: `width:${Math.round(p * 100)}%` }));
-    frame.append(bar);
+    tile.append(bar);
   }
-  book.append(mk("span", "book-spine"), frame);
-  return book;
+  return tile;
 }

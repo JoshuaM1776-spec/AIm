@@ -97,8 +97,8 @@
   .mode.on small { color: inherit; opacity: .8; }
   .label { font: 600 13px/18px var(--font); margin: 0 0 8px; }
   .aimrow { display: flex; align-items: center; gap: 12px; }
-  .minibook { flex: none; width: 64px; min-height: 88px; }
-  .minibook .book { box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 4px 10px rgba(25, 30, 20, .15); }
+  .minibook { flex: none; width: 56px; min-height: 56px; }
+  .minibook .cover { width: 56px; }
   .thumb { width: 64px; height: 48px; border-radius: 8px; background: var(--tonal) center / cover no-repeat; flex: none; }
   .aimrow .grow { flex: 1; min-width: 0; }
   .aimlink { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
@@ -122,9 +122,8 @@
     color: var(--text); font: inherit; text-align: left; cursor: pointer; margin-top: 6px; }
   .switch-item:hover { background: var(--tonal); }
   .switch-book { flex: none; width: 32px; }
-  .switch-book .book { width: 32px; }
-  .switch-book .book-title, .switch-book .book-subject, .switch-book .book-progress { display: none; }
-  .switch-book .book-emblem { width: 70%; margin: auto; }
+  .switch-book .cover { width: 32px; }
+  .switch-book .cover-progress { display: none; }
   .switch-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-top: 12px; }
   .actions .btn { height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; }
