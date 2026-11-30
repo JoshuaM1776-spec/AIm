@@ -295,6 +295,12 @@ html.wp-scene-on .wp-dropdown { border: 1px solid var(--sc-edge); background: va
 .wp-home-weekly-text small { font-size: 13px; line-height: 1.25; color: var(--sc-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wp-home-weekly-new { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sc-copper); box-shadow: 0 0 0 3px rgba(244, 150, 72, .22); }
 @media (max-width: 640px) { .wp-home-chips { grid-template-columns: 1fr; } }
+.wp .wp-home-todayline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; max-width: 100%; padding: 4px 6px; border: 0; background: none;
+  color: var(--sc-ink-2); font: 500 14px/1.3 var(--sc-sans); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp .wp-home-todayline:hover { color: #fbf3e8; }
+.wp-home-todayline-tag { flex: none; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--sc-copper-edge); color: #f6dfbd; font-size: 12px; }
+.wp-home-todayline .wp-icon { width: auto; height: auto; }
+.wp-home-todayline svg { width: 16px; height: 16px; color: var(--sc-copper); }
 /* The challenge's own page (0.83): the card full size, with a way back to Home. */
 .wp-wk-page { display: flex; justify-content: center; width: 100%; }
 .wp-wk-page .wp-wk-card { position: relative; width: min(1040px, 100%); padding: clamp(16px, 1.6vw, 24px); }

@@ -541,7 +541,7 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 ### 72. Your week (0.80)
 - [ ] Continue Learning → a plan's row → **Set your week**: how much time a week (30 min to 5 hours) and which days; it says about how many minutes that is on each. **Save**.
 - [ ] The row then says today's piece ("Today · 40 min · Lesson 3: Read, Try"), or on a day off, the next day ("Next: Wed · …"). **Your week** reopens it; **No schedule** clears it.
-- [ ] Home: the Continue chip becomes **Today · 40 min · Aviation, Lesson 3: Read, Try**; tapping it picks the lesson up where you left off. With no plan due today, or while you're in the middle of another aim, it's Continue as before (the plan's row still says today's piece).
+- [ ] Home: the Continue chip becomes **Today · 40 min · Aviation, Lesson 3: Read, Try**; tapping it picks the lesson up where you left off. With no plan due today, it's Continue as before. In the middle of another aim (0.83.2), Continue is that aim, and today's piece is a quiet line under the two buttons (**Today** 40 min of Aviation, Lesson 3: Read, Try ›); tapping it picks the lesson up.
 - [ ] The plan's page: **Your week** with the days from today and what's on each ("Lesson 3: Read, Try · Lesson 4: Watch"); **Change** edits it.
 - [ ] Skip a scheduled day: the next scheduled day starts where you left off. Nothing says you missed a day; there are no streaks.
 - [ ] Finish steps (watch the video, Done reading, …): today's piece shrinks to what's left, and the next steps move up.
@@ -558,6 +558,13 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] The welcome asks; Settings holds everything. **Your YouTube** in Settings is Design your YouTube itself: its stages, the live preview, before and after, and Apply. There's no separate Design page; old links (the welcome's "Or design it with a preview", design.html#shorts) open Settings there.
 - [ ] Explore's channels in Settings has **your interests** as chips: pick one, and its channels appear under it.
 - [ ] Settings change only in Settings and the welcome, apart from choices made in the moment on YouTube (an aim's time limit, a break's length, Explore's topics).
+
+### 75. Small tweaks (0.83.1–0.83.2)
+- [ ] Break is a coffee cup: the Break tab on YouTube's homepage, and Take a Break in the toolbar popup.
+- [ ] Continue Learning: an aim with no video yet shows its subject's picture, the same as its book in the Library.
+- [ ] Beside a lesson's video, while "Before you watch" is open, the next step waits as one line ("Next · Read · On lift"); save or skip the guess and its card opens.
+- [ ] The Library: My Library, Learning Plans and Collections are a slim row of tabs over the shelf.
+- [ ] The toolbar popup and YouTube's Aim menu: **Change** on the aim card is the one way to change your aim (no second "Change my aim" link).
 
 ## Known issues (not regressions)
 

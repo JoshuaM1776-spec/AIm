@@ -195,7 +195,6 @@ function renderCurrent() {
         left !== null ? el("div", { class: "limit" }, el("span", {}, `Session · ${Math.min(p.limitMin, mins(p.usedSec))} of ${p.limitMin} minutes`),
           el("div", { class: "bar" }, el("i", { style: `width:${Math.min(100, (mins(p.usedSec) / p.limitMin) * 100)}%` }))) : null,
         el("div", { class: "more" },
-          el("button", { class: "link", onclick: () => { open = "pivot"; renderCurrent(); } }, "Change my aim"),
           el("button", { class: "link", id: "setAside", onclick: () => act({ type: "purpose-pause" }) }, "Set aside")))));
     send({ type: "plus-brief" }).then(r => { const b = document.getElementById("askLibrarian"); if (b) b.hidden = !r?.account; });
     return;

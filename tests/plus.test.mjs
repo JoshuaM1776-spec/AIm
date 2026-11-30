@@ -1106,6 +1106,10 @@ if (process.env.SHOTS) {
   await yt.waitForTimeout(1200);
   await yt.screenshot({ path: `${process.env.SHOTS}/lesson-watch.png` });
 }
+// One ask at a time (0.83.2): while the guess before the video is open, the next step waits as one line.
+step("while the guess is open, the next step waits as one line", !!(await yt.$("#wp-aimpanel .wp-pre-input")) && !(await yt.$("#wp-aimpanel .wp-step-card")) &&
+  (await yt.textContent("#wp-aimpanel .wp-ap-nextline")).includes("Read · On lift"));
+await yt.click("#wp-aimpanel .wp-pre button:text-is('Skip')");
 // Lessons as steps (0.79). Read: a trusted source by search, never a link the AI wrote, and their own documents.
 await yt.waitForSelector("#wp-aimpanel .wp-step-card .wp-step-doc", { timeout: 8000 });
 const readCard = (await yt.textContent("#wp-aimpanel .wp-step-card")).replace(/\s+/g, " ");
@@ -1188,6 +1192,10 @@ let mapAim = (await sw.evaluate(() => chrome.storage.local.get("purpose"))).purp
 step("a learning goal comes with a map of what understanding it takes", mapAim.map?.parts.map(x => x.title).join() === "Political instability,Economic pressures,Military challenges" &&
   mapAim.map.parts.every(x => x.status === "new"));
 await yt.goto("https://www.youtube.com/");
+await yt.waitForSelector("#wp-home .wp-home-todayline");
+const todayLine2 = (await yt.textContent("#wp-home .wp-home-todayline")).replace(/\s+/g, " ");
+step("in the middle of another aim, Continue is that aim, and today's piece of a plan is one quiet line under the buttons (0.83.2)",
+  (await yt.textContent("#wp-home .wp-home-continue")).includes("Continue: Why the Western Roman Empire fell") && todayLine2.includes("Today") && todayLine2.includes("of Aviation, Lesson 2"), todayLine2);
 await ytContinue();
 await yt.waitForSelector("#wp-home .wp-map");
 let mapText = (await yt.textContent(".wp-map")).replace(/\s+/g, " ");

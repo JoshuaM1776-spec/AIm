@@ -74,7 +74,7 @@ async function renderHome() {
   const key = scene.panel === "story" ? [view, "story", wk.week, wk.playtest, wk.story?.title || ""].join("|") : [view, scene.panel || "",
     p ? `p|${p.id}|${p.text}|${(p.map?.parts || []).map(x => x.id + x.status).join(".")}${p.map?.synthesis?.verdict || ""}${p.practice ? `${p.practice.title}${p.practice.triedAt || ""}` : ""}|${(status.currentVideos || []).map(v => v.id).join(",")}|${p.study ? `${p.study.current}:${p.study.topics.map(t => t.check?.at || 0).join(".")}:${p.study.apply?.doneAt || 0}` : ""}` : "idle",
     leisureUsedUp(), (status.saved || []).map(v => v.id).join(","), account.on, status.pathways?.offer?.name || "", !!homeEnd,
-    wkStateKey(),
+    wkStateKey(), (status.today || []).map(t => `${t.id}:${t.minutes}:${t.lesson}`).join(","),
     (settings.learnTopics || []).join("+"), (settings.learnOff || []).length].join("|");
   if ($("#wp-home")?.dataset.key === key) return; // don't rebuild while someone is typing
   $("#wp-home")?.remove();
@@ -123,6 +123,9 @@ function homeMain(main, p) {
   // A plan with a week (0.80): Continue becomes today's piece of it, unless you're in the middle of
   // something else (then Continue is that, and the plan's row still says what's on today).
   const todayPiece = (status.today || []).find(t => !p || p.pathRef?.id === t.id) || null;
+  // In the middle of another aim (0.83.2): Continue stays that aim, and today's piece is one quiet line
+  // under the two buttons, so the week still shows.
+  const todayLater = !todayPiece && p ? (status.today || []).find(t => p.pathRef?.id !== t.id) || null : null;
   main.classList.add("wp-home-main");
   main.append(...[
     homeEnd,
@@ -135,7 +138,10 @@ function homeMain(main, p) {
           icon("playRing"), el("span", {}, `Today · ${todayPiece.minutes} min · ${todayPiece.interest}, Lesson ${todayPiece.lesson}: ${todayPiece.kinds.join(", ")}`), icon("right"))
         : el("button", { class: "wp-home-chip wp-home-continue", onclick: openContinue, title: p ? `Continue: ${p.text}` : "Your learning plans" },
           icon("playRing"), el("span", {}, p ? `Continue: ${p.text}` : "Learning plans"), icon("right")),
-        weeklyChip())),
+        weeklyChip()),
+      todayLater ? el("button", { class: "wp-home-todayline", onclick: () => openContinue().then(() => pickPath(todayLater.id)),
+        title: `Today: ${todayLater.interest}, Lesson ${todayLater.lesson}` },
+        el("span", { class: "wp-home-todayline-tag" }, "Today"), `${todayLater.minutes} min of ${todayLater.interest}, Lesson ${todayLater.lesson}: ${todayLater.kinds.join(", ")}`, icon("right")) : null),
     hint,
     el("div", { class: "wp-scene-invites" }),
     themeOfferBlock()].filter(Boolean));

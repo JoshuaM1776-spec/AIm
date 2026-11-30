@@ -446,8 +446,8 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   await aimMenu();
   let menu = await text(".wp-dropdown");
   step("menu: laid out like the toolbar popup (Focus or Explore, the aim, Done, Set aside, session tools), then this video",
-    ["Focus", "Explore", "Your aim", "Done", "Set aside", "Session tools", "Take a Break", "My Library", "No time limit", "Change my aim", "This video", "Save this video", "Sort this channel",
-      "Shorts, recommendations and feeds hidden · autoplay off", "Adjust"].every(t => menu.includes(t)) && !/Add 15/.test(menu) &&
+    ["Focus", "Explore", "Your aim", "Done", "Set aside", "Session tools", "Take a Break", "My Library", "No time limit", "Change", "This video", "Save this video", "Sort this channel",
+      "Shorts, recommendations and feeds hidden · autoplay off", "Adjust"].every(t => menu.includes(t)) && !/Add 15/.test(menu) && !menu.includes("Change my aim") &&
     (await p.getAttribute(".wp-dropdown .wp-dd-mode:has-text('Focus')", "aria-pressed")) === "true", menu.slice(0, 200));
 
   // ---------- take a break and come back ----------
@@ -658,7 +658,8 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("no Aim Plus section while config.js is empty", plusHidden);
   step("no Aim Plus link in the popup when this copy has no Plus server", await pop.$eval("#plusPage", n => n.hidden));
   step("popup leads with the aim: Resume, Take a Break, Done; activity folded below",
-    ["Your aim", "learn to sharpen a chisel", "so far", "Resume", "Take a Break", "Done", "Change my aim", "Your activity", "This week", "aims complete", "On your aims", "Breaks", "Found it", "Daily limits"].every(t => popText.includes(t)) &&
+    ["Your aim", "learn to sharpen a chisel", "so far", "Resume", "Take a Break", "Done", "Change", "Your activity", "This week", "aims complete", "On your aims", "Breaks", "Found it", "Daily limits"].every(t => popText.includes(t)) &&
+    !popText.includes("Change my aim") &&
     !popText.includes("left") && !(await pop.$eval("#activity", d => d.open)), popText.slice(0, 200));
   await pop.click('button:text-is("Done")');
   await pop.waitForTimeout(500);

@@ -145,7 +145,6 @@ function purposeMenu() {
       : el("div", { class: "wp-dd-limit" }, el("span", { class: "wp-muted" }, "No time limit"),
           el("button", { class: "wp-link", onclick: menuAct(openLimitDialog) }, "Set one")),
     el("div", { class: "wp-dd-more" },
-      el("button", { class: "wp-link-muted", onclick: menuAct(() => openPivotDialog()) }, "Change my aim"),
       el("button", { class: "wp-link-muted", onclick: menuAct(openNotesDialog) }, p.notes ? "Notes" : "Add notes"),
       p.limitMin ? el("button", { class: "wp-link-muted", onclick: menuAct(openLimitDialog) }, "Time limit") : null));
   return [menuModes(), card, videoSection(), focusBlock()].filter(Boolean);

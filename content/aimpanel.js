@@ -240,9 +240,16 @@ function renderAimPanel() {
         ? el("div", { class: "wp-ap-none" }, `Nothing convincing came up for “${step.search}”. `, el("button", { class: "wp-link", onclick: () => { location.href = "/results?search_query=" + encodeURIComponent(step.search); } }, "Search it yourself"))
         : el("div", { class: "wp-ap-none" }, `Finding a video for: ${step.title}…`));
 
+  // One ask at a time (0.83.2): while the guess before the video is open, the next step waits as one line,
+  // and opens once the guess is saved or skipped.
+  const asking = !!preBlock && !preCard.done;
+
   // A lesson's step opened from the list, else its next step when that isn't a video: its card.
   const openI = panelStepOpen?.aim === p.id ? panelStepOpen.i : null;
   const cardStep = !ls ? null : ls.steps.find(s => openI !== null && s.i === openI && !(s.kind === "watch" && s.search)) || (ls.next && ls.next.kind !== "watch" ? ls.next : null);
+
+  const waitingStep = cardStep ? `${STEP_KINDS[cardStep.kind]} · ${stepTitle(cardStep)}` : step ? step.title : "";
+  const nextLine = asking && waitingStep ? el("div", { class: "wp-ap-nextline" }, el("span", { class: "wp-ap-label" }, "Next"), el("span", { class: "wp-ap-nextline-text" }, waitingStep)) : null;
 
   // The steps, with where you are.
   const steps = place?.steps?.length ? el("ol", { class: "wp-ap-steps", "aria-label": place.study ? "Topics" : "Steps" },
@@ -294,7 +301,7 @@ function renderAimPanel() {
     el("div", { class: "wp-ap-connect" }),
     st ? studySection(p) : null,
     quick && !ended ? el("button", { class: "wp-btn wp-btn-tonal wp-btn-block", onclick: doneAction(p) }, doneLabel(p)) : null,
-    ended || st ? null : cardStep ? stepCard(p, cardStep, { attempt, signIn }) : upNext,
+    ended || st ? null : asking ? nextLine : cardStep ? stepCard(p, cardStep, { attempt, signIn }) : upNext,
     quick ? null : el("div", { class: "wp-ap-tiles" },
       lessonExplain ? el("button", { class: "wp-ap-tile", title: lessonExplain.title, onclick: () => openStep(p, lessonExplain) }, icon("talk"), "Explain")
         : el("button", { class: "wp-ap-tile", title: account.on ? explainLabel : "Sign in to talk it through", onclick: account.on ? explainIt : signIn }, icon("talk"), followUp && account.on ? "Follow up" : ready && account.on ? "Put together" : "Explain"),
