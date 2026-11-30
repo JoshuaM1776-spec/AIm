@@ -83,7 +83,7 @@ function coverProgress(a) {
 // An aim's cover (0.84): a clean tile in its subject's color with the subject's emblem, a slim bar for how
 // far along, and a check when it's done. Its name goes beside it, as text. size: "shelf" (the Library's
 // cards), "large" (an aim's page) or "small" (the popup and YouTube's menu).
-function cover(a, size = "shelf") {
+function cover(a, size = "shelf", { bar = true } = {}) {
   const subject = a.subject || { id: "general", name: "Learning" };
   const mk = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
   const tile = mk("div", `cover cover-${size}${a.state === "completed" ? " cover-done" : ""}`);
@@ -91,7 +91,7 @@ function cover(a, size = "shelf") {
   tile.setAttribute("role", "img");
   tile.setAttribute("aria-label", `${subject.name}${a.state === "completed" ? ", done" : ""}`);
   tile.append(coverEmblem(subject.id));
-  const p = coverProgress(a);
+  const p = bar ? coverProgress(a) : null; // a Library card shows progress beside the cover instead
   if (p !== null) {
     const bar = mk("span", "cover-progress");
     bar.append(Object.assign(mk("i", ""), { style: `width:${Math.round(p * 100)}%` }));

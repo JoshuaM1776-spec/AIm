@@ -572,6 +572,7 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] **All**, **In progress** and **Done** cover plans and aims. With more than one subject, chips (All subjects, Aviation 1, Cooking 1…) show one subject's plans and aims.
 - [ ] Saved: **Videos for later** (watching one is a one-video break) and **References**. The search at the top searches all of it.
 - [ ] Old links to the Library's Collections (targets.html#collections) land on Saved.
+- [ ] (0.86) Each card shows how far along it is and what's up next. A plan: a bar with "20% · 1 of about 5 lessons", and Up next today's piece or the next lesson. An aim with a map: "1 of 3 explained" and Up next "Explain: …" (something watched) or "Watch: …" (something new), then Put it together. A study session: "0 of 2 topics checked" and its next topic. Up next also brings back a question left open last time, a gap to revisit, or the thing to try. A bar only ever measures what you've shown (lessons, parts explained, topics checked); an aim without one says how many videos you've watched, in words.
 
 ## Known issues (not regressions)
 

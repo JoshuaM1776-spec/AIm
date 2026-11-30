@@ -1202,6 +1202,18 @@ let mapText = (await yt.textContent(".wp-map")).replace(/\s+/g, " ");
 step("Your understanding on the homepage: each part, not yet explored, how they fit together, and what's worth exploring next",
   mapText.includes("0 of 3 explained") && mapText.includes("Political instability") && mapText.includes("Not yet explored") && mapText.includes("How these fit together") &&
   mapText.includes("Worth exploring next: Political instability"), mapText);
+// The Library (0.86): each card shows how far along it is, and what's up next.
+const libPg = await ctx.newPage();
+await libPg.goto(`chrome-extension://${extId}/targets.html`);
+await libPg.waitForSelector("#list .plan-card");
+const romeCard = (await libPg.textContent("#list .aim-card:has-text('Western Roman Empire')")).replace(/\s+/g, " ");
+const planCardText = (await libPg.textContent("#list .plan-card")).replace(/\s+/g, " ");
+step("the Library: each card shows its progress (evidence only) and what's up next",
+  romeCard.includes("0 of 3 explained") && romeCard.includes("Up next") && romeCard.includes("Watch: Political instability") &&
+  planCardText.includes("20% · 1 of about 5 lessons") && planCardText.includes("Up next") && planCardText.includes("Lesson 2") &&
+  !!(await libPg.$("#list .plan-card .aim-card-progress [role=progressbar]")), `${romeCard} | ${planCardText}`);
+if (process.env.SHOTS) { await libPg.setViewportSize({ width: 1200, height: 900 }); await libPg.screenshot({ path: `${process.env.SHOTS}/library-progress.png` }); }
+await libPg.close();
 await sw.evaluate(id => serial(() => talkMarks(id, [{ topic: "Political instability", status: "demonstrated" }, { topic: "Military challenges", status: "demonstrated" }])), mapAim.id);
 await yt.reload();
 await ytContinue();

@@ -27,11 +27,8 @@ function when(ts) {
 // Under each book: where it stands, in a few words.
 function where(t) {
   if (t.state === "completed") return `Finished ${when(t.lastActiveAt)}`;
-  const u = t.understanding;
   const lead = t.state === "active" ? (t.exploring ? "Exploring now" : "Your aim now") : t.exploring ? "Explored" : "Set aside";
-  const extra = u?.solid ? "put together" : u?.parts?.length ? `${u.parts.filter(x => x.status === "explained").length} of ${u.parts.length} explained`
-    : t.practice?.tried ? "you tried it" : `last active ${when(t.lastActiveAt)}`;
-  return `${lead} · ${extra}`;
+  return `${lead} · last active ${when(t.lastActiveAt)}`;
 }
 
 function toast(msg) {
@@ -69,13 +66,34 @@ function planWhere(x) {
   if (x.lesson) return `${x.progress ? `${x.progress.percent}% · ` : ""}Lesson ${x.lesson.n} · ${x.lesson.title}`;
   return nextText(x.progress);
 }
+// A card's progress (0.86): a bar only for evidence (a plan's lessons demonstrated, parts explained,
+// topics checked), never for watching; otherwise what's been done, in words.
+function progressRow(share, label) {
+  if (share === null) return label ? node("span", { className: "aim-card-progress plain", textContent: label }) : null;
+  return node("span", { className: "aim-card-progress" },
+    node("i", { role: "progressbar", ariaValueNow: String(Math.round(share * 100)), ariaValueMin: "0", ariaValueMax: "100", ariaLabel: label },
+      Object.assign(node("b"), { style: `width:${Math.round(share * 100)}%` })),
+    node("span", { textContent: label }));
+}
+const nextRow = text => (text ? node("span", { className: "aim-card-next" }, node("em", { textContent: "Up next" }), text) : null);
+function aimProgress(t) {
+  const u = t.understanding;
+  if (u?.parts?.length) { const n = u.parts.filter(x => x.status === "explained").length; return progressRow(n / u.parts.length, u.solid ? "Put together" : `${n} of ${u.parts.length} explained`); }
+  if (t.study?.of) return progressRow(t.study.checked / t.study.of, `${t.study.checked} of ${t.study.of} topics checked`);
+  return progressRow(null, t.videos ? `${t.videos} video${t.videos === 1 ? "" : "s"} watched` : "");
+}
 function planCard(x) {
-  return node("a", { className: `aim-card plan-card${planDone(x) ? " done" : ""}`, href: `path.html?id=${encodeURIComponent(x.id)}`, title: `See the plan for ${x.interest}` },
-    cover({ subject: { id: x.subject || "general", name: x.subjectName || x.interest }, state: planDone(x) ? "completed" : "active", progress: x.progress ? x.progress.percent / 100 : undefined }),
+  const pr = x.progress, done = planDone(x);
+  const next = done ? "" : x.today ? `Today, ${x.today.minutes} min · Lesson ${x.today.lesson}: ${x.today.kinds.join(", ")}`
+    : x.lesson ? `Lesson ${x.lesson.n}: ${x.lesson.title}` : "";
+  return node("a", { className: `aim-card plan-card${done ? " done" : ""}`, href: `path.html?id=${encodeURIComponent(x.id)}`, title: `See the plan for ${x.interest}` },
+    cover({ subject: { id: x.subject || "general", name: x.subjectName || x.interest }, state: done ? "completed" : "active" }, "shelf", { bar: false }),
     node("span", { className: "aim-card-text" },
       node("span", { className: "aim-card-subject", textContent: `Learning plan · ${x.interest}` }),
       node("b", { className: "aim-card-title", textContent: x.goal || x.title }),
-      node("span", { className: "where", textContent: planWhere(x) })));
+      pr ? progressRow(pr.percent / 100, `${pr.percent}% · ${pr.done} of about ${pr.total} lessons`) : null,
+      nextRow(next),
+      node("span", { className: "where", textContent: done ? "Every unit done" : pr ? nextText(pr) : nextText(null) })));
 }
 
 // Saved: the videos you saved for later (watching one is a one-video break, as on YouTube), and your
@@ -144,10 +162,12 @@ async function render() {
   list.replaceChildren(...[
     // Each plan and aim a card: its cover, what it is, its name in full, and where it stands.
     ...shown.map(x => (x.interest !== undefined ? planCard(x) : node("a", { className: `aim-card${x.state === "completed" ? " done" : ""}`, href: `aim.html?id=${encodeURIComponent(x.id)}`, title: `Open “${x.text}”` },
-      cover(x),
+      cover(x, "shelf", { bar: false }),
       node("span", { className: "aim-card-text" },
         node("span", { className: "aim-card-subject", textContent: x.subject?.name || "Learning" }),
         node("b", { className: "aim-card-title", textContent: x.text }),
+        aimProgress(x),
+        nextRow(x.next?.text),
         node("span", { className: "where", textContent: where(x) }))))),
     q || tab === "completed" ? null : node("a", { className: "aim-card new-aim", href: "https://www.youtube.com/" },
       node("span", { className: "new-aim-plus", textContent: "+" }),

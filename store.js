@@ -272,7 +272,7 @@ function summary(p, state) {
     usedSec: Math.round(p.usedSec || 0), videos: (p.videos || []).length, searches: (p.searches || []).length,
     outcome: p.outcome || null, last: p.last || null, study: studyProgress(p), notes: p.notes || "", elsewhere: !!p.elsewhere, recent: recentVideos(p), trail: searchTrail(p),
     exploring: !!p.learn, subject: aimSubject(p), kind: p.librarian?.kind || p.kind || null, keep: !!p.keep, goal: isAim(p), challenge: p.challenge ? { title: p.challenge.title, kind: p.challenge.kind, status: p.challenge.status, minutes: p.challenge.minutes } : null, suggestion: isAim(p) ? null : suggestGoal(p.text),
-    practice: p.practice ? { title: p.practice.title, tried: !!p.practice.triedAt } : null, plan: p.pathRef?.id || null,
+    practice: p.practice ? { title: p.practice.title, tried: !!p.practice.triedAt } : null, plan: p.pathRef?.id || null, next: aimNext(p, state),
     understanding: p.map?.parts?.length ? { parts: p.map.parts.map(x => ({ title: x.title, status: x.status })), ready: mapReady(p.map), solid: p.map.synthesis?.verdict === "solid" } : null };
 }
 
@@ -304,6 +304,26 @@ function recentVideos(p, n = 7) {
 }
 
 // Where a study session stands, for "Pick up where you left off": topic 2 of 3, 1 checked.
+// What's next for an aim, for its card in the Library (0.86): the question left open last time, a gap to
+// revisit, a study session's next topic, the next part of its map to explain or watch (then putting it
+// together, or a challenge's attempt), or the thing to try. Null when it's done or nothing's specific.
+function aimNext(p, state) {
+  if (state === "completed") return null;
+  if (p.openQuestion?.q && !p.openQuestion.closedAt) return { kind: "open", text: `Left open: ${clip(p.openQuestion.q, 90)}` };
+  const gap = (p.gaps || []).filter(g => !g.resolvedAt).pop();
+  if (gap?.title) return { kind: "gap", text: `Revisit: ${gap.title}` };
+  const st = studyProgress(p);
+  if (st) return { kind: "study", text: st.next.kind === "review" ? `Review: ${st.next.title}` : st.next.kind === "topic" ? `Topic: ${st.next.title}` : "Put it to work" };
+  const parts = p.map?.parts || [];
+  if (parts.length) {
+    const started = parts.find(x => x.status === "explored" || x.status === "partial"), fresh = parts.find(x => x.status === "new");
+    if (started) return { kind: "explain", text: `Explain: ${started.title}` };
+    if (fresh) return { kind: "watch", text: `Watch: ${fresh.title}` };
+    if (p.map.synthesis?.verdict !== "solid") return { kind: "together", text: p.challenge ? "Attempt the challenge" : "Put it together" };
+  }
+  if (p.practice && !p.practice.triedAt) return { kind: "try", text: `Try: ${p.practice.title}` };
+  return null;
+}
 function studyProgress(p) {
   const st = p.study;
   if (!st || st.endedAt || !st.topics?.length) return null;

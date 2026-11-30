@@ -1123,6 +1123,25 @@ test("a plan from your syllabus (0.81): kept with the plan, and sent whenever le
   assert.ok(!("syllabus" in plain) && !("syllabus" in (await env.run(`pathContext(${JSON.stringify(plain.id)})`))), "only when there is one");
 });
 
+test("what's up next for an aim (0.86): the question left open, a gap, a study topic, the next part to explain or watch, putting it together, the thing to try", async () => {
+  const env = fresh();
+  const run = p => JSON.parse(JSON.stringify(env.run(`aimNext(${JSON.stringify(p)}, "active")`)));
+  const map = statuses => ({ parts: statuses.map((st, i) => ({ id: `p${i}`, title: `Part ${i + 1}`, status: st })), synthesis: null });
+  assert.deepStrictEqual(run({ openQuestion: { q: "Why does it stop at a steep angle?" }, gaps: [{ title: "Stall" }], map: map(["new"]) }), { kind: "open", text: "Left open: Why does it stop at a steep angle?" });
+  assert.strictEqual(run({ openQuestion: { q: "x", closedAt: 1 }, gaps: [{ title: "Stall" }, { title: "Done one", resolvedAt: 1 }] }).text, "Revisit: Stall");
+  assert.strictEqual(run({ map: map(["explained", "explored", "new"]) }).text, "Explain: Part 2", "something watched comes before something new");
+  assert.strictEqual(run({ map: map(["explained", "new"]) }).text, "Watch: Part 2");
+  assert.strictEqual(run({ map: map(["explained", "explained"]) }).text, "Put it together");
+  assert.strictEqual(run({ map: map(["explained"]), challenge: { title: "x" } }).text, "Attempt the challenge");
+  assert.strictEqual(run({ practice: { title: "Feed a starter" } }).text, "Try: Feed a starter");
+  assert.strictEqual(env.run(`aimNext({ practice: { title: "x" } }, "completed")`), null, "nothing next once it's done");
+  assert.strictEqual(env.run(`aimNext({}, "active")`), null);
+  await env.run(`startPurpose({ text: "Learn how sourdough starters work" })`);
+  const p = env.local.purpose;
+  p.practice = { title: "Feed a starter" };
+  assert.strictEqual(JSON.parse(JSON.stringify(env.run(`summary(${JSON.stringify(p)}, "active")`))).next.text, "Try: Feed a starter", "the Library's data carries it");
+});
+
 test("your week (0.80): time and days; the next steps laid on them from today; a missed day rolls forward; no streaks", async () => {
   const env = fresh(); // Friday 16 October 2026
   const { path } = await env.run(`pathAdd({ interest: "Aviation", goal: "Fly" })`);
