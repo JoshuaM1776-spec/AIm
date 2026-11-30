@@ -40,7 +40,6 @@ const ICONS = {
   play: ["M8 5.5v13l10.5-6.5z"],
   target: ["M12 21a9 9 0 1 1 9-9", "M12 17a5 5 0 1 1 5-5", "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "M14 10l6.5-6.5M17 3.5h3.5V7"],
   compass: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M15.5 8.5l-2 5-5 2 2-5z"],
-  hourglass: ["M7 3.5h10M7 20.5h10", "M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5", "M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5"],
   talk: ["M5 18.5l1.2-3.4A7.5 7.5 0 1 1 9 18.1z"],
   bookmark: ["M7 3.5h10v17l-5-3.5-5 3.5z"],
   library: ["M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z", "M12 6v13.5"]
@@ -169,7 +168,7 @@ function renderCurrent() {
       : `${dur(Math.max(1, mins(p.usedSec)))} so far`;
     const left = p.limitMin ? mins(p.limitMin * 60 - p.usedSec) : null;
     const tools = el("div", { class: "tools" },
-      el("button", { class: "tool", onclick: () => { open = open === "break" ? null : "break"; renderCurrent(); } }, ico(ICONS.hourglass), "Take a Break",
+      el("button", { class: "tool", onclick: () => { open = open === "break" ? null : "break"; renderCurrent(); } }, ico(ICONS.coffee), "Take a Break",
         el("small", {}, st.leisureLeftMin !== null && st.leisureLeftMin < 1 ? "None today" : "5–60 min")),
       el("button", { class: "tool", id: "askLibrarian", hidden: true, onclick: async () => {
         const r = await askTab("tab-talk");

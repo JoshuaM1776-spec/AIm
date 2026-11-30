@@ -239,7 +239,7 @@ function currentTargetRow(p) {
   const v = vids[0];
   return el("div", { class: "wp-home-resume" }, el("div", { class: "wp-home-current" },
     el("div", { class: "wp-cl-row wp-cl-aim" },
-      v ? el("span", { class: "wp-cl-thumb", style: `background-image: url("${thumbUrl(v.id)}")`, "aria-hidden": "true" }) : subjectThumb("general"),
+      v ? el("span", { class: "wp-cl-thumb", style: `background-image: url("${thumbUrl(v.id)}")`, "aria-hidden": "true" }) : subjectThumb(status.purposeSubject || "general"),
       el("div", { class: "wp-cl-text" },
         el("span", { class: "wp-label" }, "Your aim"),
         el("button", { class: "wp-home-purpose wp-home-open wp-cl-title", title: "Open this aim's page", onclick: () => send({ type: "open-aim", id: p.id }) }, p.text),

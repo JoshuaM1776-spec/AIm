@@ -58,7 +58,7 @@ function sceneTop() {
     el("button", { class: "wp-scene-logo", "aria-label": `${BRAND}: Home`, onclick: () => sceneGo("home") }, icon("logo"), el("span", {}, BRAND)),
     el("nav", { class: "wp-scene-nav", "aria-label": BRAND },
       tab("home", "home", "Home", () => sceneGo("home")),
-      tab("break", "leaf", "Break", () => sceneGo("break")),
+      tab("break", "coffee", "Break", () => sceneGo("break")),
       tab("library", "book", "Library", () => send({ type: "open-targets", same: true }))),
     el("div", { class: "wp-scene-me-wrap" },
       el("button", { class: "wp-scene-me", "aria-label": `You and ${BRAND}'s menu`, title: "You", "aria-haspopup": "menu",

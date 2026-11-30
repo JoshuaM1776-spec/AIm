@@ -46,6 +46,8 @@ async function tabState() {
     currentVideos: status.purpose ? recentVideos(status.purpose) : [],
     // A lesson on a plan: where it sits, for the panel beside the video.
     lesson: status.purpose?.pathRef ? await lessonContext(status.purpose.pathRef) : null,
+    // The aim's subject, for its picture where it has no video yet (the same as its book in the Library).
+    purposeSubject: status.purpose ? aimSubject(status.purpose).id : null,
     // Today's piece of each plan with a week (0.80), for Home.
     today: await weekToday(),
     // "Saved for later", newest first, for the homepage and the start of a break.
