@@ -51,6 +51,9 @@ describe("validateDraft", () => {
     expect(doc.gut_call.options.map((o: { id: string }) => o.id)).toEqual(["the-cold-air", "the-summer-leaves", "the-wind"]);
     expect(doc.reply.title).toBe("Your report to the council");
     expect(doc.reveal.title).toBe("The sound that bends");
+    expect(doc.council).toHaveLength(3);
+    expect(doc.council[0]).toMatchObject({ is_true: true, subject: "Physics", basis: "knowledge", source: null });
+    expect(doc.council[2]).toMatchObject({ basis: "case_file", subject: "" });
     expect(doc.investigation[0].questions[0]).toEqual({ text: TEST_DRAFT.investigation[0].questions[0].text, priority: "essential" });
     expect(doc.quality.assessed_by).toBe("ai");
   });
@@ -97,6 +100,15 @@ describe("validateDraft", () => {
     sameLabels.gut_call.options = [{ label: "Other" }, { label: "Other" }];
     const v = validateDraft(sameLabels);
     expect(v.ok && (v.doc as any).gut_call.options.map((o: { id: string }) => o.id)).toEqual(["other-call", "other-call-2"]);
+    const offSubject = clone(TEST_DRAFT) as any;
+    offSubject.council[0].subject = "Astrology";
+    expect(validateDraft(offSubject)).toMatchObject({ ok: false, reason: expect.stringContaining("council[0].subject") });
+    const allTrue = clone(TEST_DRAFT) as any;
+    allTrue.council.forEach((k: { is_true: boolean }) => { k.is_true = true; });
+    expect(validateDraft(allTrue)).toMatchObject({ ok: false, reason: expect.stringContaining("one true and one false") });
+    const noCouncil = clone(TEST_DRAFT) as any;
+    noCouncil.council = noCouncil.council.slice(0, 2);
+    expect(validateDraft(noCouncil).ok).toBe(false);
     const map = clone(TEST_DRAFT) as any;
     map.case_file[0].kind = "map"; // needs a picture only an editor can choose
     expect(validateDraft(map).ok).toBe(false);

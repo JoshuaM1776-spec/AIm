@@ -61,6 +61,26 @@ export const theOutbreak: ChallengeSeed = {
       is_fictional: true,
     },
   ],
+  council: [
+    {
+      speaker: "The town clerk", is_true: false, subject: "Statistics", basis: "knowledge",
+      claim: "To see which street is worse hit, count the cases on each. The street with more cases is the worse one.",
+      explanation: "False. A street with more houses will usually have more cases. Compare rates: the share of households, or people, affected on each street and each supply.",
+      source: null,
+    },
+    {
+      speaker: "Alderman Hobbs", is_true: false, subject: "", basis: "case_file",
+      claim: "I have no interest in this matter beyond the good of the town.",
+      explanation: "False, or at least not the whole story. His letter is signed as chairman of the Riverside Water Company, so the council's verdict on the water bears directly on his business. That doesn't make him wrong, but it is a reason to check his claims.",
+      source: null,
+    },
+    {
+      speaker: "The medical officer", is_true: true, subject: "Epidemiology", basis: "knowledge",
+      claim: "If cases fall after we act, that alone doesn't prove our action worked: outbreaks often die down on their own.",
+      explanation: "True. Outbreaks rise and then fall as the people most exposed fall ill or move away. A fall after an intervention is weak evidence on its own; comparing groups, and the timing of new cases, is stronger.",
+      source: null,
+    },
+  ],
   gut_call: {
     question: "Before you investigate: what's your instinct about the cause?",
     options: [

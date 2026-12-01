@@ -4,7 +4,7 @@
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from "./supabase.ts";
 import type {
   AdminChallengeRow, AdminResponse, Attempt, Challenge, ChallengeAdmin, CommunityItem, Difficulty, EditorialStatus, LibraryItem,
-  MyState, Progress, Reveal, Stats, Today,
+  CouncilAnswerValue, CouncilAnswer, Counsel, MyState, Progress, Reveal, Stats, Today,
 } from "./types.ts";
 
 export class ApiError extends Error {
@@ -34,6 +34,8 @@ const MESSAGES: Record<string, string> = {
   revision_not_ready: "You can revise once your first evaluation is ready.",
   submit_first: "Submit your own response to see how others approached this challenge.",
   already_called: "Your first instinct is already recorded.",
+  already_answered: "Your answer to this claim is already recorded.",
+  council_incomplete: "Answer every claim first.",
   invalid_option: "That isn't one of the choices.",
   invalid_display_name: "Use 2 to 40 letters, numbers, spaces, dots, dashes or apostrophes.",
   own_response: "You can't report your own response.",
@@ -106,6 +108,14 @@ export const api = {
   /** The gut call (once, before investigating) or the final call (until submitting). */
   recordCall: (id: string, stage: "gut" | "final", option: string) =>
     rpc<Attempt>("record_call", { p_attempt: id, p_stage: stage, p_option: option }),
+  /** One answer to one of the council's claims. It locks. */
+  answerClaim: (id: string, position: number, answer: CouncilAnswerValue) =>
+    rpc<Attempt>("answer_claim", { p_attempt: id, p_position: position, p_answer: answer }),
+  /** For visitors: the verdicts, given an answer to every claim. */
+  councilCheck: (number: number, answers: Record<number, CouncilAnswerValue>) =>
+    rpc<CouncilAnswer[]>("council_check", { p_number: number, p_answers: answers }),
+  /** How you think: fields, calibration and habits. */
+  counsel: () => rpc<Counsel>("my_counsel"),
   /** What actually happened: only after submitting. */
   reveal: (number: number) => rpc<Reveal | null>("get_reveal", { p_number: number }),
   saveDraft: (id: string, kind: "initial" | "revision", body: string) =>

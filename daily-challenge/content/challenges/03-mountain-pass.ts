@@ -59,6 +59,32 @@ export const mountainPass: ChallengeSeed = {
       is_fictional: true,
     },
   ],
+  council: [
+    {
+      speaker: "Your assistant engineer", is_true: true, subject: "Engineering", basis: "knowledge",
+      claim: "On a climb as steep as 1 in 25, a heavy train needs extra engines and can carry far less than on gentler ground.",
+      explanation: "True. Ordinary railways climb by the friction of wheel on rail. Freight lines are preferably kept below about 1 in 70, and a 1 in 25 climb is very steep for a main line: heavy trains need extra locomotives, and the line carries less.",
+      source: null,
+    },
+    {
+      speaker: "Sir Arthur Penrose, your chairman", is_true: false, subject: "Engineering", basis: "knowledge",
+      claim: "Once the boring starts, a long tunnel advances at a steady pace. We can rely on the engineers' timetable.",
+      explanation: "False. Long tunnels meet rock no survey can fully predict: water bursting in, heat, bad air and collapses. The first Gotthard tunnel took ten years, from 1872 to 1882, and cost the lives of roughly 170 to 200 workers.",
+      source: null,
+    },
+    {
+      speaker: "The district surveyor", is_true: true, subject: "Geography", basis: "knowledge",
+      claim: "A line low in a gorge escapes the winter snow, but it has dangers of its own: spring floods and falling rock.",
+      explanation: "True. High lines face snow and avalanches; gorge routes trade those for floods when the snow melts, and rockfall from the walls above.",
+      source: null,
+    },
+    {
+      speaker: "The pass-keeper", is_true: false, subject: "", basis: "case_file",
+      claim: "In each of the last five winters, the pass road was closed for fewer than 100 days.",
+      explanation: "False. The pass-keeper's log shows the road closed for between 97 and 142 days each winter.",
+      source: null,
+    },
+  ],
   gut_call: {
     question: "Before you investigate: which route does your instinct favour?",
     options: [

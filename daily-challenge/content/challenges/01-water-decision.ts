@@ -52,6 +52,32 @@ export const waterDecision: ChallengeSeed = {
       is_fictional: true,
     },
   ],
+  council: [
+    {
+      speaker: "Marcus, the city surveyor", is_true: true, subject: "Engineering", basis: "knowledge",
+      claim: "Most of an aqueduct runs at or below ground level. The great arches are needed only where a valley has to be crossed.",
+      explanation: "True. Aqueducts carried water by gravity in channels with a steady, gentle fall, mostly buried or at ground level. Arches were built only where a valley had to be crossed, and some very deep valleys were crossed instead with siphons of lead pipe, as on the aqueducts of Lyon.",
+      source: { title: "Aqueduct of the Gier (Lugdunum / Lyon)", url: "https://en.wikipedia.org/wiki/Aqueduct_of_the_Gier" },
+    },
+    {
+      speaker: "Your treasurer", is_true: true, subject: "Economics", basis: "knowledge",
+      claim: "Householders who pipe the water to their homes pay for it, and their payments help keep the aqueduct in repair.",
+      explanation: "True. Vitruvius, the Roman architect, writes that the payments of householders who take water to their houses help maintain the supply. An aqueduct needs repair for as long as the city wants water.",
+      source: { title: "Vitruvius, On Architecture, Book VIII, chapter 6", url: "https://cts.perseids.org/read/latinLit/phi1056/phi001/perseus-eng1/8.6.1-8.6.3" },
+    },
+    {
+      speaker: "Demetrius, physician to the lower districts", is_true: false, subject: "Public Health", basis: "knowledge",
+      claim: "Water that runs clear and tastes sweet is safe to drink.",
+      explanation: "False. Water can look clear and taste sweet and still carry sickness from a nearby drain or cesspit. Roman writers judged water by its look and taste, but also by the health of the people who drank it.",
+      source: { title: "Vitruvius, On Architecture, Book VIII" },
+    },
+    {
+      speaker: "Your steward", is_true: false, subject: "", basis: "case_file",
+      claim: "The sickness is as bad by the temple wells, up the hill, as it is on Tanners' Row.",
+      explanation: "False. The physician's count says 33 of the 41 sick drink from the three wells on Tanners' Row, beside the great drain, and that he has seen little sickness by the temple wells.",
+      source: null,
+    },
+  ],
   gut_call: {
     question: "Before you investigate: what's your instinct?",
     options: [

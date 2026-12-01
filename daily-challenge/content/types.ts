@@ -53,6 +53,20 @@ export interface ChallengeSeed {
   final_task: string;
   expectations: Record<Difficulty, string>;
   evidence: EvidenceItem[];
+  /**
+   * The council: 3 to 5 claims made by people in the scenario, judged from what you already know
+   * before investigating. At least one true and one false. A knowledge claim is tagged with one of
+   * the challenge's subjects; a case_file claim is checked against the documents.
+   */
+  council: {
+    speaker: string;
+    claim: string;
+    is_true: boolean;
+    subject: string;
+    basis: "knowledge" | "case_file";
+    explanation: string;
+    source: { title: string; url?: string } | null;
+  }[];
   gut_call: { question: string; options: { id: string; label: string }[] } | null;
   reply: { title: string; to: string; prompt: string };
   reveal: { title: string; body: string; further_reading: { title: string; url?: string; note: string }[] };

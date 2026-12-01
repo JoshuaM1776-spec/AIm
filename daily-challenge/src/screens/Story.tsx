@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { GutCallPicker, ReplyHeader } from "../components/Calls.tsx";
+import { ReplyHeader } from "../components/Calls.tsx";
 import { CaseFile } from "../components/CaseFile.tsx";
 import { constraintIcon } from "../components/icons.tsx";
 import { Button, NextCircle, Page, Segments, TopBar } from "../components/ui.tsx";
@@ -18,9 +18,7 @@ function Divider() {
 }
 
 /** One story card's content. Shared by the challenge and the admin preview. */
-export function StoryCard({ c, index, difficulty, action, instinct }: {
-  c: Challenge; index: number; difficulty: Difficulty; action?: ReactNode; instinct?: ReactNode;
-}) {
+export function StoryCard({ c, index, difficulty, action }: { c: Challenge; index: number; difficulty: Difficulty; action?: ReactNode }) {
   const kind = ORDER[index - 1];
   const img = image(c, kind);
   switch (kind) {
@@ -104,7 +102,6 @@ export function StoryCard({ c, index, difficulty, action, instinct }: {
     case "decision":
       return (
         <article className="flex flex-1 flex-col">
-          {img && instinct && <Illustration image={img} className="mb-4 aspect-[400/150] overflow-hidden rounded-2xl border border-line" />}
           <p className="eyebrow text-center">The task</p>
           <h1 className="mt-1 text-center text-[2.1rem] leading-tight">{TASK_HEADING[c.challenge_type] ?? "Your Decision"}</h1>
           <p className="mt-3 text-[1.05rem] leading-relaxed text-ink-soft">{c.final_task}</p>
@@ -114,8 +111,7 @@ export function StoryCard({ c, index, difficulty, action, instinct }: {
             <p className="mt-1">{c.expectations[difficulty]}</p>
             <p className="mt-1 text-sm text-muted">Suggested length: {LENGTH_GUIDE[difficulty].min}–{LENGTH_GUIDE[difficulty].max} words.</p>
           </div>
-          {instinct && <div className="mt-4">{instinct}</div>}
-          {img && !instinct && <Illustration image={img} className="mt-4 aspect-[400/230] overflow-hidden rounded-2xl [mask-image:linear-gradient(to_bottom,transparent,black_18%)]" />}
+          {img && <Illustration image={img} className="mt-4 aspect-[400/230] overflow-hidden rounded-2xl [mask-image:linear-gradient(to_bottom,transparent,black_18%)]" />}
           {action && <div className="mt-5">{action}</div>}
         </article>
       );
@@ -148,8 +144,8 @@ function useSwipe(onPrev: () => void, onNext: () => void) {
   };
 }
 
-export function StoryFrame({ c, index, difficulty, base, back, onNavigate, action, instinct }: {
-  c: Challenge; index: number; difficulty: Difficulty; base: string; back: string; onNavigate?: (n: number) => void; action?: ReactNode; instinct?: ReactNode;
+export function StoryFrame({ c, index, difficulty, base, back, onNavigate, action }: {
+  c: Challenge; index: number; difficulty: Difficulty; base: string; back: string; onNavigate?: (n: number) => void; action?: ReactNode;
 }) {
   const navigate = useNavigate();
   const [dir, setDir] = useState<"next" | "prev">("next");
@@ -165,7 +161,7 @@ export function StoryFrame({ c, index, difficulty, base, back, onNavigate, actio
       <TopBar back={() => (index > 1 ? go(index - 1) : navigate(back))} backLabel={index > 1 ? "Previous card" : "Back"}
         center={<Segments total={CARD_COUNT} current={index} />} right={<span aria-hidden>{index} / {CARD_COUNT}</span>} />
       <div {...swipe} key={index} className={`mt-3 flex flex-1 flex-col ${index < CARD_COUNT ? "pb-2" : ""} ${dir === "next" ? "anim-next" : "anim-prev"}`} aria-live="polite">
-        <StoryCard c={c} index={index} difficulty={difficulty} action={action} instinct={instinct} />
+        <StoryCard c={c} index={index} difficulty={difficulty} action={action} />
       </div>
       {index < CARD_COUNT && (
         <div className="pointer-events-none sticky bottom-4 mt-4 flex justify-end [&>*]:pointer-events-auto">
@@ -179,7 +175,7 @@ export function StoryFrame({ c, index, difficulty, base, back, onNavigate, actio
 export default function Story() {
   const { card } = useParams();
   const index = Number(card);
-  const { challenge: c, work, setPosition, finishBriefing, recordCall } = useChallenge();
+  const { challenge: c, work, setPosition, finishBriefing } = useChallenge();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -197,21 +193,16 @@ export default function Story() {
     }
     navigate(`/c/${c.number}/brief`);
   };
-  // Before investigating, one tap on a first instinct (it can't be changed later, so it's honest).
-  const needsCall = Boolean(c.gut_call) && work.status === "active" && !work.gutCall;
-  const instinct = c.gut_call && (work.status === "active" || work.gutCall)
-    ? <GutCallPicker gut={c.gut_call} value={work.gutCall} onCall={o => recordCall("gut", o)} locked={work.status !== "active"} />
-    : undefined;
+  // Before investigating: the council's claims and a first instinct, on their own screen.
+  const council = c.council.length > 0 || Boolean(c.gut_call);
   return (
     <StoryFrame c={c} index={index} difficulty={work.difficulty ?? "moderate"} base={`/c/${c.number}/story`} back={`/c/${c.number}`}
-      instinct={instinct}
       action={work.status === "submitted"
         ? <Button size="lg" className="w-full" arrow onClick={() => navigate(`/c/${c.number}/evaluation`)}>Back to Your Evaluation</Button>
         : work.status === "expired"
           ? <Button size="lg" variant="secondary" className="w-full" onClick={() => navigate(`/c/${c.number}/write`)}>Read your unfinished draft</Button>
-          : <>
-              <Button size="lg" className="w-full" arrow busy={busy} onClick={begin} disabled={needsCall}>Begin Investigation</Button>
-              {needsCall && <p className="mt-2 text-center text-xs text-muted">Make your call above to begin.</p>}
-            </>} />
+          : council
+            ? <Button size="lg" className="w-full" arrow onClick={() => navigate(`/c/${c.number}/council`)}>{c.council.length ? "Hear Your Council" : "Make Your Call"}</Button>
+            : <Button size="lg" className="w-full" arrow busy={busy} onClick={begin}>Begin Investigation</Button>} />
   );
 }

@@ -32,6 +32,12 @@ const CRITERION_LABEL: Record<QualityCriterion, [string, string]> = {
 };
 
 type Question = { text: string; priority: "essential" | "exploratory" };
+/** A council claim as edited. */
+type ClaimDraft = {
+  speaker: string; claim: string; is_true: boolean | null; basis: "knowledge" | "case_file"; subject: string; explanation: string;
+  sourceTitle: string; sourceUrl: string;
+};
+const blankClaim = (): ClaimDraft => ({ speaker: "", claim: "", is_true: null, basis: "knowledge", subject: "", explanation: "", sourceTitle: "", sourceUrl: "" });
 /** A case-file document as edited: a table is typed as lines of cells separated by "|", the first line the headings. */
 type EvidenceDraft = Omit<Evidence, "table"> & { tableText: string };
 type Doc = {
@@ -42,6 +48,7 @@ type Doc = {
   constraints: { label: string; detail: string; icon: string }[];
   investigation: { title: string; questions: Question[] }[];
   evidence: EvidenceDraft[];
+  council: ClaimDraft[];
   gut_call: { question: string; options: CallOption[] } | null;
   reply: Reply;
   reveal: Reveal;
@@ -82,6 +89,7 @@ const blank = (): Doc => ({
   constraints: [{ label: "", detail: "", icon: "coins" }, { label: "", detail: "", icon: "hourglass" }, { label: "", detail: "", icon: "scale" }],
   investigation: [0, 1, 2].map(() => ({ title: "", questions: [{ text: "", priority: "essential" as const }] })),
   evidence: [blankEvidence()],
+  council: [blankClaim(), blankClaim(), blankClaim()],
   gut_call: { question: "", options: [{ id: "", label: "" }, { id: "", label: "" }, { id: "", label: "" }] },
   reply: { title: "", to: "", prompt: "" },
   reveal: { title: "", body: "", further_reading: [] },
@@ -97,6 +105,10 @@ const fromAdmin = (c: ChallengeAdmin): Doc => ({
   constraints: c.constraints,
   investigation: c.investigation.map((a, i) => ({ title: a.title, questions: a.questions.map((text, j) => ({ text, priority: c.question_priorities?.[i]?.[j] ?? "essential" })) })),
   evidence: c.evidence?.length ? c.evidence.map(toDraft) : [blankEvidence()], // (an empty one is dropped on save)
+  council: c.council?.length
+    ? c.council.map(k => ({ speaker: k.speaker, claim: k.claim, is_true: k.is_true, basis: k.basis, subject: k.subject, explanation: k.explanation,
+        sourceTitle: k.source?.title ?? "", sourceUrl: k.source?.url ?? "" }))
+    : [blankClaim(), blankClaim(), blankClaim()],
   gut_call: c.gut_call,
   reply: c.reply ?? { title: "", to: "", prompt: "" },
   reveal: c.reveal ?? { title: "", body: "", further_reading: [] },
@@ -301,6 +313,7 @@ export default function AdminEdit() {
       setBusy(false);
     }
   };
+  const setClaim = (i: number, patch: Partial<ClaimDraft>) => set("council", doc.council.map((k, j) => (j === i ? { ...k, ...patch } : k)));
   const setEvidence = (i: number, patch: Partial<EvidenceDraft>) => set("evidence", doc.evidence.map((e, j) => (j === i ? { ...e, ...patch } : e)));
   const gutOptions = () => {
     const options = (doc.gut_call?.options ?? []).filter(o => o.label.trim());
@@ -314,6 +327,8 @@ export default function AdminEdit() {
   const save = () => run(() => api.admin.save({ ...doc, slug: doc.slug || slugify(doc.title), number: doc.number || null,
     subjects: doc.subjects.map(s => s.trim()).filter(Boolean),
     evidence: doc.evidence.filter(e => e.title.trim()).map(fromDraft),
+    council: doc.council.filter(k => k.claim.trim()).map(({ sourceTitle, sourceUrl, ...k }) => ({ ...k,
+      source: sourceTitle.trim() ? { title: sourceTitle.trim(), url: sourceUrl.trim() } : null })),
     // (until two options have labels there is nothing to ask)
     gut_call: doc.gut_call && gutOptions().length >= 2 ? { question: doc.gut_call.question, options: gutOptions() } : null,
     reply: doc.reply.title.trim() ? doc.reply : null,
@@ -416,6 +431,46 @@ export default function AdminEdit() {
             </div>
           ))}
           {doc.evidence.length < 3 && <Button variant="ghost" icon={Plus} onClick={() => set("evidence", [...doc.evidence, blankEvidence()])}>Add document</Button>}
+        </Section>
+
+        <Section title="The council" hint="Three to five claims from people in the scenario, judged from what people already know before investigating. At least one true and one false; each settled by well-established facts or by the case file; none may give the challenge away. Required for approval.">
+          {doc.council.map((k, i) => (
+            <div key={i} className="space-y-2 rounded-xl border border-line-soft p-3">
+              <div className="flex gap-2">
+                <input aria-label={`Claim ${i + 1} speaker`} placeholder="Who says it, e.g. Demetrius, your physician" className={inputClass} value={k.speaker} maxLength={80}
+                  onChange={x => setClaim(i, { speaker: x.target.value })} />
+                <Remove label={`Remove claim ${i + 1}`} onClick={() => set("council", doc.council.filter((_, j) => j !== i))} />
+              </div>
+              <textarea aria-label={`Claim ${i + 1}`} rows={2} maxLength={300} className={inputClass} placeholder="The claim, in their words"
+                value={k.claim} onChange={x => setClaim(i, { claim: x.target.value })} />
+              <div className="flex flex-wrap gap-2">
+                <select aria-label={`Claim ${i + 1} is`} className={`${inputClass} w-32`} value={k.is_true === null ? "" : String(k.is_true)}
+                  onChange={x => setClaim(i, { is_true: x.target.value === "" ? null : x.target.value === "true" })}>
+                  <option value="">True or false?</option><option value="true">True</option><option value="false">False</option>
+                </select>
+                <select aria-label={`Claim ${i + 1} checked from`} className={`${inputClass} w-44`} value={k.basis}
+                  onChange={x => setClaim(i, { basis: x.target.value as ClaimDraft["basis"] })}>
+                  <option value="knowledge">Knowledge</option><option value="case_file">The case file</option>
+                </select>
+                {k.basis === "knowledge" && (
+                  <select aria-label={`Claim ${i + 1} field`} className={`${inputClass} w-48`} value={k.subject} onChange={x => setClaim(i, { subject: x.target.value })}>
+                    <option value="">Field…</option>
+                    {doc.subjects.map(t => t.trim()).filter(Boolean).map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                )}
+              </div>
+              <textarea aria-label={`Claim ${i + 1} explanation`} rows={2} maxLength={700} className={inputClass}
+                placeholder="Why it's true or false, in one to three sentences. Shown after answering." value={k.explanation} onChange={x => setClaim(i, { explanation: x.target.value })} />
+              <div className="flex flex-wrap gap-2">
+                <input aria-label={`Claim ${i + 1} source`} placeholder="Source (for a knowledge claim)" className={`${inputClass} min-w-48 flex-1`} value={k.sourceTitle}
+                  onChange={x => setClaim(i, { sourceTitle: x.target.value })} />
+                <input aria-label={`Claim ${i + 1} source URL`} placeholder="https://…" className={`${inputClass} min-w-48 flex-1`} value={k.sourceUrl}
+                  onChange={x => setClaim(i, { sourceUrl: x.target.value })} />
+              </div>
+            </div>
+          ))}
+          {doc.council.length < 5 && <Button variant="ghost" icon={Plus} onClick={() => set("council", [...doc.council, blankClaim()])}>Add claim</Button>}
+          {saved?.status === "published" && <p className="text-xs text-muted">This challenge is published: people&rsquo;s answers are kept by claim number, so reword a claim rather than reordering or replacing it.</p>}
         </Section>
 
         <Section title="The gut call and the reply" hint="Before investigating, people make one tap on their instinct; when submitting, their final call. Then they write their response as a reply to someone in the scenario.">
@@ -610,6 +665,9 @@ export default function AdminEdit() {
               <Check ok={saved.evidence.length > 0}>A case file to examine</Check>
               <Check ok={Boolean(saved.reply)}>The response framed as a reply to someone in the scenario</Check>
               <Check ok={Boolean(saved.reveal)}>A reveal for after submitting</Check>
+              <Check ok={saved.council.length >= 3 && saved.council.some(k => k.is_true) && saved.council.some(k => !k.is_true)}>
+                A council of 3 to 5 claims, at least one true and one false
+              </Check>
               <Check ok={Boolean(saved.gut_call)}>A gut call (recommended, not required)</Check>
               <Check ok={Boolean(saved.reference?.background.trim())}>Factual reference guide written</Check>
               <Check ok={unverified === 0}>{unverified === 0 ? "No unverified critical sources" : `${unverified} critical source${unverified === 1 ? "" : "s"} not yet verified`}</Check>

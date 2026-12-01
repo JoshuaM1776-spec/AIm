@@ -5,6 +5,23 @@ export type Difficulty = "easy" | "moderate" | "hard";
 export type Category = "understanding" | "reasoning" | "clarity" | "organization";
 export const CATEGORIES: Category[] = ["understanding", "reasoning", "clarity", "organization"];
 
+/**
+ * Habits of thought the evaluator can recognise in a decision, each only with a quote from the
+ * response as evidence. People see which habits their decisions show over time (src/lib/text.ts
+ * has the same list; a unit test keeps them in step).
+ */
+export const HABITS = {
+  uses_evidence: "Uses the evidence in front of them",
+  weighs_sources: "Asks who is saying it, and why",
+  uses_numbers: "Puts numbers on things",
+  compares_options: "Weighs real alternatives",
+  thinks_ahead: "Thinks through what happens next",
+  considers_people: "Considers who gains and who pays",
+  answers_objections: "Answers the strongest objection",
+  admits_uncertainty: "Is honest about what isn't known",
+} as const;
+export type Habit = keyof typeof HABITS;
+
 export interface ChallengeContext {
   number: number;
   title: string;
@@ -52,6 +69,8 @@ export interface Feedback {
   keep_growing: string;
   factual_concerns: string[];
   rationales: Record<Category, string>;
+  /** Habits the response clearly shows, each with an exact quote from it. */
+  habits: { habit: Habit; quote: string }[];
 }
 
 export interface Evaluation {

@@ -54,6 +54,10 @@ export const GENERATION_SCHEMA: Schema = obj({
     table: obj({ columns: arr(str), rows: arr(arr(str)) }),
     is_fictional: { type: "boolean" },
   })),
+  council: arr(obj({
+    speaker: str, claim: str, is_true: { type: "boolean" }, basis: en(["knowledge", "case_file"]), subject: str, explanation: str,
+    source: obj({ title: str, url: str }),
+  })),
   gut_call: obj({ question: str, options: arr(obj({ label: str })) }),
   reply: obj({ title: str, to: str, prompt: str }),
   reveal: obj({ title: str, body: str, further_reading: arr(obj({ title: str, url: str, note: str })) }),
@@ -91,12 +95,13 @@ const APP_INSTRUCTIONS = `You are drafting challenges for the Daily Challenge ap
 - expectations: one or two sentences each, shown to users, on what an Easy, Moderate and Hard response should do. reference.difficulty_guide: what evaluators should look for at each level.
 - image_directions: one concrete picture per card (role, situation, constraints, investigation, decision), each different, accurate to the setting. Never generic scenery. The case file has no picture.
 - case_file (section 9A): 1 to 3 documents. kind is letter, note, report, table, log, testimony, notice or excerpt. title at most 100; source (who it is from) at most 140; body at most 1500, written in its author's voice, blank lines between paragraphs. For a table, body is an optional one-line note, and table has 1 to 6 columns and 2 to 12 rows, every row as long as the columns, each cell at most 40 characters; for any other kind, table has empty columns and rows. is_fictional is true for anything invented for the scenario; false only for a real historical document you are quoting or closely paraphrasing and are certain of. At least one document must hold a detail that matters and is easy to miss; at least one should come from someone with something to gain.
+- council (section 9B): 3 to 5 claims. speaker at most 60 characters (who, in the scenario); claim 20 to 240; explanation 40 to 500. A knowledge claim's subject must be exactly one of the challenge's subjects; a case_file claim (at most one) has subject "". At least one claim true and one false. Each claim must be settled by well-established facts you are certain of, or by the case file; never one that gives away the central question or the reveal. source: a real work for knowledge claims where you are confident of one (url empty unless certain), otherwise empty title and url.
 - gut_call: question (normally "Before you investigate: what's your instinct?") and 2 to 4 options, each a short label (at most 40 characters) for a genuinely defensible choice. Don't add "not sure" or "something else": the app adds them.
 - reply: title (at most 60, e.g. "Your reply to Valerius"), to (who in the scenario reads it, at most 60), prompt (what they need from it, at most 300). The final task asks for this reply.
 - reveal: shown only after the user submits. title at most 100; body 300 to 2500 characters: what actually happened, or what most people miss, or what the case file was telling them. Only facts you are confident of; an editor will verify them. Never a model answer. Nothing in the cards may give it away. further_reading: up to 4 items, url empty unless you are certain of it.
 - research_minutes: a realistic estimate of investigation time.
 - You cannot browse or check sources in this task. Cite only real works or pages you are confident exist, and leave url empty unless you are certain of it. Mark critical: true for any source the challenge's facts depend on. Every source will be treated as unverified until an editor checks it. Never invent a source, a statistic or a quotation.
-- Quality: score honestly, run all fourteen tests (including the v1.1 Hook, Case File, Gut Call and Reveal tests), and list real weaknesses. recommendation is pending_verification when the draft depends on facts an editor must check, needs_revision when it misses the bar, rejected when it should not proceed. Never claim approval: a person approves after verifying.`;
+- Quality: score honestly, run all fifteen tests (including the v1.1 Hook, Case File, Gut Call and Reveal tests and the v1.2 Council test), and list real weaknesses. recommendation is pending_verification when the draft depends on facts an editor must check, needs_revision when it misses the bar, rejected when it should not proceed. Never claim approval: a person approves after verifying.`;
 
 export function buildGenerationRequest(input: { direction?: string; type?: string; recent: RecentChallenge[] }): ProviderRequest {
   const recent = input.recent.length
@@ -191,6 +196,27 @@ export function validateDraft(raw: unknown): ValidatedDraft {
         is_fictional: e.is_fictional !== false,
       };
     }),
+    council: (() => {
+      const subjects = Array.isArray(d.subjects) ? d.subjects.map(x => (typeof x === "string" ? x.trim() : "")) : [];
+      const items = list(d.council, "council", 3, 5, (x, i) => {
+        const k = isObj(x) ? x : {};
+        const basis = oneOf(k.basis, `council[${i}].basis`, ["knowledge", "case_file"] as const);
+        const subject = basis === "case_file" ? "" : text(k.subject, `council[${i}].subject`, 2, 60);
+        if (basis === "knowledge" && !subjects.includes(subject)) problems.push(`council[${i}].subject is not one of the subjects`);
+        if (typeof k.is_true !== "boolean") problems.push(`council[${i}].is_true must be true or false`);
+        const src = isObj(k.source) ? k.source : {};
+        const title = typeof src.title === "string" ? src.title.trim().slice(0, 300) : "";
+        const url = typeof src.url === "string" && /^https:\/\/\S+$/.test(src.url.trim()) ? src.url.trim() : "";
+        return {
+          speaker: text(k.speaker, `council[${i}].speaker`, 2, 80), claim: text(k.claim, `council[${i}].claim`, 10, 300),
+          is_true: k.is_true === true, subject, basis, explanation: text(k.explanation, `council[${i}].explanation`, 10, 700),
+          source: title ? { title, url } : null,
+        };
+      });
+      if (items.filter(k => k.basis === "case_file").length > 1) problems.push("council has more than one case_file claim");
+      if (items.length && (items.every(k => k.is_true) || items.every(k => !k.is_true))) problems.push("council needs at least one true and one false claim");
+      return items;
+    })(),
     gut_call: {
       question: typeof gut.question === "string" && gut.question.trim() ? gut.question.trim().slice(0, 140) : "Before you investigate: what's your instinct?",
       options: list(gut.options, "gut_call.options", 2, 4, (x, i) => {

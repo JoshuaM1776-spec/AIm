@@ -48,6 +48,14 @@ export const TEST_DRAFT = {
       is_fictional: true,
     },
   ],
+  council: [
+    { speaker: "The verger", claim: "Sound travels faster through warm air than through cold air.", is_true: true, basis: "knowledge", subject: "Physics",
+      explanation: "True. The speed of sound in air rises with temperature, by roughly 0.6 metres per second for each degree Celsius.", source: { title: "", url: "" } },
+    { speaker: "The schoolmaster", claim: "Sound carries farther in cold air because cold air is denser.", is_true: false, basis: "knowledge", subject: "Physics",
+      explanation: "False. Density alone doesn't explain it; how temperature changes with height bends the sound towards or away from the ground.", source: { title: "", url: "" } },
+    { speaker: "A ringer", claim: "Fernley has never heard the bells on a summer day.", is_true: false, basis: "case_file", subject: "",
+      explanation: "False. The verger's notes record Fernley hearing them faintly on a cool, still July morning.", source: { title: "", url: "" } },
+  ],
   gut_call: {
     question: "Before you investigate: what's your instinct?",
     options: [{ label: "The cold air" }, { label: "The summer leaves" }, { label: "The wind" }],

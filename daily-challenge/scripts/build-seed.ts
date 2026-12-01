@@ -24,6 +24,9 @@ for (const c of seedChallenges) {
   const { samples, editorial_status, ...doc } = c;
   if (c.cards.length !== 6) throw new Error(`${c.slug}: needs six cards`);
   if (c.evidence.length < 1 || c.evidence.length > 3) throw new Error(`${c.slug}: needs a case file of 1 to 3 documents`);
+  if (c.council.length < 3 || c.council.length > 5 || !c.council.some(k => k.is_true) || !c.council.some(k => !k.is_true)) {
+    throw new Error(`${c.slug}: needs a council of 3 to 5 claims, at least one true and one false`);
+  }
   lines.push(
     `-- Day ${c.number}: ${c.title}`,
     `select public._save_challenge(${lit(doc)} || jsonb_build_object('id', (select id from public.challenges where slug = '${c.slug}')), null);`,

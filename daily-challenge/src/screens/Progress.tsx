@@ -5,8 +5,8 @@ import { CATEGORY_META } from "../components/icons.tsx";
 import { ButtonLink, Card, cx, ErrorNote, NavRow, Page, ScreenTitle, Spinner, TopBar } from "../components/ui.tsx";
 import { api } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
-import { formatDate } from "../lib/text.ts";
-import type { Category, Progress as ProgressData } from "../lib/types.ts";
+import { formatDate, HABIT_LABEL, HABIT_TRY, type Habit } from "../lib/text.ts";
+import type { Category, Counsel, Progress as ProgressData } from "../lib/types.ts";
 import { useLoad } from "../lib/useLoad.ts";
 
 const CATS: Category[] = ["understanding", "reasoning", "clarity", "organization"];
@@ -86,10 +86,123 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+const pct = (c: number, n: number) => Math.round((c / Math.max(1, n)) * 100);
+const fieldName = (f: string) => f || "Reading the case file";
+const SURE_MIN = 5; // "sure" answers needed before saying anything about calibration
+const FIELD_MIN = 3; // claims judged in a field before showing it
+const DECISIONS_MIN = 3; // evaluated decisions before showing habits
+
+function Bar({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="mt-1 h-2 rounded-full bg-bronze-wash" role="img" aria-label={label}>
+      <div className="bar-grow h-full rounded-full bg-bronze" style={{ width: `${value}%` }} />
+    </div>
+  );
+}
+
+/**
+ * How you think: from your revealed councils and your evaluated decisions. Each part appears only
+ * once there's enough to say something fair, and compares you with yourself, never with others.
+ */
+function HowYouThink({ k }: { k: Counsel }) {
+  const fields = k.fields.filter(f => f.answered >= FIELD_MIN).sort((a, b) => pct(b.correct, b.answered) - pct(a.correct, a.answered) || b.answered - a.answered);
+  const fewer = k.fields.filter(f => f.answered < FIELD_MIN);
+  const rate = (f: Counsel["fields"][number]) => pct(f.correct, f.answered);
+  // Only name a strongest (or weakest) field when it really stands apart, not on a tie.
+  const best = fields.length >= 2 && rate(fields[0]) > rate(fields[1]) ? fields[0] : null;
+  const last = fields[fields.length - 1];
+  const worst = fields.length >= 2 && rate(last) < rate(fields[fields.length - 2]) ? last : null;
+  const sure = pct(k.sure.correct, k.sure.answered);
+  const leaning = pct(k.leaning.correct, k.leaning.answered);
+  const seen = (Object.keys(HABIT_LABEL) as Habit[]).filter(h => k.habits[h]).sort((a, b) => (k.habits[b] ?? 0) - (k.habits[a] ?? 0));
+  const notYet = (Object.keys(HABIT_LABEL) as Habit[]).filter(h => !k.habits[h]).slice(0, 3);
+  return (
+    <Card as="section" className="mt-4 px-4 py-4">
+      <h2 className="text-[1.3rem]">How You Think</h2>
+      <p className="text-sm text-muted">From your councils and your written decisions. It changes as you do.</p>
+
+      <h3 className="mt-4 font-serif text-[1.1rem] text-ink">Your judgement</h3>
+      {k.answered === 0 ? (
+        <p className="mt-1 text-sm text-muted">Hear a council to start. Its claims test what you already know, before you investigate.</p>
+      ) : (
+        <>
+          <p className="mt-1"><strong className="font-serif text-[1.6rem] font-semibold text-ink tabular-nums">{k.correct}</strong> <span className="text-ink-soft">of {k.answered} claims judged rightly</span></p>
+          {k.sure.answered >= SURE_MIN ? (
+            <p className="mt-1 text-[0.95rem]">
+              When you were sure, you were right <strong className="font-semibold text-ink">{sure}%</strong> of the time ({k.sure.correct} of {k.sure.answered})
+              {k.leaning.answered >= SURE_MIN ? <>; when you only thought so, {leaning}%.</> : "."}{" "}
+              {sure >= 85 ? "Your certainty is well earned." : sure < leaning && k.leaning.answered >= SURE_MIN ? "Being sure hasn't made you right more often yet: notice what makes you certain." : sure < 70 ? "You're sometimes surer than the evidence allows; “I think” is a fine answer." : ""}
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-muted">How often you&rsquo;re right when you&rsquo;re sure appears after {SURE_MIN} &ldquo;sure&rdquo; answers ({k.sure.answered} so far).</p>
+          )}
+        </>
+      )}
+
+      {k.answered > 0 && (
+        <>
+          <h3 className="mt-4 font-serif text-[1.1rem] text-ink">By field</h3>
+          {fields.length === 0 ? (
+            <p className="mt-1 text-sm text-muted">A field appears once you&rsquo;ve judged {FIELD_MIN} claims in it.</p>
+          ) : (
+            <ul className="mt-1 space-y-2.5">
+              {fields.map(f => (
+                <li key={f.field}>
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="text-ink">
+                      {fieldName(f.field)}
+                      {f === best && <span className="ml-2 rounded-md bg-button px-1.5 py-0.5 text-[0.7rem] font-semibold text-[#f8f1e6]">Strongest</span>}
+                      {f === worst && <span className="ml-2 rounded-md border border-bronze-soft px-1.5 py-0.5 text-[0.7rem] font-semibold text-bronze">To build</span>}
+                    </span>
+                    <span className="tabular-nums text-ink-soft">{f.correct} of {f.answered}</span>
+                  </div>
+                  <Bar value={pct(f.correct, f.answered)} label={`${fieldName(f.field)}: ${f.correct} of ${f.answered} judged rightly`} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {fewer.length > 0 && (
+            <p className="mt-2 text-xs text-muted">
+              Not enough yet: {fewer.slice(0, 4).map(f => `${fieldName(f.field)} (${f.answered})`).join(", ")}{fewer.length > 4 ? `, and ${fewer.length - 4} more` : ""}.
+            </p>
+          )}
+        </>
+      )}
+
+      <h3 className="mt-4 font-serif text-[1.1rem] text-ink">Habits in your decisions</h3>
+      {k.decisions < DECISIONS_MIN ? (
+        <p className="mt-1 text-sm text-muted">Habits appear after {DECISIONS_MIN} evaluated decisions ({k.decisions} so far). Each one is backed by a quote from your writing, on its evaluation.</p>
+      ) : (
+        <>
+          {seen.length > 0 ? (
+            <ul className="mt-1 space-y-2.5">
+              {seen.map(h => (
+                <li key={h}>
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="text-ink">{HABIT_LABEL[h]}</span>
+                    <span className="tabular-nums text-ink-soft">{k.habits[h]} of {k.decisions}</span>
+                  </div>
+                  <Bar value={pct(k.habits[h] ?? 0, k.decisions)} label={`${HABIT_LABEL[h]}: in ${k.habits[h]} of ${k.decisions} decisions`} />
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-1 text-sm text-muted">None clearly shown yet.</p>}
+          {notYet.length > 0 && (
+            <p className="mt-3 text-sm">
+              <span className="font-semibold text-ink">To try next time:</span> {notYet.map(h => HABIT_TRY[h]).join("; ")}.
+            </p>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
 export default function Progress() {
   const { session, ready } = useAuth();
   const { data: p, error, loading, reload } = useLoad(() => api.progress(), [session?.user.id], Boolean(session));
   const [table, setTable] = useState(false);
+  const counsel = useLoad(() => api.counsel(), [session?.user.id], Boolean(session));
 
   if (ready && !session) {
     return (
@@ -141,6 +254,9 @@ export default function Progress() {
             <Stat label="Current streak" value={String(p.current_streak)} />
             <Stat label="Longest streak" value={String(p.longest_streak)} />
           </div>
+
+          {counsel.data && <HowYouThink k={counsel.data} />}
+          {counsel.error && <ErrorNote className="mt-4" message={counsel.error.message} onRetry={counsel.reload} />}
 
           <Card className="mt-4 px-4 py-4">
             <div className="flex items-baseline justify-between">

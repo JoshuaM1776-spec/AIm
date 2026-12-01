@@ -6,6 +6,8 @@ import { testProvider } from "../../supabase/functions/_shared/evaluation/provid
 import { buildRequest, OUTPUT_SCHEMA } from "../../supabase/functions/_shared/evaluation/rubric.ts";
 import type { ClaimResult, EvalContext, EvalDeps, EvalProvider, EvalStore } from "../../supabase/functions/_shared/evaluation/types.ts";
 import { overallScore, validateEvaluation } from "../../supabase/functions/_shared/evaluation/validate.ts";
+import { HABITS } from "../../supabase/functions/_shared/evaluation/types.ts";
+import { readFileSync } from "node:fs";
 
 const SUB = "11111111-2222-3333-4444-555555555555";
 
@@ -56,6 +58,40 @@ function deps(over: Partial<EvalDeps> = {}): EvalDeps {
 
 const post = (body: unknown, auth = "Bearer good") =>
   new Request("http://x/functions/v1/evaluate", { method: "POST", headers: { authorization: auth, "content-type": "application/json", origin: "http://app" }, body: JSON.stringify(body) });
+
+describe("habits", () => {
+  const body = "I would close the wells now. Of the 41 sick, 33 drink from Tanners’ Row. However, the aqueduct still matters.";
+  it("keeps habits whose quote is in the response, and drops the rest", () => {
+    const v = validateEvaluation({ ...goodOutput, habits: [
+      { habit: "uses_numbers", quote: "Of the 41 sick, 33 drink from Tanners' Row" }, // straight quote vs curly: same text
+      { habit: "compares_options", quote: "  However,   the aqueduct still matters  " },
+      { habit: "thinks_ahead", quote: "I considered the long-term effects" }, // not in the response
+      { habit: "uses_numbers", quote: "41 sick" }, // a second time
+      { habit: "is_brilliant", quote: "I would close the wells now" }, // not a habit we know
+    ] }, body);
+    expect(v.ok && v.evaluation.feedback.habits).toEqual([
+      { habit: "uses_numbers", quote: "Of the 41 sick, 33 drink from Tanners' Row" },
+      { habit: "compares_options", quote: "However,   the aqueduct still matters" },
+    ]);
+  });
+
+  it("is an empty list when the evaluator names none", () => {
+    const v = validateEvaluation(goodOutput, body);
+    expect(v.ok && v.evaluation.feedback.habits).toEqual([]);
+  });
+
+  it("are asked for, from a fixed list, with exact quotes", () => {
+    const r = buildRequest(context);
+    expect(r.system).toContain("uses_numbers: Puts numbers on things");
+    expect(r.system).toMatch(/copy a short passage from the response exactly/);
+    expect((OUTPUT_SCHEMA.required as string[])).toContain("habits");
+  });
+
+  it("match the list the app shows", () => {
+    const app = readFileSync(new URL("../../src/lib/text.ts", import.meta.url), "utf8");
+    for (const [k, v] of Object.entries(HABITS)) expect(app).toContain(`${k}: "${v}"`);
+  });
+});
 
 describe("validateEvaluation", () => {
   it("accepts well-formed output and keeps scores as given", () => {

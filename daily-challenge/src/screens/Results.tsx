@@ -176,6 +176,19 @@ export default function Results() {
             <Tile label="Global average" value={s.average != null ? String(s.average) : "—"} />
             <Tile label="Median" value={s.median != null ? String(s.median) : "—"} />
           </Card>
+          {s.council && (
+            <Card as="section" className="mt-4 px-4 py-4">
+              <h2 className="text-lg">The council</h2>
+              {s.council.average != null ? (
+                <p className="mt-1 font-serif text-[1.5rem] leading-tight text-ink">
+                  {s.council.average.toLocaleString(undefined, { maximumFractionDigits: 1 })} of {s.council.claims} <span className="text-[1.05rem] text-ink-soft">claims judged rightly, on average</span>
+                </p>
+              ) : (
+                <p className="mt-1 text-sm">The average appears once at least {s.threshold} people have judged the whole council{s.council.responded ? ` (${s.council.responded} so far)` : ""}.</p>
+              )}
+              {s.council.yours != null && <p className="mt-1 text-sm text-ink-soft">You: {s.council.yours} of {s.council.claims}.</p>}
+            </Card>
+          )}
           {s.calls && <Calls calls={s.calls} threshold={s.threshold} />}
           <p className="mt-3 text-center text-xs text-muted">
             First versions only, so revisions don&rsquo;t skew the comparison. Scores are an AI&rsquo;s judgement of writing and reasoning, not a ranking of people.

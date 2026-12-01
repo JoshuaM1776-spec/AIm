@@ -211,6 +211,77 @@ describe("the gut call and the final call", () => {
   });
 });
 
+describe("the council", () => {
+  // Day 1's claims: 1 true, 2 true, 3 false, 4 false (from the case file)
+  it("shows the claims without saying which are true", async () => {
+    const c = (await db.call(null, "get_today")).challenge;
+    expect(c.council).toHaveLength(4);
+    expect(c.council[0]).toEqual({ position: 1, speaker: "Marcus, the city surveyor", claim: expect.any(String), subject: "Engineering", basis: "knowledge" });
+    expect(c.council[3]).toMatchObject({ subject: "", basis: "case_file" });
+    expect(JSON.stringify(c)).not.toMatch(/is_true|explanation/);
+    expect(await db.as(await db.user(), "select * from challenge_claims")).toEqual([]);
+  });
+
+  it("locks each answer, and reveals the truth only once every claim is answered", async () => {
+    const u = await db.user();
+    const a = await db.call(u, "start_attempt", { p_number: 1, p_difficulty: "moderate" });
+    const answer = (position: number, value: number, user = u) => db.call(user, "answer_claim", { p_attempt: a.id, p_position: position, p_answer: value });
+    expect(await err(answer(1, 3))).toBe("invalid_answer");
+    expect(await err(answer(1, 0))).toBe("invalid_answer");
+    expect(await err(answer(9, 1))).toBe("claim_not_found");
+    expect(await err(answer(1, 2, await db.user()))).toBe("attempt_not_found");
+    let att = await answer(1, 2);
+    expect(att.council).toEqual({ complete: false, revealed: false, answers: [{ position: 1, answer: 2 }] });
+    expect((await answer(1, 2)).council.answers).toHaveLength(1); // the same tap twice
+    expect(await err(answer(1, -1))).toBe("already_answered");
+    await answer(2, -1);
+    await answer(3, -2);
+    // nothing about the truth leaks before the last answer, here or in the summary
+    expect(JSON.stringify(await db.call(u, "get_attempt", { p_number: 1 }))).not.toMatch(/is_true|correct/);
+    expect(await db.call(u, "my_counsel")).toMatchObject({ answered: 0, correct: 0 });
+    att = await answer(4, 1);
+    expect(att.council.complete).toBe(true);
+    expect(att.council.answers.map((x: { correct: boolean }) => x.correct)).toEqual([true, false, true, false]);
+    expect(att.council.answers[0]).toMatchObject({ is_true: true, explanation: expect.stringMatching(/^True\./), source: { title: expect.any(String) } });
+    const me = await db.call(u, "my_counsel");
+    expect(me).toMatchObject({ answered: 4, correct: 2, sure: { answered: 2, correct: 2 }, leaning: { answered: 2, correct: 0 } });
+    expect(me.fields).toEqual(expect.arrayContaining([{ field: "", answered: 1, correct: 0 }, { field: "Engineering", answered: 1, correct: 1 }]));
+    await db.call(u, "submit_response", { p_attempt: a.id, p_kind: "initial", p_body: essay(), p_key: randomUUID() });
+    expect(await err(db.call(u, "answer_claim", { p_attempt: a.id, p_position: 1, p_answer: 2 }))).toBe("already_submitted");
+  });
+
+  it("is over once the response is submitted: unanswered claims are revealed then, and can't be answered", async () => {
+    const u = await db.user();
+    const a = await db.call(u, "start_attempt", { p_number: 1, p_difficulty: "easy" });
+    await db.call(u, "answer_claim", { p_attempt: a.id, p_position: 2, p_answer: 1 });
+    const done = await db.call(u, "submit_response", { p_attempt: a.id, p_kind: "initial", p_body: essay(), p_key: randomUUID() });
+    expect(done.council).toMatchObject({ complete: false, revealed: true });
+    expect(done.council.answers).toHaveLength(4);
+    expect(done.council.answers[0]).toMatchObject({ position: 1, answer: null, correct: null, is_true: true });
+    expect(done.council.answers[1]).toMatchObject({ position: 2, answer: 1, correct: true });
+    expect(await err(db.call(u, "answer_claim", { p_attempt: a.id, p_position: 1, p_answer: 2 }))).toBe("already_submitted");
+  });
+
+  it("checks a visitor's answers only when they have answered every claim", async () => {
+    expect(await err(db.call(null, "council_check", { p_number: 1, p_answers: { 1: 2, 2: 1 } }))).toBe("council_incomplete");
+    expect(await err(db.call(null, "council_check", { p_number: 1, p_answers: { 1: 2, 2: 1, 3: 5, 4: 1 } }))).toBe("council_incomplete");
+    const r = await db.call(null, "council_check", { p_number: 1, p_answers: { 1: 2, 2: 1, 3: -1, 4: -2 } });
+    expect(r.map((x: { correct: boolean }) => x.correct)).toEqual([true, true, true, true]);
+    expect(await err(db.call(null, "council_check", { p_number: 2, p_answers: { 1: 1, 2: 1, 3: 1 } }))).toBe("challenge_not_found");
+    expect(await err(db.call(null, "answer_claim", { p_attempt: randomUUID(), p_position: 1, p_answer: 1 }))).toMatch(/permission denied/);
+  });
+
+  it("sums up habits from evaluated decisions", async () => {
+    const u = await db.user();
+    const s = await submitted(u);
+    const claim = await db.sql("select public.eval_claim($1, $2) as r", [u, s.submissions[0].id]);
+    await db.sql("select public.eval_complete($1, $2, $3, 'test', 'test-evaluator')", [claim[0].r.evaluation_id,
+      JSON.stringify({ understanding: 70, reasoning: 70, clarity: 70, organization: 70 }),
+      JSON.stringify({ summary: "s", did_well: ["a"], consider_further: ["b"], keep_growing: "c", habits: [{ habit: "uses_numbers", quote: "41" }, { habit: "compares_options", quote: "but" }] })]);
+    expect(await db.call(u, "my_counsel")).toMatchObject({ decisions: 1, habits: { uses_numbers: 1, compares_options: 1 } });
+  });
+});
+
 describe("the reveal", () => {
   it("is shown only after you submit", async () => {
     expect(await err(db.call(null, "get_reveal", { p_number: 1 }))).toMatch(/permission denied|auth_required/);
@@ -370,6 +441,7 @@ describe("global results", () => {
     expect(stats.average).toBe(Math.round((60 + 61 + 62 + 63 + 64 + 65 + 66 + 67 + 68 + 90) / 10));
     expect(stats.distribution).toHaveLength(10);
     expect(stats.distribution.reduce((n: number, b: { count: number }) => n + b.count, 0)).toBe(10);
+    expect(stats.council).toMatchObject({ claims: 4, responded: 0, average: null, yours: 0 }); // submitted without the council
   });
 });
 
@@ -464,8 +536,19 @@ describe("challenge management", () => {
     const full = await db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6, evidence, reply, reveal } });
     expect(full.evidence[0].table.rows).toHaveLength(2);
     expect(full.reveal.title).toBe("What was built");
+    expect(await err(approve())).toBe("needs_council");
+    const claim = (n: number, is_true: boolean) => ({ speaker: "The ferryman", claim: `Claim number ${n} about the river.`, is_true, subject: "Engineering",
+      basis: "knowledge", explanation: "Because.", source: null });
+    const save = (council: unknown[]) => db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6, evidence, reply, reveal, council } });
+    expect(await err(save([{ ...claim(1, true), subject: "Astrology" }]))).toBe("invalid_challenge");
+    expect(await err(save([{ ...claim(1, true), is_true: "yes" }]))).toBe("invalid_challenge");
+    await save([claim(1, true), claim(2, true), claim(3, true)]);
+    expect(await err(approve())).toBe("needs_council"); // all true
+    const council = [claim(1, true), claim(2, false), { ...claim(3, true), basis: "case_file", subject: "anything" }];
+    const withCouncil = await save(council);
+    expect(withCouncil.council.map((k: { is_true: boolean; subject: string }) => [k.is_true, k.subject])).toEqual([[true, "Engineering"], [false, "Engineering"], [true, ""]]);
     expect(await err(approve())).toBe("needs_reference");
-    const withRef = { ...doc, evidence, reply, reveal, id: saved.id, number: 6, reference: { ...doc.reference, background: "Facts.",
+    const withRef = { ...doc, evidence, reply, reveal, council, id: saved.id, number: 6, reference: { ...doc.reference, background: "Facts.",
       sources: [{ title: "A bridge handbook", note: "", url: "https://example.org", verified: false, critical: true }] } };
     await db.call(admin, "admin_save_challenge", { p_doc: withRef });
     expect(await err(approve())).toBe("unverified");

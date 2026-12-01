@@ -2,13 +2,14 @@ import { BookOpen, ChartColumn, Check, ChevronDown, ExternalLink, Globe, Lightbu
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { CallComparison } from "../components/Calls.tsx";
+import { councilRow } from "../components/Council.tsx";
 import { CATEGORY_META } from "../components/icons.tsx";
 import { Laurel } from "../components/Laurel.tsx";
 import { Button, ButtonLink, Card, cx, ErrorNote, Field, inputClass, Notice, Page, Spinner, TopBar } from "../components/ui.tsx";
 import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
 import { useChallenge } from "../lib/challenge.tsx";
-import { DIFFICULTY_LABEL, formatDate, paragraphs, WORTH_IT } from "../lib/text.ts";
+import { DIFFICULTY_LABEL, formatDate, HABIT_LABEL, type Habit, paragraphs, WORTH_IT } from "../lib/text.ts";
 import type { Category, EvaluationRecord, Reveal, Submission } from "../lib/types.ts";
 import { useLoad } from "../lib/useLoad.ts";
 
@@ -77,6 +78,20 @@ function FeedbackBlock({ e }: { e: EvaluationRecord }) {
         <h3 className="flex items-center gap-2 text-[1.2rem]"><Sprout size={18} className="text-bronze" aria-hidden /> To Keep Growing</h3>
         <p className="mt-1">{f.keep_growing}</p>
       </section>
+      {f.habits && f.habits.length > 0 && (
+        <section>
+          <h3 className="text-[1.2rem]">How you thought</h3>
+          <p className="text-xs text-muted">Habits this decision shows, in your own words. They add up on your Progress page.</p>
+          <ul className="mt-2 space-y-2">
+            {f.habits.filter(h => h.habit in HABIT_LABEL).map(h => (
+              <li key={h.habit} className="border-l-2 border-bronze-soft pl-3">
+                <p className="font-semibold text-ink">{HABIT_LABEL[h.habit as Habit]}</p>
+                <p className="text-sm italic text-ink-soft">&ldquo;{h.quote}&rdquo;</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -236,16 +251,28 @@ function RevealCard({ r }: { r: Reveal }) {
   );
 }
 
-/** Your instinct against your final call. */
+/** The council's verdicts on your judgement, and your instinct against your final call. */
 function CallsCard() {
   const { challenge: c, work } = useChallenge();
-  if (!c.gut_call || (!work.gutCall && !work.finalCall)) return null;
+  const council = work.council?.revealed ? work.council.answers : null;
+  const calls = c.gut_call && (work.gutCall || work.finalCall);
+  if (!council && !calls) return null;
+  const right = council?.filter(x => x.correct).length ?? 0;
   return (
     <Card as="section" className="px-4 py-4">
-      <p className="eyebrow">Before and after investigating</p>
-      <div className="mt-2"><CallComparison options={c.gut_call.options} gut={work.gutCall} final={work.finalCall} /></div>
+      <p className="eyebrow">Before you investigated</p>
+      {council && (
+        <Link to={`/c/${c.number}/council`} className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2.5 hover:border-bronze-soft">
+          <span>
+            <span className="block font-serif text-[1.1rem] text-ink">Your council: {right} of {council.length} judged rightly</span>
+            <span className="block text-xs text-muted">See who was right, and why</span>
+          </span>
+          <span className="shrink-0 font-semibold tracking-[0.15em] text-ink-soft" aria-hidden>{councilRow(council.map(x => x.correct ?? null))}</span>
+        </Link>
+      )}
+      {calls && <div className="mt-3"><CallComparison options={c.gut_call!.options} gut={work.gutCall} final={work.finalCall} /></div>}
       <Link to={`/c/${c.number}/results`} className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-bronze">
-        <Globe size={15} aria-hidden /> How everyone else called it
+        <Globe size={15} aria-hidden /> How everyone else did
       </Link>
     </Card>
   );
@@ -259,7 +286,8 @@ function ShareDay() {
     : work.gutCall === "unsure" ? "I started unsure and reached a view."
     : work.gutCall !== work.finalCall ? "Investigating changed my mind."
     : "My first instinct held up.";
-  const text = `Daily Challenge, Day ${c.number}: ${c.title}. ${line} Today's is open until 00:00 UTC.`;
+  const council = work.council?.revealed ? ` Council ${councilRow(work.council.answers.map(x => x.correct ?? null))}.` : "";
+  const text = `Daily Challenge, Day ${c.number}: ${c.title}.${council} ${line} Today's is open until 00:00 UTC.`;
   const url = window.location.origin;
   const share = async () => {
     try {

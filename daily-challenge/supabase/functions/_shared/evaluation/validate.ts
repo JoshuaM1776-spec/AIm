@@ -1,6 +1,6 @@
 // Checks the evaluator's JSON before anything is stored or shown. Anything that doesn't match is
 // rejected (and the user is told the evaluation failed), never patched up into fake feedback.
-import { CATEGORIES, type Category, type Evaluation } from "./types.ts";
+import { CATEGORIES, type Category, type Evaluation, type Habit, HABITS } from "./types.ts";
 
 export type Validated = { ok: true; evaluation: Evaluation } | { ok: false; reason: string };
 
@@ -23,7 +23,31 @@ function list(v: unknown, min: number, max: number, itemMax: number, field: stri
   return items;
 }
 
-export function validateEvaluation(raw: unknown): Validated {
+// For comparing a quote with the response: case, spacing and curly quotes don't matter.
+const flat = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+
+/**
+ * Habits are evidence about the writer, so each must quote the response. A habit whose quote isn't
+ * in the response is dropped rather than shown: the rest of the evaluation still stands.
+ */
+function habits(v: unknown, body: string): Evaluation["feedback"]["habits"] {
+  if (!Array.isArray(v)) return [];
+  const text = flat(body);
+  const seen = new Set<string>();
+  const out: Evaluation["feedback"]["habits"] = [];
+  for (const h of v) {
+    if (!isObj(h) || typeof h.habit !== "string" || !(h.habit in HABITS) || seen.has(h.habit) || typeof h.quote !== "string") continue;
+    const quote = h.quote.trim().replace(/^["“']+|["”']+$/g, "").trim();
+    if (quote.length < 4 || quote.length > 400) continue;
+    if (body && !text.includes(flat(quote))) continue;
+    seen.add(h.habit);
+    out.push({ habit: h.habit as Habit, quote });
+  }
+  return out;
+}
+
+/** `body` is the response being evaluated, used to check the habits' quotes. */
+export function validateEvaluation(raw: unknown, body = ""): Validated {
   try {
     const v = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!isObj(v) || !isObj(v.scores)) throw new Error("missing scores");
@@ -48,6 +72,7 @@ export function validateEvaluation(raw: unknown): Validated {
           keep_growing: str(v.keep_growing, 450, "keep_growing"),
           factual_concerns: v.factual_concerns === undefined ? [] : list(v.factual_concerns, 0, 3, 400, "factual_concerns"),
           rationales,
+          habits: habits(v.habits, body),
         },
       },
     };

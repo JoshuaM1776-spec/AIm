@@ -31,6 +31,14 @@ export function testProvider(opts: { delayMs?: number; fail?: "timeout" | "inval
       const avg = words.length / Math.max(1, sentences.length);
       const clarity = 85 - Math.max(0, avg - 22) * 2;
       const first = (sentences[0] ?? "").trim().slice(0, 120);
+      // Habits, by simple patterns, each quoting the sentence that matched (its first 20 words).
+      const quoteOf = (re: RegExp) => {
+        const hit = body.split(/(?<=[.!?])\s+/).find(x => re.test(x.toLowerCase()));
+        return hit ? hit.trim().split(/\s+/).slice(0, 20).join(" ") : null;
+      };
+      const habits = ([["uses_numbers", /\d/], ["compares_options", /\bhowever\b|\bbut\b/], ["admits_uncertainty", /\brisk\b|\buncertain|\bmight\b/]] as const)
+        .map(([habit, re]) => ({ habit, quote: quoteOf(re) }))
+        .filter((h): h is { habit: typeof h.habit; quote: string } => Boolean(h.quote));
       return {
         ok: true,
         model: "test-evaluator",
@@ -48,6 +56,7 @@ export function testProvider(opts: { delayMs?: number; fail?: "timeout" | "inval
           consider_further: [has(/trade-?off/) ? "Test evaluator: consider naming the strongest objection to your plan." : "Test evaluator: you didn't mention any trade-offs."],
           keep_growing: "Test evaluator: in a real evaluation, this would be a specific suggestion.",
           factual_concerns: [],
+          habits,
         },
       };
     },

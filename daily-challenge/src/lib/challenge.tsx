@@ -8,7 +8,7 @@ import { ErrorNote, Page, Spinner, TopBar } from "../components/ui.tsx";
 import { api, ApiError } from "./api.ts";
 import { useAuth } from "./auth.tsx";
 import { guest, type GuestAttempt } from "./local.ts";
-import { type Attempt, CARD_COUNT, type Challenge, type Difficulty } from "./types.ts";
+import { type Attempt, CARD_COUNT, type Challenge, type CouncilAnswer, type CouncilAnswerValue, type CouncilState, type Difficulty } from "./types.ts";
 
 export type WorkStatus = "none" | "active" | "submitted" | "expired";
 
@@ -21,6 +21,8 @@ export interface Work {
   /** First instinct, before investigating; and the call made when submitting. */
   gutCall: string | null;
   finalCall: string | null;
+  /** Answers to the council, with the verdicts once revealed; null when the challenge has no council. */
+  council: CouncilState | null;
   attempt: Attempt | null;
   guestAttempt: GuestAttempt | null;
 }
@@ -34,6 +36,8 @@ interface ChallengeValue {
   finishBriefing(): Promise<void>;
   /** Record the gut call (once) or the final call (until submitting). */
   recordCall(stage: "gut" | "final", option: string): Promise<void>;
+  /** Answer one of the council's claims (once). */
+  answerClaim(position: number, answer: CouncilAnswerValue): Promise<void>;
   setDifficulty(d: Difficulty): Promise<void>;
   saveDraft(kind: "initial" | "revision", body: string): Promise<string>;
   submit(kind: "initial" | "revision", body: string, key: string): Promise<Attempt>;
@@ -57,6 +61,9 @@ async function moveGuestWork(attempt: Attempt, number: number): Promise<Attempt>
   if (a.status === "active") {
     if (g.draft.trim() && !(a.drafts.initial?.body ?? "").trim()) await api.saveDraft(a.id, "initial", g.draft);
     if (g.gut_call && !a.gut_call) a = await api.recordCall(a.id, "gut", g.gut_call).catch(() => a);
+    for (const [position, answer] of Object.entries(g.council ?? {})) {
+      if (!a.council?.answers.some(x => x.position === Number(position))) a = await api.answerClaim(a.id, Number(position), answer).catch(() => a);
+    }
     a = await api.updateAttempt(a.id, { card_position: Math.max(a.card_position, g.card_position), briefing_done: g.briefing_done });
     // anything typed on the device while this was happening
     const latest = guest.get(number);
@@ -79,6 +86,8 @@ export function ChallengeLayout() {
   const [guestAttempt, setGuestAttempt] = useState<GuestAttempt | null>(() => (Number.isInteger(number) ? guest.get(number) : null));
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
+  // A visitor's council verdicts, fetched once they have answered every claim.
+  const [guestVerdicts, setGuestVerdicts] = useState<CouncilAnswer[] | null>(null);
   const positionTimer = useRef<number | undefined>(undefined);
 
   const load = useCallback(async () => {
@@ -126,18 +135,33 @@ export function ChallengeLayout() {
     })();
   }, [signedIn, challenge, loading, attempt, number, refreshMe]);
 
+  useEffect(() => {
+    const answers = guestAttempt?.council;
+    const n = challenge?.council.length ?? 0;
+    if (attempt || !answers || !n || guestVerdicts || Object.keys(answers).length < n) return;
+    api.councilCheck(number, answers).then(setGuestVerdicts).catch(() => { /* shown as answered, without verdicts, until it works */ });
+  }, [attempt, guestAttempt, challenge, guestVerdicts, number]);
+
+  const guestCouncil = useMemo<CouncilState | null>(() => {
+    if (!challenge?.council.length) return null;
+    const answers = guestAttempt?.council ?? {};
+    const complete = Object.keys(answers).length >= challenge.council.length;
+    if (complete && guestVerdicts) return { complete, revealed: true, answers: guestVerdicts };
+    return { complete, revealed: false, answers: Object.entries(answers).map(([position, answer]) => ({ position: Number(position), answer })) };
+  }, [challenge, guestAttempt, guestVerdicts]);
+
   const work = useMemo<Work>(() => {
     if (signedIn && attempt) {
       return { mode: "account", status: attempt.status, difficulty: attempt.difficulty, cardPosition: attempt.card_position,
-        briefingDone: attempt.briefing_done, gutCall: attempt.gut_call, finalCall: attempt.final_call, attempt, guestAttempt: null };
+        briefingDone: attempt.briefing_done, gutCall: attempt.gut_call, finalCall: attempt.final_call, council: attempt.council, attempt, guestAttempt: null };
     }
     if (guestAttempt) {
       return { mode: signedIn ? "account" : "guest", status: challenge?.is_open ? "active" : "expired", difficulty: guestAttempt.difficulty, cardPosition: guestAttempt.card_position,
-        briefingDone: guestAttempt.briefing_done, gutCall: guestAttempt.gut_call ?? null, finalCall: null, attempt: null, guestAttempt };
+        briefingDone: guestAttempt.briefing_done, gutCall: guestAttempt.gut_call ?? null, finalCall: null, council: guestCouncil, attempt: null, guestAttempt };
     }
     return { mode: signedIn ? "account" : "guest", status: "none", difficulty: null, cardPosition: 1, briefingDone: false,
-      gutCall: null, finalCall: null, attempt: null, guestAttempt: null };
-  }, [signedIn, attempt, guestAttempt, challenge?.is_open]);
+      gutCall: null, finalCall: null, council: null, attempt: null, guestAttempt: null };
+  }, [signedIn, attempt, guestAttempt, challenge?.is_open, guestCouncil]);
 
   const updateGuest = useCallback((patch: Partial<GuestAttempt>) => {
     const cur = guest.get(number);
@@ -191,6 +215,15 @@ export function ChallengeLayout() {
       }
       setAttemptState(await api.recordCall(attempt.id, stage, option));
     },
+    async answerClaim(position, answer) {
+      if (!attempt) {
+        const cur = guest.get(number);
+        if (!cur || cur.council?.[position] !== undefined) return;
+        updateGuest({ council: { ...(cur.council ?? {}), [position]: answer } });
+        return;
+      }
+      setAttemptState(await api.answerClaim(attempt.id, position, answer));
+    },
     async setDifficulty(d) {
       if (!attempt) return updateGuest({ difficulty: d });
       setAttemptState(await api.updateAttempt(attempt.id, { difficulty: d }));
@@ -238,11 +271,13 @@ export function PreviewProvider({ challenge, difficulty = "moderate", children }
   const noop = async () => {};
   const value: ChallengeValue = {
     challenge,
-    work: { mode: "guest", status: "active", difficulty, cardPosition: 1, briefingDone: false, gutCall: null, finalCall: null, attempt: null, guestAttempt: null },
+    work: { mode: "guest", status: "active", difficulty, cardPosition: 1, briefingDone: false, gutCall: null, finalCall: null, council: null,
+      attempt: null, guestAttempt: null },
     begin: noop,
     setPosition: () => {},
     finishBriefing: noop,
     recordCall: noop,
+    answerClaim: noop,
     setDifficulty: noop,
     saveDraft: async () => new Date().toISOString(),
     submit: async () => { throw new ApiError("preview", "This is a preview."); },

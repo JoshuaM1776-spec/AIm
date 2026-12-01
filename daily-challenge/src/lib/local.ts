@@ -1,6 +1,6 @@
 // Small, safe wrappers around localStorage. Storage can be missing or full (private windows,
 // blocked site data), so every access is guarded and the app keeps working without it.
-import type { Difficulty } from "./types.ts";
+import type { CouncilAnswerValue, Difficulty } from "./types.ts";
 
 export function readLocal<T>(key: string): T | null {
   try {
@@ -36,6 +36,8 @@ export interface GuestAttempt {
   briefing_done: boolean;
   /** First instinct, before investigating (see Challenge.gut_call). */
   gut_call?: string | null;
+  /** Answers to the council's claims, by position. */
+  council?: Record<number, CouncilAnswerValue>;
   draft: string;
   draft_saved_at: string | null;
   started_at: string;

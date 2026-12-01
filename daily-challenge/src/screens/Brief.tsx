@@ -78,7 +78,8 @@ export default function Brief() {
   const draft = work.attempt?.drafts.initial?.body ?? work.guestAttempt?.draft ?? "";
   return (
     <Page>
-      <TopBar back={`/c/${c.number}/story/${CARD_COUNT}`} center={<span className="eyebrow">Mission brief</span>} />
+      <TopBar back={c.council.length || c.gut_call ? `/c/${c.number}/council` : `/c/${c.number}/story/${CARD_COUNT}`}
+        center={<span className="eyebrow">Mission brief</span>} />
       <header className="mt-2 text-center">
         <p className="eyebrow">Day {c.number}</p>
         <h1 className="text-[2.2rem] leading-tight">{c.title}</h1>

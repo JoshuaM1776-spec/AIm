@@ -39,6 +39,30 @@ export const EDITORIAL_LABEL: Record<EditorialStatus, string> = {
   approved: "Approved", needs_revision: "Needs revision", rejected: "Rejected", pending_verification: "Pending fact verification",
 };
 
+/** Habits of thought the evaluator can recognise, each with a quote as evidence (same list as the evaluator's). */
+export const HABIT_LABEL = {
+  uses_evidence: "Uses the evidence in front of them",
+  weighs_sources: "Asks who is saying it, and why",
+  uses_numbers: "Puts numbers on things",
+  compares_options: "Weighs real alternatives",
+  thinks_ahead: "Thinks through what happens next",
+  considers_people: "Considers who gains and who pays",
+  answers_objections: "Answers the strongest objection",
+  admits_uncertainty: "Is honest about what isn't known",
+} as const;
+export type Habit = keyof typeof HABIT_LABEL;
+/** The same habits as suggestions. */
+export const HABIT_TRY: Record<Habit, string> = {
+  uses_evidence: "use the evidence in front of you",
+  weighs_sources: "ask who is saying it, and why",
+  uses_numbers: "put numbers on things",
+  compares_options: "weigh real alternatives",
+  thinks_ahead: "think through what happens next",
+  considers_people: "consider who gains and who pays",
+  answers_objections: "answer the strongest objection",
+  admits_uncertainty: "be honest about what isn't known",
+};
+
 export const WORTH_IT = [
   { rating: 4, label: "Absolutely", detail: "I learned something valuable" },
   { rating: 3, label: "Yes", detail: "it was worth investigating" },

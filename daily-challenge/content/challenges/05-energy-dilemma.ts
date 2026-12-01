@@ -63,6 +63,32 @@ export const energyDilemma: ChallengeSeed = {
       is_fictional: true,
     },
   ],
+  council: [
+    {
+      speaker: "The wind developer's engineer", is_true: false, subject: "Physics", basis: "knowledge",
+      claim: "Over a year, a 600-megawatt wind farm produces on average about 600 megawatts.",
+      explanation: "False. Wind farms produce well below their capacity on average, because the wind varies: US wind farms averaged roughly a third of capacity over 2014 to 2017. Offshore sites are windier, but still far below full output.",
+      source: { title: "EIA, Electric Power Annual, Table 4.8.B: capacity factors", url: "https://www.eia.gov/electricity/annual/html/epa_04_08_b.html" },
+    },
+    {
+      speaker: "The gas company's representative", is_true: true, subject: "Environmental Science", basis: "knowledge",
+      claim: "For each unit of electricity, a gas power station releases less than half the carbon dioxide of a coal one.",
+      explanation: "True, although it comes from someone with something to sell. In the US in 2019, coal generation emitted about 2,257 lb of CO2 per megawatt-hour and gas about 976 lb.",
+      source: { title: "EIA, Today in Energy: CO2 per MWh from coal and gas", url: "https://www.eia.gov/todayinenergy/detail.php?id=48296" },
+    },
+    {
+      speaker: "Your deputy", is_true: false, subject: "", basis: "case_file",
+      claim: "All three proposals could be working within five years.",
+      explanation: "False. The cable to the mainland is expected to take six to eight years: it could miss the station's closure.",
+      source: null,
+    },
+    {
+      speaker: "A Treasury official", is_true: true, subject: "Economics", basis: "knowledge",
+      claim: "A wind farm's fuel costs nothing, so most of what it costs is paid before it produces anything.",
+      explanation: "True. Most of a wind farm's cost is building it, then maintenance. A gas plant is cheaper to build but buys fuel for its whole life, which ties bills to the price of gas.",
+      source: null,
+    },
+  ],
   gut_call: {
     question: "Before you investigate: what's your instinct?",
     options: [

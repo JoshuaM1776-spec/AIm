@@ -8,6 +8,7 @@ import { About, Mission, NotFound, Profile, SignIn } from "./screens/Account.tsx
 import { AdminGate } from "./screens/admin/AdminGate.tsx";
 import Brief from "./screens/Brief.tsx";
 import Community from "./screens/Community.tsx";
+import Council from "./screens/Council.tsx";
 import Evaluation from "./screens/Evaluation.tsx";
 import Home from "./screens/Home.tsx";
 import Library from "./screens/Library.tsx";
@@ -36,6 +37,7 @@ export default function App() {
               <Route index element={<Overview />} />
               <Route path="continue" element={<Continue />} />
               <Route path="story/:card" element={<Story />} />
+              <Route path="council" element={<Council />} />
               <Route path="brief" element={<Brief />} />
               <Route path="write" element={<Write kind="initial" />} />
               <Route path="revise" element={<Write kind="revision" />} />

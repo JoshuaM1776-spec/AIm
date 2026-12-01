@@ -61,6 +61,26 @@ export const failingExpedition: ChallengeSeed = {
       is_fictional: true,
     },
   ],
+  council: [
+    {
+      speaker: "Dr Lindqvist", is_true: true, subject: "Physiology", basis: "knowledge",
+      claim: "Hauling a heavy sledge all day in deep cold can burn well over 6,000 calories, more than twice what a man doing ordinary work needs.",
+      explanation: "True. Measurements of a modern team hauling sledges of up to 80 kg found about 6,461 kcal a day. Polar rations of the past often fell far short, so men grew weaker by the week.",
+      source: null,
+    },
+    {
+      speaker: "Harlow", is_true: false, subject: "Physiology", basis: "knowledge",
+      claim: "If the paraffin runs out we can still drink: we'll just eat snow.",
+      explanation: "False. On the ice, drinking water comes from melting snow over a stove, and that takes fuel. Eating snow chills the body and gives little water, so running out of fuel means thirst and weakness even with food left.",
+      source: null,
+    },
+    {
+      speaker: "Pike", is_true: false, subject: "", basis: "case_file",
+      claim: "At our usual pace, the fuel we have will get us back to the hut.",
+      explanation: "False. The hut is 180 miles back. At about 11 miles a day that is more than 16 days, and the paraffin lasts 14 at the usual rate, before counting anything that slows you down.",
+      source: null,
+    },
+  ],
   gut_call: {
     question: "Before you investigate: what's your instinct?",
     options: [

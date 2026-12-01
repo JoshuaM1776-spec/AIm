@@ -27,6 +27,16 @@ export interface CallOption { id: string; label: string }
 export interface GutCall { question: string; options: CallOption[] }
 /** The written response, framed as a reply to someone in the scenario. */
 export interface Reply { title: string; to: string; prompt: string }
+/** A claim made by someone in the scenario, judged before investigating (without whether it's true). */
+export interface CouncilClaim { position: number; speaker: string; claim: string; subject: string; basis: "knowledge" | "case_file" }
+/** 2 sure it's true, 1 think true, -1 think false, -2 sure it's false. */
+export type CouncilAnswerValue = -2 | -1 | 1 | 2;
+export interface CouncilVerdict { is_true: boolean; correct: boolean | null; explanation: string; source: { title: string; url?: string } | null }
+export interface CouncilAnswer extends Partial<CouncilVerdict> { position: number; answer: CouncilAnswerValue | null }
+/** Someone's council: their answers, with the verdicts once every claim is answered (or they've submitted). */
+export interface CouncilState { complete: boolean; revealed: boolean; answers: CouncilAnswer[] }
+export interface AdminClaim extends CouncilClaim { is_true: boolean; explanation: string; source: { title: string; url?: string } | null }
+
 /** What actually happened, or what most people miss: shown only after submitting. */
 export interface Reveal { title: string; body: string; further_reading: { title: string; url?: string; note: string }[] }
 
@@ -53,6 +63,7 @@ export interface Challenge {
   closes_at: string | null;
   cards: { position: number; kind: CardKind; image: ImageRef | null }[];
   evidence: Evidence[];
+  council: CouncilClaim[];
   gut_call: GutCall | null;
   reply: Reply | null;
   constraints: { label: string; detail: string; icon: string }[];
@@ -86,6 +97,7 @@ export interface Quality {
 export interface FeedbackSummary { count: number; ratings: Record<"1" | "2" | "3" | "4", number> }
 
 export interface ChallengeAdmin extends Challenge {
+  council: AdminClaim[];
   reference: Reference | null;
   reveal: Reveal | null;
   origin: "editor" | "ai";
@@ -106,6 +118,8 @@ export interface Feedback {
   keep_growing: string;
   factual_concerns?: string[];
   rationales?: Partial<Record<Category, string>>;
+  /** Habits of thought the decision showed, each with a quote from it. */
+  habits?: { habit: string; quote: string }[];
 }
 
 export interface EvaluationRecord {
@@ -143,6 +157,7 @@ export interface Attempt {
   briefing_done: boolean;
   gut_call: string | null;
   final_call: string | null;
+  council: CouncilState | null;
   started_at: string;
   submitted_at: string | null;
   updated_at: string;
@@ -187,6 +202,8 @@ export interface Stats {
   average: number | null;
   median: number | null;
   distribution: { from: number; to: number; count: number }[] | null;
+  /** How people judged the council: an average only once `threshold` people have answered it all. */
+  council: { claims: number; responded: number; average: number | null; yours: number | null } | null;
   /** Instincts against final calls; counts only once `threshold` people have made both. */
   calls: {
     options: CallOption[];
@@ -206,6 +223,18 @@ export interface Progress {
   recent_days: { date: string; done: boolean }[];
   average: number | null;
   trend: ({ number: number; title: string; date: string; difficulty: Difficulty } & Record<Category | "overall", number>)[];
+}
+
+/** How someone thinks, summed up from their revealed councils and evaluated decisions. */
+export interface Counsel {
+  answered: number;
+  correct: number;
+  sure: { answered: number; correct: number };
+  leaning: { answered: number; correct: number };
+  /** By field; "" is reading the case file. */
+  fields: { field: string; answered: number; correct: number }[];
+  decisions: number;
+  habits: Record<string, number>;
 }
 
 export interface LibraryItem {

@@ -1,5 +1,5 @@
 // What the evaluator is asked to do, and the JSON it must return.
-import type { EvalContext, ProviderRequest } from "./types.ts";
+import { type EvalContext, HABITS, type ProviderRequest } from "./types.ts";
 
 export const SYSTEM_PROMPT = `You evaluate written responses for Daily Challenge, an app where people practise independent research, reasoning and writing. Each day everyone receives the same scenario, with a case file of documents to examine. They research it on their own, then write their recommendation and defend it, usually as a reply to someone in the scenario. Your feedback should help them become better independent thinkers.
 
@@ -32,6 +32,9 @@ Feedback:
 - keep_growing: one concrete, actionable suggestion for their thinking or writing in future challenges.
 - factual_concerns: clear factual errors only (empty if none).
 - A rationale of one or two sentences for each score.
+- habits: the habits of thought this response clearly shows, from this list only:
+${Object.entries(HABITS).map(([k, v]) => `  ${k}: ${v}`).join("\n")}
+  For each, copy a short passage from the response exactly, character for character (up to 25 consecutive words), that shows it. Include a habit only when the response genuinely shows it; an empty list is fine. Never count a habit because the response names it ("I considered the evidence") without doing it.
 Write in plain, warm, direct English addressed to the writer as "you". No headings or markdown.`;
 
 export const OUTPUT_SCHEMA: Record<string, unknown> = {
@@ -55,8 +58,17 @@ export const OUTPUT_SCHEMA: Record<string, unknown> = {
     consider_further: { type: "array", items: { type: "string" } },
     keep_growing: { type: "string" },
     factual_concerns: { type: "array", items: { type: "string" } },
+    habits: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { habit: { type: "string", enum: Object.keys(HABITS) }, quote: { type: "string" } },
+        required: ["habit", "quote"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["scores", "summary", "did_well", "consider_further", "keep_growing", "factual_concerns"],
+  required: ["scores", "summary", "did_well", "consider_further", "keep_growing", "factual_concerns", "habits"],
   additionalProperties: false,
 };
 

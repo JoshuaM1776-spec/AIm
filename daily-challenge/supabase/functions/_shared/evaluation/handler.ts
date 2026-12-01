@@ -84,7 +84,7 @@ export async function serveEvaluate(req: Request, deps: EvalDeps): Promise<Respo
       const status = result.code === "timeout" ? 504 : result.code === "busy" ? 503 : result.code === "refusal" ? 422 : 502;
       return fail(status, result.code, { retryable: result.code !== "refusal" && result.code !== "config" });
     }
-    const checked = validateEvaluation(result.output);
+    const checked = validateEvaluation(result.output, claim.context.submission.body);
     if (!checked.ok) {
       await deps.store.fail(claim.evaluation_id, "invalid_output", provider.name, result.model);
       deps.log?.("evaluation_invalid", { reason: checked.reason, ms: Date.now() - started });

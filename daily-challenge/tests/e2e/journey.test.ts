@@ -149,9 +149,30 @@ async function run() {
       await a.getByRole("heading", { name: "Your reply to Valerius" }).waitFor();
     });
 
+    await check("the council: claims judged from what you know, answers locked, then the verdicts", async () => {
+      await shot(a, "card-decision");
+      await a.getByRole("button", { name: "Hear Your Council" }).click();
+      await a.waitForURL(/\/council$/);
+      await a.getByRole("heading", { name: "The Council" }).waitFor();
+      assert.ok(await a.getByRole("button", { name: "Begin Investigation" }).isDisabled());
+      const claim = (i: number) => a.locator("article").nth(i);
+      await claim(0).getByRole("radio", { name: "Sure it's true" }).click();
+      await claim(0).getByRole("radio", { name: "Sure it's true", checked: true }).waitFor();
+      assert.ok(await claim(0).getByRole("radio", { name: "Sure it's false" }).isDisabled(), "answers lock");
+      await claim(1).getByRole("radio", { name: "I think it's false" }).click();
+      await claim(2).getByRole("radio", { name: "Sure it's false" }).click();
+      await shot(a, "council");
+      assert.equal(await a.getByText(/You judged/).count(), 0, "no verdicts before every claim is answered");
+      await a.reload(); // a visitor's answers are kept on the device
+      await claim(1).getByRole("radio", { name: "I think it's false", checked: true }).waitFor();
+      await claim(3).getByRole("radio", { name: "I think it's false" }).click();
+      await a.getByText("You judged 3 of 4 rightly").waitFor();
+      await a.getByText("Not this time").waitFor();
+      await shot(a, "council-verdicts");
+    });
+
     await check("a first instinct, one tap and locked in, before investigating", async () => {
       assert.ok(await a.getByRole("button", { name: "Begin Investigation" }).isDisabled());
-      await shot(a, "card-decision");
       await a.getByRole("radio", { name: "Make a counter-offer" }).click();
       await a.getByText(/^Locked in\./).waitFor();
       assert.ok(await a.getByRole("radio", { name: "Refuse it" }).isDisabled());
@@ -213,6 +234,9 @@ async function run() {
       assert.ok(await a.getByText(/the city gladly accepts your aqueduct/).first().isVisible());
       await a.getByRole("heading", { name: "What Roman cities actually did" }).waitFor();
       await a.getByText("You changed your mind after investigating.").waitFor(); // instinct moved from the device to the account
+      await a.getByText("Your council: 3 of 4 judged rightly").waitFor(); // and so did the council's answers
+      await a.getByRole("heading", { name: "How you thought" }).waitFor();
+      await a.getByText("Puts numbers on things").waitFor();
       await shot(a, "evaluation");
       // reopening shows the stored evaluation; nothing is regenerated
       const before = await a.locator("p.font-serif").filter({ hasText: /^\d+$/ }).first().textContent();
@@ -310,6 +334,8 @@ async function run() {
       assert.equal((await b.locator("p.font-serif").first().textContent())?.trim(), "2");
       await b.getByText(/appear once at least 10 people have been evaluated/).waitFor();
       await b.getByText(/How instincts compare with final calls appears once at least 10 people have made both \(1 so far\)/).waitFor();
+      await b.getByText(/The average appears once at least 10 people have judged the whole council \(1 so far\)/).waitFor();
+      await b.getByText("You: 0 of 4.").waitFor(); // B went straight to writing
       await shot(b, "results-small");
     });
 
@@ -348,6 +374,9 @@ async function run() {
       await a.getByRole("heading", { name: "The Streak" }).waitFor();
       assert.equal(await a.getByText("Challenges completed").locator("..").locator("p").first().textContent(), "1");
       await a.getByText(/Your trends appear after your second evaluated challenge/).waitFor();
+      await a.getByRole("heading", { name: "How You Think" }).waitFor();
+      await a.getByText("of 4 claims judged rightly").waitFor();
+      await a.getByText(/Habits appear after 3 evaluated decisions \(1 so far\)/).waitFor();
       await shot(a, "progress");
       await a.getByRole("link", { name: /Completed Challenges/ }).click();
       await a.getByText("The Water Decision").waitFor();
@@ -439,6 +468,16 @@ async function run() {
       await a.getByLabel("Ask for a gut call").check(); // (not saved until two options have labels)
       await a.getByRole("button", { name: "Add option" }).click();
       for (const [i, label] of ["A stone arch bridge", "An iron truss bridge", "A bigger ferry"].entries()) await a.getByLabel(`Option ${i + 1}`, { exact: true }).fill(label);
+      for (const [i, [speaker, text, truth]] of [
+        ["The ferryman", "Stone arches can be built across a river of any width.", "false"],
+        ["The town treasurer", "An iron bridge must be painted regularly or it will rust.", "true"],
+        ["A shipwright", "A low bridge can block tall-masted boats.", "true"],
+      ].entries()) {
+        await a.getByLabel(`Claim ${i + 1} speaker`, { exact: true }).fill(speaker);
+        await a.getByLabel(`Claim ${i + 1}`, { exact: true }).fill(text);
+        await a.getByLabel(`Claim ${i + 1} is`, { exact: true }).selectOption(truth);
+        await a.getByLabel(`Claim ${i + 1} field`, { exact: true }).selectOption("Engineering");
+      }
       await a.getByLabel("Reply title", { exact: true }).fill("Your report to the council");
       await a.getByLabel("To", { exact: true }).fill("The town council");
       await a.getByLabel("Reveal title", { exact: true }).fill("What river towns actually built");
@@ -461,7 +500,7 @@ async function run() {
       await a.getByRole("button", { name: "Set date" }).click();
       await a.getByText(/Scheduled for/).waitFor();
       await a.getByRole("button", { name: "Publish" }).click();
-      await a.getByText("Published.").waitFor();
+      await a.getByText("Published.", { exact: true }).waitFor();
       await shot(a, "admin-edit");
       // not yet its day: hidden from an ordinary user
       await b.goto(`${BASE}/c/6`);

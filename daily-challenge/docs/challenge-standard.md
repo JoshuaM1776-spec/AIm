@@ -4,7 +4,7 @@ Challenge Creation & Quality Standard
 
 Version 1.0 — Master Instructions for AI Challenge Generation
 
-Version 1.1 adds section 9A, “Making It a Scenario, Not Homework”, and the additions marked [v1.1] in sections 9, 14, 15, 16 and 17. Everything else is Version 1.0, unchanged.
+Version 1.1 adds section 9A, “Making It a Scenario, Not Homework”, and the additions marked [v1.1] in sections 9, 14, 15, 16 and 17. Version 1.2 adds section 9B, “The Council”, and the additions marked [v1.2]. Everything else is Version 1.0, unchanged.
 
 1. Your Role
 
@@ -677,6 +677,28 @@ The publishing system will not approve a challenge without a case file, a reply 
 
 ⸻
 
+9B. The Council [v1.2]
+
+Before investigating, the user hears from their council: three to five people in the scenario, each making one claim. The user judges each claim from what they already know: sure it is true, think it is true, think it is false, or sure it is false. Answers lock. Once every claim is answered, the user sees which were true and why.
+
+The council is where real knowledge pays off, and the reason to prepare. It must be fair, accurate and worth knowing.
+
+1. Make every claim checkable. A knowledge claim can be settled by well-established facts in one of the challenge’s primary disciplines; tag it with that discipline. A case-file claim can be settled by reading the case file carefully. Use at most one case-file claim.
+
+2. Mix true and false. At least one true claim and at least one false one. Never make all the false claims come from one kind of speaker, and don’t make the truth guessable from tone or hedging.
+
+3. Put claims in the mouths of people with reasons to make them: the physician with the theory of the day, the merchant who stands to lose, the engineer who is sure of the timetable. A true claim from someone with something to gain is a good test of judgement.
+
+4. Test knowledge worth having. Prefer facts that matter to the problem and that someone could reasonably know or learn by preparing (how a thing works, what usually happens, what a number really means) over trivia: names, exact dates, obscure figures.
+
+5. Never give away the challenge. No claim, and no explanation, may settle the central question, reveal the clue a case-file document holds, or anticipate the reveal’s main point.
+
+6. Explain each answer in one to three sentences, plainly, with a source where the claim depends on one. Explanations are factual, not moralising.
+
+7. Accuracy. Every claim and its truth value must be verified. A claim that is “mostly true” or depends on interpretation does not belong in the council.
+
+⸻
+
 10. Final Task Standards
 
 The final task is the intellectual destination of the challenge.
@@ -921,6 +943,10 @@ Is every option genuinely defensible before research, and is it plausible that i
 
 Is there something worth learning after submitting that the user could not have read in the brief? Is every fact in it verified, and does it avoid presenting one answer as the only right one?
 
+[v1.2] Test 15 — The Council Test
+
+Is every claim checkable, accurate and worth knowing? Is there at least one true and one false claim? Could someone who prepared do better than someone who guessed, without any claim giving the challenge away?
+
 If a challenge fails a critical test, revise or reject it before publication.
 
 ⸻
@@ -992,6 +1018,11 @@ Card 5 — Your Mission (card 6 from v1.1)
 * Title (for example, “Your reply to Valerius”)
 * Who it is to
 * What they need from it, in a sentence or two
+
+[v1.2] The Council
+
+* Three to five claims, each with the speaker, the claim, whether it is true, its discipline (or “case file”), a short explanation, and a source where needed
+* At least one true and one false
 
 [v1.1] The Reveal (shown only after submitting)
 
@@ -1134,6 +1165,7 @@ Never:
 * [v1.1] Present an invented document as a real historical source.
 * [v1.1] Give away the reveal, or the clue a case-file document holds, in the cards, the brief or the investigation questions.
 * [v1.1] Write public content in the language of assignments.
+* [v1.2] Put a claim in the council that is ambiguous, unverified, or gives the challenge away.
 
 Always:
 
