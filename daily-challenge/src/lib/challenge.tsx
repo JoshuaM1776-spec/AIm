@@ -8,7 +8,7 @@ import { ErrorNote, Page, Spinner, TopBar } from "../components/ui.tsx";
 import { api, ApiError } from "./api.ts";
 import { useAuth } from "./auth.tsx";
 import { guest, type GuestAttempt } from "./local.ts";
-import type { Attempt, Challenge, Difficulty } from "./types.ts";
+import { type Attempt, CARD_COUNT, type Challenge, type Difficulty } from "./types.ts";
 
 export type WorkStatus = "none" | "active" | "submitted" | "expired";
 
@@ -18,6 +18,9 @@ export interface Work {
   difficulty: Difficulty | null;
   cardPosition: number;
   briefingDone: boolean;
+  /** First instinct, before investigating; and the call made when submitting. */
+  gutCall: string | null;
+  finalCall: string | null;
   attempt: Attempt | null;
   guestAttempt: GuestAttempt | null;
 }
@@ -29,6 +32,8 @@ interface ChallengeValue {
   begin(difficulty: Difficulty): Promise<void>;
   setPosition(card: number): void;
   finishBriefing(): Promise<void>;
+  /** Record the gut call (once) or the final call (until submitting). */
+  recordCall(stage: "gut" | "final", option: string): Promise<void>;
   setDifficulty(d: Difficulty): Promise<void>;
   saveDraft(kind: "initial" | "revision", body: string): Promise<string>;
   submit(kind: "initial" | "revision", body: string, key: string): Promise<Attempt>;
@@ -51,6 +56,7 @@ async function moveGuestWork(attempt: Attempt, number: number): Promise<Attempt>
   let a = attempt;
   if (a.status === "active") {
     if (g.draft.trim() && !(a.drafts.initial?.body ?? "").trim()) await api.saveDraft(a.id, "initial", g.draft);
+    if (g.gut_call && !a.gut_call) a = await api.recordCall(a.id, "gut", g.gut_call).catch(() => a);
     a = await api.updateAttempt(a.id, { card_position: Math.max(a.card_position, g.card_position), briefing_done: g.briefing_done });
     // anything typed on the device while this was happening
     const latest = guest.get(number);
@@ -123,13 +129,14 @@ export function ChallengeLayout() {
   const work = useMemo<Work>(() => {
     if (signedIn && attempt) {
       return { mode: "account", status: attempt.status, difficulty: attempt.difficulty, cardPosition: attempt.card_position,
-        briefingDone: attempt.briefing_done, attempt, guestAttempt: null };
+        briefingDone: attempt.briefing_done, gutCall: attempt.gut_call, finalCall: attempt.final_call, attempt, guestAttempt: null };
     }
     if (guestAttempt) {
       return { mode: signedIn ? "account" : "guest", status: challenge?.is_open ? "active" : "expired", difficulty: guestAttempt.difficulty, cardPosition: guestAttempt.card_position,
-        briefingDone: guestAttempt.briefing_done, attempt: null, guestAttempt };
+        briefingDone: guestAttempt.briefing_done, gutCall: guestAttempt.gut_call ?? null, finalCall: null, attempt: null, guestAttempt };
     }
-    return { mode: signedIn ? "account" : "guest", status: "none", difficulty: null, cardPosition: 1, briefingDone: false, attempt: null, guestAttempt: null };
+    return { mode: signedIn ? "account" : "guest", status: "none", difficulty: null, cardPosition: 1, briefingDone: false,
+      gutCall: null, finalCall: null, attempt: null, guestAttempt: null };
   }, [signedIn, attempt, guestAttempt, challenge?.is_open]);
 
   const updateGuest = useCallback((patch: Partial<GuestAttempt>) => {
@@ -173,8 +180,16 @@ export function ChallengeLayout() {
       positionTimer.current = window.setTimeout(() => { void api.updateAttempt(attempt.id, { card_position: card }).catch(() => {}); }, 400);
     },
     async finishBriefing() {
-      if (!attempt) return updateGuest({ briefing_done: true, card_position: 5 });
-      setAttemptState(await api.updateAttempt(attempt.id, { briefing_done: true, card_position: 5 }));
+      if (!attempt) return updateGuest({ briefing_done: true, card_position: CARD_COUNT });
+      setAttemptState(await api.updateAttempt(attempt.id, { briefing_done: true, card_position: CARD_COUNT }));
+    },
+    async recordCall(stage, option) {
+      if (!attempt) {
+        // a visitor's final call is made when they submit, which needs an account
+        if (stage === "gut" && !guest.get(number)?.gut_call) updateGuest({ gut_call: option });
+        return;
+      }
+      setAttemptState(await api.recordCall(attempt.id, stage, option));
     },
     async setDifficulty(d) {
       if (!attempt) return updateGuest({ difficulty: d });
@@ -223,10 +238,11 @@ export function PreviewProvider({ challenge, difficulty = "moderate", children }
   const noop = async () => {};
   const value: ChallengeValue = {
     challenge,
-    work: { mode: "guest", status: "active", difficulty, cardPosition: 1, briefingDone: false, attempt: null, guestAttempt: null },
+    work: { mode: "guest", status: "active", difficulty, cardPosition: 1, briefingDone: false, gutCall: null, finalCall: null, attempt: null, guestAttempt: null },
     begin: noop,
     setPosition: () => {},
     finishBriefing: noop,
+    recordCall: noop,
     setDifficulty: noop,
     saveDraft: async () => new Date().toISOString(),
     submit: async () => { throw new ApiError("preview", "This is a preview."); },

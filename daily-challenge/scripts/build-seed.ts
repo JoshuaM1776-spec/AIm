@@ -22,7 +22,8 @@ const lines: string[] = [
 ];
 for (const c of seedChallenges) {
   const { samples, editorial_status, ...doc } = c;
-  if (c.cards.length !== 5) throw new Error(`${c.slug}: needs five cards`);
+  if (c.cards.length !== 6) throw new Error(`${c.slug}: needs six cards`);
+  if (c.evidence.length < 1 || c.evidence.length > 3) throw new Error(`${c.slug}: needs a case file of 1 to 3 documents`);
   lines.push(
     `-- Day ${c.number}: ${c.title}`,
     `select public._save_challenge(${lit(doc)} || jsonb_build_object('id', (select id from public.challenges where slug = '${c.slug}')), null);`,
@@ -33,6 +34,11 @@ for (const c of seedChallenges) {
     `  approved_at = ${editorial_status === "approved" ? "coalesce(approved_at, now())" : "null"} where slug = '${c.slug}';`,
     // Only an Approved challenge is ever published, here as in the admin screens.
     `update public.challenges set status = 'published' where slug = '${c.slug}' and status = 'draft' and editorial_status = 'approved';`
+  );
+  // Samples are ours: drop any that are no longer in the content file, so a rewrite replaces them.
+  lines.push(
+    `delete from public.community_responses r using public.challenges c where r.challenge_id = c.id and c.slug = '${c.slug}'`,
+    `  and r.is_sample and r.title not in (${samples.map((s) => text(s.title)).join(", ")});`
   );
   samples.forEach((s, i) => {
     lines.push(

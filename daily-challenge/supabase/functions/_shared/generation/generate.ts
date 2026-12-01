@@ -1,6 +1,7 @@
 // Drafting challenges with AI, following the Challenge Creation & Quality Standard.
 // POST /generate { direction?, type? } with an admin's access token. The model drafts one complete
-// challenge (public story, private evaluation guide, quality self-assessment); the server checks it
+// challenge (public story with its case file, gut call, reply and reveal; private evaluation guide;
+// quality self-assessment); the server checks it
 // and saves it as a draft marked Pending fact verification. Nothing is ever published automatically:
 // an editor verifies the facts, reviews the quality scores and approves.
 // No imports beyond relative files, so it runs in Deno (Supabase) and Node alike.
@@ -15,7 +16,11 @@ export const QUALITY_CRITERIA = ["intrigue", "responsibility", "research_depth",
 export const CONSTRAINT_ICON_NAMES = ["coins", "users", "mountain", "leaf", "heart-pulse", "scale", "notebook-pen", "landmark", "trending-up",
   "snowflake", "pickaxe", "package", "thermometer-snowflake", "hourglass", "zap", "timer", "wallet", "wind", "route", "map", "compass",
   "target", "gauge", "flame", "circle"] as const;
-const CARD_KINDS = ["role", "situation", "constraints", "investigation", "decision"] as const;
+const CARD_KINDS = ["role", "situation", "evidence", "constraints", "investigation", "decision"] as const;
+// The case file has no picture of its own: its documents are the content.
+const PICTURE_KINDS = ["role", "situation", "constraints", "investigation", "decision"] as const;
+// (a map needs a built-in illustration, which only an editor can choose)
+export const EVIDENCE_KINDS = ["letter", "note", "report", "table", "log", "testimony", "notice", "excerpt"] as const;
 
 export interface RecentChallenge { title: string; type: string; subjects: string[]; setting: string; note: string; role: string }
 
@@ -43,7 +48,15 @@ export const GENERATION_SCHEMA: Schema = obj({
   investigation: arr(obj({ title: str, questions: arr(obj({ text: str, priority: en(["essential", "exploratory"]) })) })),
   final_task: str,
   expectations: levels,
-  image_directions: obj(Object.fromEntries(CARD_KINDS.map(k => [k, str]))),
+  image_directions: obj(Object.fromEntries(PICTURE_KINDS.map(k => [k, str]))),
+  case_file: arr(obj({
+    kind: en(EVIDENCE_KINDS), title: str, source: str, body: str,
+    table: obj({ columns: arr(str), rows: arr(arr(str)) }),
+    is_fictional: { type: "boolean" },
+  })),
+  gut_call: obj({ question: str, options: arr(obj({ label: str })) }),
+  reply: obj({ title: str, to: str, prompt: str }),
+  reveal: obj({ title: str, body: str, further_reading: arr(obj({ title: str, url: str, note: str })) }),
   reference: obj({
     background: str,
     core_knowledge: str,
@@ -76,10 +89,14 @@ const APP_INSTRUCTIONS = `You are drafting challenges for the Daily Challenge ap
 - 3 to 5 constraints, each with the closest icon from the list in the schema.
 - 3 or 4 investigation areas, each with 1 or 2 questions, each marked essential or exploratory.
 - expectations: one or two sentences each, shown to users, on what an Easy, Moderate and Hard response should do. reference.difficulty_guide: what evaluators should look for at each level.
-- image_directions: one concrete picture per card (role, situation, constraints, investigation, decision), each different, accurate to the setting. Never generic scenery.
+- image_directions: one concrete picture per card (role, situation, constraints, investigation, decision), each different, accurate to the setting. Never generic scenery. The case file has no picture.
+- case_file (section 9A): 1 to 3 documents. kind is letter, note, report, table, log, testimony, notice or excerpt. title at most 100; source (who it is from) at most 140; body at most 1500, written in its author's voice, blank lines between paragraphs. For a table, body is an optional one-line note, and table has 1 to 6 columns and 2 to 12 rows, every row as long as the columns, each cell at most 40 characters; for any other kind, table has empty columns and rows. is_fictional is true for anything invented for the scenario; false only for a real historical document you are quoting or closely paraphrasing and are certain of. At least one document must hold a detail that matters and is easy to miss; at least one should come from someone with something to gain.
+- gut_call: question (normally "Before you investigate: what's your instinct?") and 2 to 4 options, each a short label (at most 40 characters) for a genuinely defensible choice. Don't add "not sure" or "something else": the app adds them.
+- reply: title (at most 60, e.g. "Your reply to Valerius"), to (who in the scenario reads it, at most 60), prompt (what they need from it, at most 300). The final task asks for this reply.
+- reveal: shown only after the user submits. title at most 100; body 300 to 2500 characters: what actually happened, or what most people miss, or what the case file was telling them. Only facts you are confident of; an editor will verify them. Never a model answer. Nothing in the cards may give it away. further_reading: up to 4 items, url empty unless you are certain of it.
 - research_minutes: a realistic estimate of investigation time.
 - You cannot browse or check sources in this task. Cite only real works or pages you are confident exist, and leave url empty unless you are certain of it. Mark critical: true for any source the challenge's facts depend on. Every source will be treated as unverified until an editor checks it. Never invent a source, a statistic or a quotation.
-- Quality: score honestly, run all ten tests, and list real weaknesses. recommendation is pending_verification when the draft depends on facts an editor must check, needs_revision when it misses the bar, rejected when it should not proceed. Never claim approval: a person approves after verifying.`;
+- Quality: score honestly, run all fourteen tests (including the v1.1 Hook, Case File, Gut Call and Reveal tests), and list real weaknesses. recommendation is pending_verification when the draft depends on facts an editor must check, needs_revision when it misses the bar, rejected when it should not proceed. Never claim approval: a person approves after verifying.`;
 
 export function buildGenerationRequest(input: { direction?: string; type?: string; recent: RecentChallenge[] }): ProviderRequest {
   const recent = input.recent.length
@@ -130,6 +147,10 @@ export function validateDraft(raw: unknown): ValidatedDraft {
   const q = isObj(d.quality) ? d.quality : {};
   const scores = isObj(q.scores) ? q.scores : {};
   const images = isObj(d.image_directions) ? d.image_directions : {};
+  const gut = isObj(d.gut_call) ? d.gut_call : {};
+  const rep = isObj(d.reply) ? d.reply : {};
+  const rev = isObj(d.reveal) ? d.reveal : {};
+  const optionIds: string[] = [];
   const lvl = (v: unknown, field: string) => {
     const o = isObj(v) ? v : {};
     return { easy: text(o.easy, `${field}.easy`, 5, 600), moderate: text(o.moderate, `${field}.moderate`, 5, 600), hard: text(o.hard, `${field}.hard`, 5, 600) };
@@ -149,7 +170,49 @@ export function validateDraft(raw: unknown): ValidatedDraft {
     situation: text(d.situation, "situation", 10, 1200),
     final_task: text(d.final_task, "final_task", 10, 800),
     expectations: lvl(d.expectations, "expectations"),
-    cards: CARD_KINDS.map(kind => ({ kind, image: null, direction: text(images[kind], `image_directions.${kind}`, 0, 600) })),
+    cards: CARD_KINDS.map(kind => ({ kind, image: null,
+      direction: kind === "evidence" ? "No picture: the documents are the content." : text(images[kind], `image_directions.${kind}`, 0, 600) })),
+    evidence: list(d.case_file, "case_file", 1, 3, (x, i) => {
+      const e = isObj(x) ? x : {};
+      const kind = oneOf(e.kind, `case_file[${i}].kind`, EVIDENCE_KINDS);
+      const t = isObj(e.table) ? e.table : {};
+      let table: { columns: string[]; rows: string[][] } | null = null;
+      if (kind === "table") {
+        const columns = list(t.columns, `case_file[${i}].table.columns`, 1, 8, (c, j) => text(c, `case_file[${i}].table.columns[${j}]`, 1, 60));
+        const rows = list(t.rows, `case_file[${i}].table.rows`, 1, 20, (r, j) => {
+          const cells = list(r, `case_file[${i}].table.rows[${j}]`, columns.length, columns.length, (c, k) => text(c, `case_file[${i}].table.rows[${j}][${k}]`, 0, 60));
+          return cells;
+        });
+        table = { columns, rows };
+      }
+      return {
+        kind, title: text(e.title, `case_file[${i}].title`, 2, 120), source: text(e.source, `case_file[${i}].source`, 0, 160),
+        body: text(e.body, `case_file[${i}].body`, kind === "table" ? 0 : 20, 2500), table, image: null,
+        is_fictional: e.is_fictional !== false,
+      };
+    }),
+    gut_call: {
+      question: typeof gut.question === "string" && gut.question.trim() ? gut.question.trim().slice(0, 140) : "Before you investigate: what's your instinct?",
+      options: list(gut.options, "gut_call.options", 2, 4, (x, i) => {
+        const label = text(isObj(x) ? x.label : undefined, `gut_call.options[${i}]`, 2, 60);
+        let base = label.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 26) || "option";
+        if (base === "unsure" || base === "other") base = `${base}-call`;
+        let id = base;
+        for (let n = 2; optionIds.includes(id); n++) id = `${base}-${n}`;
+        optionIds.push(id);
+        return { id, label };
+      }),
+    },
+    reply: { title: text(rep.title, "reply.title", 2, 80), to: text(rep.to, "reply.to", 2, 80), prompt: text(rep.prompt, "reply.prompt", 0, 400) },
+    reveal: {
+      title: text(rev.title, "reveal.title", 2, 120),
+      body: text(rev.body, "reveal.body", 100, 4000),
+      further_reading: list(rev.further_reading, "reveal.further_reading", 0, 5, (x, i) => {
+        const f = isObj(x) ? x : {};
+        const url = typeof f.url === "string" && /^https:\/\/\S+$/.test(f.url.trim()) ? f.url.trim() : "";
+        return { title: text(f.title, `reveal.further_reading[${i}].title`, 2, 200), url, note: text(f.note, `reveal.further_reading[${i}].note`, 0, 300) };
+      }),
+    },
     constraints: list(d.constraints, "constraints", 3, 5, (x, i) => {
       const c = isObj(x) ? x : {};
       return { label: text(c.label, `constraints[${i}].label`, 2, 80), detail: text(c.detail, `constraints[${i}].detail`, 0, 300),
@@ -196,7 +259,7 @@ export function validateDraft(raw: unknown): ValidatedDraft {
         if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 5) problems.push(`quality.scores.${k} must be 1 to 5`);
         return [k, v];
       })),
-      tests: Array.isArray(q.tests) ? q.tests.slice(0, 12).filter(isObj).map(t => ({ test: String(t.test ?? "").slice(0, 120), passed: t.passed === true, note: String(t.note ?? "").slice(0, 600) })) : [],
+      tests: Array.isArray(q.tests) ? q.tests.slice(0, 16).filter(isObj).map(t => ({ test: String(t.test ?? "").slice(0, 120), passed: t.passed === true, note: String(t.note ?? "").slice(0, 600) })) : [],
       weaknesses: typeof q.weaknesses === "string" ? q.weaknesses.trim().slice(0, 2000) : "",
       recommendation: oneOf(q.recommendation, "quality.recommendation", ["pending_verification", "needs_revision", "rejected"] as const),
       assessed_by: "ai",

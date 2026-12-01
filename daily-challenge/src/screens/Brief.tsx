@@ -1,11 +1,13 @@
 import { BookOpen, Compass } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, Navigate } from "react-router";
+import { callLabel, ReplyHeader } from "../components/Calls.tsx";
+import { CaseFile } from "../components/CaseFile.tsx";
 import { constraintIcon } from "../components/icons.tsx";
 import { ButtonLink, Page, TopBar } from "../components/ui.tsx";
 import { useChallenge } from "../lib/challenge.tsx";
 import { DIFFICULTY_LABEL, LENGTH_GUIDE, researchTime, SCENARIO_LABEL, TASK_HEADING } from "../lib/text.ts";
-import type { Challenge, Difficulty } from "../lib/types.ts";
+import { CARD_COUNT, type Challenge, type Difficulty } from "../lib/types.ts";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -27,6 +29,11 @@ export function BriefContent({ c, difficulty }: { c: Challenge; difficulty: Diff
         <p>{c.situation}</p>
         <p className="mt-2 text-xs italic text-muted">{SCENARIO_LABEL[c.scenario_kind]}{c.scenario_note ? `: ${c.scenario_note}` : "."}</p>
       </Section>
+      {c.evidence.length > 0 && (
+        <Section title="The case file">
+          <CaseFile evidence={c.evidence} className="mt-1" />
+        </Section>
+      )}
       <Section title="The constraints">
         <ul className="space-y-2">
           {c.constraints.map(x => {
@@ -55,6 +62,7 @@ export function BriefContent({ c, difficulty }: { c: Challenge; difficulty: Diff
       </Section>
       <Section title={TASK_HEADING[c.challenge_type] ?? "Your decision"}>
         <p>{c.final_task}</p>
+        {c.reply && <ReplyHeader reply={c.reply} className="mt-3" />}
       </Section>
       <Section title={`Difficulty: ${DIFFICULTY_LABEL[difficulty]}`}>
         <p>{c.expectations[difficulty]}</p>
@@ -70,7 +78,7 @@ export default function Brief() {
   const draft = work.attempt?.drafts.initial?.body ?? work.guestAttempt?.draft ?? "";
   return (
     <Page>
-      <TopBar back={`/c/${c.number}/story/5`} center={<span className="eyebrow">Mission brief</span>} />
+      <TopBar back={`/c/${c.number}/story/${CARD_COUNT}`} center={<span className="eyebrow">Mission brief</span>} />
       <header className="mt-2 text-center">
         <p className="eyebrow">Day {c.number}</p>
         <h1 className="text-[2.2rem] leading-tight">{c.title}</h1>
@@ -87,6 +95,13 @@ export default function Brief() {
           Take this problem with you. Search, read, watch, compare examples, run the numbers, look for the strongest arguments
           against your first idea. However you like to find things out. Come back when you&rsquo;re ready to write: this brief will be here.
         </p>
+        {c.gut_call && work.gutCall && (
+          <p className="mt-2 border-t border-line pt-2 text-[0.95rem]">
+            {work.gutCall === "unsure"
+              ? <>You weren&rsquo;t sure at first. Find out what you think.</>
+              : <>Your instinct: <strong className="font-semibold text-ink">{callLabel(c.gut_call.options, work.gutCall)}</strong>. Now find out whether it holds up.</>}
+          </p>
+        )}
       </div>
 
       <div className="mt-4"><BriefContent c={c} difficulty={work.difficulty ?? "moderate"} /></div>

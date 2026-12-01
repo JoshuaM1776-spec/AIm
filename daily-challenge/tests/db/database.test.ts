@@ -29,8 +29,11 @@ describe("today's challenge", () => {
     expect(t.today).toBe(today());
     expect(t.challenge.number).toBe(1);
     expect(t.challenge.title).toBe("The Water Decision");
-    expect(t.challenge.cards).toHaveLength(5);
+    expect(t.challenge.cards.map((k: { kind: string }) => k.kind)).toEqual(["role", "situation", "evidence", "constraints", "investigation", "decision"]);
     expect(t.challenge.investigation.length).toBeGreaterThanOrEqual(3);
+    expect(t.challenge.evidence.length).toBeGreaterThanOrEqual(1);
+    expect(t.challenge.gut_call.options.length).toBeGreaterThanOrEqual(2);
+    expect(t.challenge.reply.title).toBe("Your reply to Valerius");
     const u = await db.user();
     expect((await db.call(u, "get_today")).challenge.id).toBe(t.challenge.id);
   });
@@ -40,6 +43,7 @@ describe("today's challenge", () => {
     expect(t).not.toContain("misconceptions");
     expect(t).not.toContain("evaluator_notes");
     expect(t).not.toContain("Frontinus");
+    expect(t).not.toContain("What Roman cities actually did"); // the reveal
   });
 
   it("changes at the UTC day boundary: one open challenge, earlier ones closed", async () => {
@@ -150,7 +154,76 @@ describe("attempts", () => {
     const u = await db.user();
     const a = await db.call(u, "start_attempt", { p_number: 1, p_difficulty: "easy" });
     expect((await db.call(u, "update_attempt", { p_attempt: a.id, p_card_position: 3 })).card_position).toBe(3);
-    expect(await err(db.call(u, "update_attempt", { p_attempt: a.id, p_card_position: 9 }))).toBe("invalid_position");
+    expect((await db.call(u, "update_attempt", { p_attempt: a.id, p_card_position: 6 })).card_position).toBe(6);
+    expect(await err(db.call(u, "update_attempt", { p_attempt: a.id, p_card_position: 7 }))).toBe("invalid_position");
+  });
+});
+
+describe("the gut call and the final call", () => {
+  it("records your instinct once, before you submit, and your final call until you submit", async () => {
+    const u = await db.user();
+    const a = await db.call(u, "start_attempt", { p_number: 1, p_difficulty: "moderate" });
+    const call = (stage: string, option: string, user = u) => db.call(user, "record_call", { p_attempt: a.id, p_stage: stage, p_option: option });
+    expect(await err(call("gut", "maybe"))).toBe("invalid_option");
+    expect(await err(call("gut", "other"))).toBe("invalid_option");
+    expect(await err(call("final", "unsure"))).toBe("invalid_option");
+    expect(await err(call("later", "accept"))).toBe("invalid_stage");
+    expect(await err(call("gut", "accept", await db.user()))).toBe("attempt_not_found");
+    expect((await call("gut", "accept")).gut_call).toBe("accept");
+    expect((await call("gut", "accept")).gut_call).toBe("accept"); // the same tap twice
+    expect(await err(call("gut", "refuse"))).toBe("already_called");
+    await call("final", "refuse");
+    expect((await call("final", "other")).final_call).toBe("other");
+    expect(await db.call(u, "get_attempt", { p_number: 1 })).toMatchObject({ gut_call: "accept", final_call: "other" });
+    await db.call(u, "submit_response", { p_attempt: a.id, p_kind: "initial", p_body: essay(), p_key: randomUUID() });
+    expect(await err(call("final", "counter"))).toBe("already_submitted");
+  });
+
+  it("lets you be unsure at first", async () => {
+    const u = await db.user();
+    const a = await db.call(u, "start_attempt", { p_number: 1, p_difficulty: "easy" });
+    expect((await db.call(u, "record_call", { p_attempt: a.id, p_stage: "gut", p_option: "unsure" })).gut_call).toBe("unsure");
+  });
+
+  it("shows how instincts changed only once enough people have made both calls", async () => {
+    const d4 = addDays(today(), 3);
+    const options = ["depot", "back", "split", "wait"];
+    const users: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const u = await db.user();
+      users.push(u);
+      const a = await db.call(u, "start_attempt", { p_number: 4, p_difficulty: "moderate" }, d4);
+      await db.call(u, "record_call", { p_attempt: a.id, p_stage: "gut", p_option: i < 2 ? "unsure" : options[i % 2] }, d4);
+      await db.call(u, "record_call", { p_attempt: a.id, p_stage: "final", p_option: i < 6 ? "depot" : "split" }, d4);
+      if (i < 9) await db.call(u, "submit_response", { p_attempt: a.id, p_kind: "initial", p_body: essay(), p_key: randomUUID() }, d4);
+    }
+    let calls = (await db.call(users[2], "challenge_stats", { p_number: 4 }, d4)).calls;
+    expect(calls).toMatchObject({ responded: 9, gut: null, final: null, changed: null, yours: { gut: "depot", final: "depot" } });
+    expect(calls.options.map((o: { id: string }) => o.id)).toEqual(options);
+    const last = (await db.call(users[9], "get_attempt", { p_number: 4 }, d4)).id;
+    await db.call(users[9], "submit_response", { p_attempt: last, p_kind: "initial", p_body: essay(), p_key: randomUUID() }, d4);
+    calls = (await db.call(null, "challenge_stats", { p_number: 4 }, d4)).calls;
+    // gut: 2 unsure, then depot/back alternating for i = 2..9; final: depot for i < 6, split after
+    expect(calls.gut).toEqual({ unsure: 2, depot: 4, back: 4 });
+    expect(calls.final).toEqual({ depot: 6, split: 4 });
+    // changed (unsure doesn't count): i=3 back->depot, i=5 back->depot, i=6..9 -> split
+    expect(calls).toMatchObject({ responded: 10, changed: 6, yours: { gut: null, final: null } });
+  });
+});
+
+describe("the reveal", () => {
+  it("is shown only after you submit", async () => {
+    expect(await err(db.call(null, "get_reveal", { p_number: 1 }))).toMatch(/permission denied|auth_required/);
+    const u = await db.user();
+    expect(await err(db.call(u, "get_reveal", { p_number: 1 }))).toBe("submit_first");
+    await db.call(u, "start_attempt", { p_number: 1, p_difficulty: "easy" });
+    expect(await err(db.call(u, "get_reveal", { p_number: 1 }))).toBe("submit_first");
+    await submitted(u);
+    const r = await db.call(u, "get_reveal", { p_number: 1 });
+    expect(r.title).toBe("What Roman cities actually did");
+    expect(r.further_reading.length).toBeGreaterThan(0);
+    expect(await db.as(u, "select * from challenge_reveals")).toEqual([]);
+    expect(await db.as(u, "select * from challenge_evidence")).toEqual([]);
   });
 });
 
@@ -238,7 +311,7 @@ describe("community", () => {
     expect(await err(db.call(u, "list_community", { p_number: 1 }))).toBe("submit_first");
     await submitted(u);
     const sel = await db.call(u, "list_community", { p_number: 1, p_tab: "selected" });
-    expect(sel.items.map((i: { selected_label: string }) => i.selected_label)).toEqual(["The Infrastructure Plan", "The Conservation Plan", "The Integrated Plan"]);
+    expect(sel.items.map((i: { selected_label: string }) => i.selected_label)).toEqual(["The Counter-Offer", "The Refusal", "The Acceptance"]);
     expect(sel.items.every((i: { is_sample: boolean }) => i.is_sample)).toBe(true);
     expect(JSON.stringify(sel)).not.toMatch(/overall|score/);
   });
@@ -342,6 +415,7 @@ describe("challenge management", () => {
     situation: "The ferry can no longer cope.", final_task: "Recommend a bridge design.",
     expectations: { easy: "e", moderate: "m", hard: "h" },
     cards: [{ kind: "role", image: { key: "survey", alt: "a" } }],
+    gut_call: { question: "", options: [{ id: "stone", label: "A stone arch" }, { id: "iron", label: "An iron truss" }] },
     constraints: [{ label: "Money", detail: "", icon: "coins" }, { label: "Time", detail: "", icon: "hourglass" }],
     investigation: [{ title: "Engineering", questions: ["Which designs?"] }, { title: "Economics", questions: ["What cost?"] }],
     reference: { background: "", approaches: [], misconceptions: [], evaluator_notes: "", sources: [] },
@@ -363,16 +437,35 @@ describe("challenge management", () => {
     await db.sql("update profiles set is_admin = true where id = $1", [admin]);
     const saved = await db.call(admin, "admin_save_challenge", { p_doc: doc });
     expect(saved).toMatchObject({ number: 6, status: "draft", editorial_status: "needs_revision", origin: "editor", challenge_type: "decide" });
-    expect(saved.cards).toHaveLength(5);
+    expect(saved.cards).toHaveLength(6);
+    expect(saved.gut_call.question).toBe("Before you investigate: what's your instinct?");
+    expect(saved.reveal).toBeNull();
     const user = await db.user();
     expect(await err(db.call(user, "get_challenge", { p_number: 6 }))).toBe("challenge_not_found");
     expect((await db.call(admin, "get_challenge", { p_number: 6 })).title).toBe("The Test Bridge"); // preview
 
-    // publishing needs approval; approval needs the reference guide, verified critical sources and the quality bar
+    // publishing needs approval; approval needs a case file, a reply, a reveal, the reference guide,
+    // verified critical sources and the quality bar
     expect(await err(db.call(admin, "admin_set_status", { p_id: saved.id, p_status: "published" }))).toBe("not_approved");
     const approve = () => db.call(admin, "admin_set_editorial", { p_id: saved.id, p_status: "approved" });
+    expect(await err(approve())).toBe("needs_case_file");
+    const evidence = [{ kind: "table", title: "Ferry crossings", source: "Harbour log", body: "",
+      table: { columns: ["Year", "Crossings"], rows: [["1850", "4,000"], ["1860", "9,500"]] }, is_fictional: true }];
+    expect(await err(db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6,
+      evidence: [{ ...evidence[0], table: { columns: [], rows: [] } }] } }))).toBe("invalid_challenge");
+    expect(await err(db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6,
+      gut_call: { options: [{ id: "unsure", label: "Not sure" }, { id: "iron", label: "Iron" }] } } }))).toBe("invalid_challenge");
+    await db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6, evidence } });
+    expect(await err(approve())).toBe("needs_reply");
+    const reply = { title: "Your report to the council", to: "The council", prompt: "They meet on Friday." };
+    await db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6, evidence, reply } });
+    expect(await err(approve())).toBe("needs_reveal");
+    const reveal = { title: "What was built", body: "An iron truss, in the end.", further_reading: [] };
+    const full = await db.call(admin, "admin_save_challenge", { p_doc: { ...doc, id: saved.id, number: 6, evidence, reply, reveal } });
+    expect(full.evidence[0].table.rows).toHaveLength(2);
+    expect(full.reveal.title).toBe("What was built");
     expect(await err(approve())).toBe("needs_reference");
-    const withRef = { ...doc, id: saved.id, number: 6, reference: { ...doc.reference, background: "Facts.",
+    const withRef = { ...doc, evidence, reply, reveal, id: saved.id, number: 6, reference: { ...doc.reference, background: "Facts.",
       sources: [{ title: "A bridge handbook", note: "", url: "https://example.org", verified: false, critical: true }] } };
     await db.call(admin, "admin_save_challenge", { p_doc: withRef });
     expect(await err(approve())).toBe("unverified");

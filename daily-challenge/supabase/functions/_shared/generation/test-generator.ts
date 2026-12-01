@@ -36,6 +36,28 @@ export const TEST_DRAFT = {
     investigation: "No picture: the questions are the content.",
     decision: "The bell tower seen from a far bank on a clear morning.",
   },
+  case_file: [
+    {
+      kind: "log", title: "The verger's notes on the bells", source: "Kept in the church vestry",
+      body: "Jan 12, 7 a.m. Frost, no wind. Heard at Fernley, three miles off.\n\nJul 3, 3 p.m. Hot, light breeze. Fernley heard nothing.\n\nJul 4, 6 a.m. Cool and still. Fernley heard the bells faintly.",
+      table: { columns: [], rows: [] }, is_fictional: true,
+    },
+    {
+      kind: "table", title: "Where the bells were heard", source: "Replies to the council's notice", body: "",
+      table: { columns: ["Village", "Distance", "Winter mornings", "Summer afternoons"], rows: [["Fernley", "3 mi", "Usually", "Never"], ["Ashby", "1 mi", "Always", "Usually"]] },
+      is_fictional: true,
+    },
+  ],
+  gut_call: {
+    question: "Before you investigate: what's your instinct?",
+    options: [{ label: "The cold air" }, { label: "The summer leaves" }, { label: "The wind" }],
+  },
+  reply: { title: "Your report to the council", to: "The town council", prompt: "They vote on the new tower next week, and want to know whether it would help." },
+  reveal: {
+    title: "The sound that bends",
+    body: "Look again at the verger's note for July 4th: a cool, still summer morning, and Fernley heard the bells. The season was never the cause; the temperature of the air near the ground was. When the ground is colder than the air above it, sound bends back down and carries far. When the ground is warm, sound bends upwards and fades. A taller tower would help a little on warm afternoons, but not much.",
+    further_reading: [{ title: "An introductory acoustics textbook chapter on outdoor sound propagation", url: "", note: "Refraction of sound by temperature gradients." }],
+  },
   reference: {
     background: "Sound travels faster in warmer air. When air near the ground is colder than the air above (a temperature inversion, common on still, clear nights and mornings), sound bends back towards the ground and can carry much farther. When the ground is warm (summer afternoons), sound bends upwards and fades sooner. Wind direction and foliage also matter.",
     core_knowledge: "Refraction of sound by temperature gradients; temperature inversions; the effects of wind and absorption.",

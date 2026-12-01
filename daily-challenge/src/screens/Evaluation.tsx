@@ -1,6 +1,7 @@
-import { ChartColumn, ChevronDown, Globe, PenLine, RotateCcw, Share2, Sprout, ThumbsUp, Users } from "lucide-react";
+import { BookOpen, ChartColumn, Check, ChevronDown, ExternalLink, Globe, Lightbulb, PenLine, RotateCcw, Send, Share2, Sprout, ThumbsUp, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
+import { CallComparison } from "../components/Calls.tsx";
 import { CATEGORY_META } from "../components/icons.tsx";
 import { Laurel } from "../components/Laurel.tsx";
 import { Button, ButtonLink, Card, cx, ErrorNote, Field, inputClass, Notice, Page, Spinner, TopBar } from "../components/ui.tsx";
@@ -8,7 +9,8 @@ import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
 import { useChallenge } from "../lib/challenge.tsx";
 import { DIFFICULTY_LABEL, formatDate, paragraphs, WORTH_IT } from "../lib/text.ts";
-import type { Category, EvaluationRecord, Submission } from "../lib/types.ts";
+import type { Category, EvaluationRecord, Reveal, Submission } from "../lib/types.ts";
+import { useLoad } from "../lib/useLoad.ts";
 
 const CATS: Category[] = ["understanding", "reasoning", "clarity", "organization"];
 
@@ -206,6 +208,79 @@ function ShareCard() {
   );
 }
 
+/** What actually happened, or what most people miss. Only after submitting. */
+function RevealCard({ r }: { r: Reveal }) {
+  return (
+    <Card as="section" className="px-4 py-4">
+      <p className="eyebrow flex items-center gap-1.5"><Lightbulb size={14} aria-hidden /> The reveal</p>
+      <h2 className="mt-1 text-[1.45rem] leading-snug">{r.title}</h2>
+      <div className="mt-2 space-y-3 text-[0.98rem] leading-relaxed">
+        {paragraphs(r.body).map((p, i) => <p key={i} className="prose-response">{p}</p>)}
+      </div>
+      {r.further_reading.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <h3 className="eyebrow flex items-center gap-1.5"><BookOpen size={13} aria-hidden /> If you want more</h3>
+          <ul className="mt-1.5 space-y-2 text-sm">
+            {r.further_reading.map(f => (
+              <li key={f.title}>
+                {f.url && /^https:\/\//.test(f.url)
+                  ? <a href={f.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-bronze underline-offset-2 hover:underline">{f.title} <ExternalLink size={12} aria-hidden /></a>
+                  : <span className="font-semibold text-ink">{f.title}</span>}
+                {f.note && <span className="text-muted"> · {f.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** Your instinct against your final call. */
+function CallsCard() {
+  const { challenge: c, work } = useChallenge();
+  if (!c.gut_call || (!work.gutCall && !work.finalCall)) return null;
+  return (
+    <Card as="section" className="px-4 py-4">
+      <p className="eyebrow">Before and after investigating</p>
+      <div className="mt-2"><CallComparison options={c.gut_call.options} gut={work.gutCall} final={work.finalCall} /></div>
+      <Link to={`/c/${c.number}/results`} className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-bronze">
+        <Globe size={15} aria-hidden /> How everyone else called it
+      </Link>
+    </Card>
+  );
+}
+
+/** A spoiler-free line to send a friend: no answers, no reveal. */
+function ShareDay() {
+  const { challenge: c, work } = useChallenge();
+  const [copied, setCopied] = useState(false);
+  const line = !work.gutCall || !work.finalCall ? "I took it on."
+    : work.gutCall === "unsure" ? "I started unsure and reached a view."
+    : work.gutCall !== work.finalCall ? "Investigating changed my mind."
+    : "My first instinct held up.";
+  const text = `Daily Challenge, Day ${c.number}: ${c.title}. ${line} Today's is open until 00:00 UTC.`;
+  const url = window.location.origin;
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Daily Challenge", text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* cancelled, or no clipboard: nothing to do */
+    }
+  };
+  return (
+    <Button variant="ghost" className="w-full" icon={copied ? Check : Send} onClick={share}>
+      {copied ? "Copied. No spoilers in it." : "Invite a friend to today's challenge"}
+    </Button>
+  );
+}
+
 /** "Was this challenge worth your time?" Helps editors learn what makes a good challenge. */
 function WorthItCard() {
   const { challenge: c, work, setAttempt } = useChallenge();
@@ -269,6 +344,7 @@ export default function Evaluation() {
   const revision = a?.submissions.find(s => s.kind === "revision");
   const showing = params.get("v") === "revision" && revision ? revision : params.get("v") === "initial" ? initial : revision ?? initial;
   const { error, working, retry } = useEvaluation(showing);
+  const { data: reveal } = useLoad(() => api.reveal(c.number), [c.number], Boolean(initial));
 
   if (!a || !initial) return <Navigate to={work.status === "none" ? `/c/${c.number}` : `/c/${c.number}/write`} replace />;
   const e = showing?.evaluation ?? null;
@@ -294,6 +370,13 @@ export default function Evaluation() {
         <div className="mt-10 text-center">
           <Spinner label="Reading your response carefully" />
           <p className="mx-auto max-w-xs text-sm text-muted">This usually takes under a minute. You can leave this page; the evaluation will be waiting when you come back.</p>
+          {reveal && (
+            <div className="mt-8 space-y-4 text-left">
+              <p className="eyebrow text-center">While you wait</p>
+              <CallsCard />
+              <RevealCard r={reveal} />
+            </div>
+          )}
         </div>
       )}
 
@@ -304,6 +387,13 @@ export default function Evaluation() {
             <Button className="w-full" icon={RotateCcw} onClick={retry}>Try the evaluation again</Button>
           )}
           {error?.retryAfter && <p className="text-center text-xs text-muted">You can try again in about {Math.ceil(error.retryAfter / 60)} minutes.</p>}
+        </div>
+      )}
+
+      {!pending && e?.status !== "complete" && reveal && (
+        <div className="mt-6 space-y-4">
+          <CallsCard />
+          <RevealCard r={reveal} />
         </div>
       )}
 
@@ -332,6 +422,11 @@ export default function Evaluation() {
               : "This is an AI's reading of one response: a guide for your growth, not a verdict. Scores are judgements and can vary; the feedback matters more than the number."}
           </Notice>
 
+          <div className="mt-6 space-y-4">
+            <CallsCard />
+            {reveal && <RevealCard r={reveal} />}
+          </div>
+
           <div className="mt-6 flex flex-col gap-3">
             {showing?.kind === "initial" && !revision && (
               <>
@@ -341,6 +436,7 @@ export default function Evaluation() {
             )}
             <ButtonLink to={`/c/${c.number}/community`} variant="secondary" className="w-full"><Users size={18} /> See how others approached it</ButtonLink>
             <ButtonLink to={`/c/${c.number}/results`} variant="secondary" className="w-full"><Globe size={18} /> Global results</ButtonLink>
+            {c.is_open && <ShareDay />}
           </div>
         </div>
       )}

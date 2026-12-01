@@ -4,7 +4,7 @@
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from "./supabase.ts";
 import type {
   AdminChallengeRow, AdminResponse, Attempt, Challenge, ChallengeAdmin, CommunityItem, Difficulty, EditorialStatus, LibraryItem,
-  MyState, Progress, Stats, Today,
+  MyState, Progress, Reveal, Stats, Today,
 } from "./types.ts";
 
 export class ApiError extends Error {
@@ -33,6 +33,8 @@ const MESSAGES: Record<string, string> = {
   challenge_closed: "This challenge has closed. Each challenge is open on its own day, until 00:00 UTC.",
   revision_not_ready: "You can revise once your first evaluation is ready.",
   submit_first: "Submit your own response to see how others approached this challenge.",
+  already_called: "Your first instinct is already recorded.",
+  invalid_option: "That isn't one of the choices.",
   invalid_display_name: "Use 2 to 40 letters, numbers, spaces, dots, dashes or apostrophes.",
   own_response: "You can't report your own response.",
   forbidden: "Only administrators can do this.",
@@ -101,6 +103,11 @@ export const api = {
     rpc<Attempt>("start_attempt", { p_number: number, p_difficulty: difficulty }),
   updateAttempt: (id: string, patch: { card_position?: number; briefing_done?: boolean; difficulty?: Difficulty }) =>
     rpc<Attempt>("update_attempt", { p_attempt: id, p_card_position: patch.card_position ?? null, p_briefing_done: patch.briefing_done ?? null, p_difficulty: patch.difficulty ?? null }),
+  /** The gut call (once, before investigating) or the final call (until submitting). */
+  recordCall: (id: string, stage: "gut" | "final", option: string) =>
+    rpc<Attempt>("record_call", { p_attempt: id, p_stage: stage, p_option: option }),
+  /** What actually happened: only after submitting. */
+  reveal: (number: number) => rpc<Reveal | null>("get_reveal", { p_number: number }),
   saveDraft: (id: string, kind: "initial" | "revision", body: string) =>
     rpc<{ updated_at: string; word_count: number }>("save_draft", { p_attempt: id, p_kind: kind, p_body: body }),
   submit: (id: string, kind: "initial" | "revision", body: string, key: string) =>

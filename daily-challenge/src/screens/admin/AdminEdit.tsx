@@ -1,18 +1,23 @@
 import { CircleCheck, CircleX, Eye, Plus, Sparkles, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { EVIDENCE_LABEL } from "../../components/CaseFile.tsx";
 import { CONSTRAINT_ICONS } from "../../components/icons.tsx";
 import { Button, ButtonLink, Card, cx, ErrorNote, Field, inputClass, Notice, Page, Spinner, TopBar } from "../../components/ui.tsx";
 import { ILLUSTRATIONS, Illustration } from "../../illustrations/index.tsx";
 import { api, ApiError } from "../../lib/api.ts";
 import { DIFFICULTY_LABEL, EDITORIAL_LABEL, formatDate, paragraphs, SCENARIO_LABEL, TASK_HEADING, TYPE_LABEL, WORTH_IT } from "../../lib/text.ts";
 import {
-  type AdminResponse, type CardKind, type ChallengeAdmin, type ChallengeType, type Difficulty, type EditorialStatus, type ImageRef,
-  QUALITY_CRITERIA, type Quality, type QualityCriterion, type Reference, type ScenarioKind,
+  type AdminResponse, type CallOption, type CardKind, type ChallengeAdmin, type ChallengeType, type Difficulty, type EditorialStatus,
+  type Evidence, type EvidenceKind, type ImageRef, QUALITY_CRITERIA, type Quality, type QualityCriterion, type Reference, type Reply,
+  type Reveal, type ScenarioKind,
 } from "../../lib/types.ts";
 
-const KINDS: CardKind[] = ["role", "situation", "constraints", "investigation", "decision"];
-const CARD_LABEL: Record<CardKind, string> = { role: "1 · Your Role", situation: "2 · The Situation", constraints: "3 · The Constraints", investigation: "4 · Your Investigation", decision: "5 · The Task" };
+const KINDS: CardKind[] = ["role", "situation", "evidence", "constraints", "investigation", "decision"];
+const CARD_LABEL: Record<CardKind, string> = {
+  role: "1 · Your Role", situation: "2 · The Situation", evidence: "3 · The Case File", constraints: "4 · The Constraints",
+  investigation: "5 · Your Investigation", decision: "6 · The Task",
+};
 const LEVELS: Difficulty[] = ["easy", "moderate", "hard"];
 
 const CRITERION_LABEL: Record<QualityCriterion, [string, string]> = {
@@ -27,6 +32,8 @@ const CRITERION_LABEL: Record<QualityCriterion, [string, string]> = {
 };
 
 type Question = { text: string; priority: "essential" | "exploratory" };
+/** A case-file document as edited: a table is typed as lines of cells separated by "|", the first line the headings. */
+type EvidenceDraft = Omit<Evidence, "table"> & { tableText: string };
 type Doc = {
   id?: string; number: number; slug: string; title: string; summary: string; subjects: string[];
   challenge_type: ChallengeType; research_minutes: number | null; scenario_kind: ScenarioKind; scenario_note: string;
@@ -34,8 +41,28 @@ type Doc = {
   cards: { kind: CardKind; image: ImageRef | null; direction: string }[];
   constraints: { label: string; detail: string; icon: string }[];
   investigation: { title: string; questions: Question[] }[];
+  evidence: EvidenceDraft[];
+  gut_call: { question: string; options: CallOption[] } | null;
+  reply: Reply;
+  reveal: Reveal;
   reference: Reference;
   quality: Quality;
+};
+
+const tableToText = (t: Evidence["table"]) => (t ? [t.columns, ...t.rows].map(r => r.join(" | ")).join("\n") : "");
+const textToTable = (text: string): Evidence["table"] => {
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean).map(l => l.split("|").map(c => c.trim()));
+  return lines.length ? { columns: lines[0], rows: lines.slice(1) } : null;
+};
+const toDraft = (e: Evidence): EvidenceDraft => ({ ...e, tableText: tableToText(e.table) });
+const fromDraft = ({ tableText, ...e }: EvidenceDraft): Evidence => ({ ...e, table: e.kind === "table" ? textToTable(tableText) : null });
+const blankEvidence = (): EvidenceDraft => ({ kind: "letter", title: "", source: "", body: "", tableText: "", image: null, is_fictional: true });
+const optionId = (label: string, taken: string[]) => {
+  const base = (label.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 26) || "option")
+    .replace(/^(unsure|other)$/, "$1-call");
+  let id = base;
+  for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
+  return id;
 };
 
 const blankReference = (): Reference => ({
@@ -54,6 +81,10 @@ const blank = (): Doc => ({
   cards: KINDS.map(kind => ({ kind, image: null, direction: "" })),
   constraints: [{ label: "", detail: "", icon: "coins" }, { label: "", detail: "", icon: "hourglass" }, { label: "", detail: "", icon: "scale" }],
   investigation: [0, 1, 2].map(() => ({ title: "", questions: [{ text: "", priority: "essential" as const }] })),
+  evidence: [blankEvidence()],
+  gut_call: { question: "", options: [{ id: "", label: "" }, { id: "", label: "" }, { id: "", label: "" }] },
+  reply: { title: "", to: "", prompt: "" },
+  reveal: { title: "", body: "", further_reading: [] },
   reference: blankReference(),
   quality: { scores: {}, weaknesses: "", assessed_by: "editor" },
 });
@@ -65,6 +96,10 @@ const fromAdmin = (c: ChallengeAdmin): Doc => ({
   cards: KINDS.map(kind => ({ kind, image: c.cards.find(k => k.kind === kind)?.image ?? null, direction: c.card_directions?.[kind] ?? "" })),
   constraints: c.constraints,
   investigation: c.investigation.map((a, i) => ({ title: a.title, questions: a.questions.map((text, j) => ({ text, priority: c.question_priorities?.[i]?.[j] ?? "essential" })) })),
+  evidence: c.evidence?.length ? c.evidence.map(toDraft) : [blankEvidence()], // (an empty one is dropped on save)
+  gut_call: c.gut_call,
+  reply: c.reply ?? { title: "", to: "", prompt: "" },
+  reveal: c.reveal ?? { title: "", body: "", further_reading: [] },
   reference: { ...blankReference(), ...(c.reference ?? {}) },
   quality: c.quality ?? { scores: {}, weaknesses: "", assessed_by: "editor" },
 });
@@ -266,8 +301,23 @@ export default function AdminEdit() {
       setBusy(false);
     }
   };
+  const setEvidence = (i: number, patch: Partial<EvidenceDraft>) => set("evidence", doc.evidence.map((e, j) => (j === i ? { ...e, ...patch } : e)));
+  const gutOptions = () => {
+    const options = (doc.gut_call?.options ?? []).filter(o => o.label.trim());
+    const ids: string[] = [];
+    return options.map(o => {
+      const id = o.id || optionId(o.label, [...ids, ...options.map(x => x.id).filter(Boolean)]);
+      ids.push(id);
+      return { id, label: o.label.trim() };
+    });
+  };
   const save = () => run(() => api.admin.save({ ...doc, slug: doc.slug || slugify(doc.title), number: doc.number || null,
     subjects: doc.subjects.map(s => s.trim()).filter(Boolean),
+    evidence: doc.evidence.filter(e => e.title.trim()).map(fromDraft),
+    // (until two options have labels there is nothing to ask)
+    gut_call: doc.gut_call && gutOptions().length >= 2 ? { question: doc.gut_call.question, options: gutOptions() } : null,
+    reply: doc.reply.title.trim() ? doc.reply : null,
+    reveal: { ...doc.reveal, further_reading: doc.reveal.further_reading.filter(f => f.title.trim()) },
     reference: { ...doc.reference, misconceptions: doc.reference.misconceptions.map(m => m.trim()).filter(Boolean) },
     quality: { ...doc.quality, assessed_at: new Date().toISOString() } }), "Saved.");
 
@@ -326,8 +376,74 @@ export default function AdminEdit() {
           <Text label="Role title" value={doc.role.title} onChange={v => set("role", { ...doc.role, title: v })} max={60} />
           <Text label="Role" value={doc.role.body} onChange={v => set("role", { ...doc.role, body: v })} rows={3} max={600} hint="Who am I, and what responsibility do I have?" />
           <Text label="The situation" value={doc.situation} onChange={v => set("situation", v)} rows={5} max={1200} hint="What is happening, and why does it matter?" />
-          <Text label={`The task (card 5: ${TASK_HEADING[doc.challenge_type]})`} value={doc.final_task} onChange={v => set("final_task", v)} rows={3} max={800}
+          <Text label={`The task (card 6: ${TASK_HEADING[doc.challenge_type]})`} value={doc.final_task} onChange={v => set("final_task", v)} rows={3} max={800}
             hint="Specific enough to know what to produce, open enough to need independent reasoning." />
+        </Section>
+
+        <Section title="The case file" hint="One to three documents to examine: a letter with an agenda, a table of figures, a log, someone's account. The clues are in the documents, not in the narration. At least one is required for approval.">
+          {doc.evidence.map((e, i) => (
+            <div key={i} className="space-y-2 rounded-xl border border-line-soft p-3">
+              <div className="flex flex-wrap gap-2">
+                <select aria-label={`Document ${i + 1} kind`} className={`${inputClass} w-36`} value={e.kind} onChange={x => setEvidence(i, { kind: x.target.value as EvidenceKind })}>
+                  {Object.entries(EVIDENCE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+                <input aria-label={`Document ${i + 1} title`} placeholder="A letter from the city's richest man" className={`${inputClass} min-w-48 flex-1`} value={e.title} maxLength={120}
+                  onChange={x => setEvidence(i, { title: x.target.value })} />
+                <Remove label={`Remove document ${i + 1}`} onClick={() => set("evidence", doc.evidence.filter((_, j) => j !== i))} />
+              </div>
+              <input aria-label={`Document ${i + 1} source`} placeholder="Who it is from, or where it came from" className={inputClass} value={e.source} maxLength={160}
+                onChange={x => setEvidence(i, { source: x.target.value })} />
+              <textarea aria-label={`Document ${i + 1} text`} rows={e.kind === "table" ? 2 : 5} maxLength={2500} className={inputClass}
+                placeholder={e.kind === "table" ? "A note under the table (optional)" : "The document itself, in its author's voice. Blank lines separate paragraphs."}
+                value={e.body} onChange={x => setEvidence(i, { body: x.target.value })} />
+              {e.kind === "table" && (
+                <Field label="Table" hint={'One row per line, cells separated by "|". The first line is the headings. Up to 8 columns and 20 rows.'}>
+                  {fid => <textarea id={fid} rows={6} className={`${inputClass} font-mono text-sm`} value={e.tableText} placeholder={"Street | Cases | Deaths\nMill Lane | 52 | 19"}
+                    onChange={x => setEvidence(i, { tableText: x.target.value })} />}
+                </Field>
+              )}
+              {e.kind === "map" && (
+                <select aria-label={`Document ${i + 1} picture`} className={inputClass} value={e.image?.key ?? ""}
+                  onChange={x => setEvidence(i, { image: x.target.value ? { key: x.target.value, alt: e.image?.alt ?? e.title } : null })}>
+                  <option value="">No picture</option>
+                  {Object.entries(ILLUSTRATIONS).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
+                </select>
+              )}
+              <label className="flex min-h-10 items-center gap-2 text-sm">
+                <input type="checkbox" className="h-4 w-4 accent-[#3b281b]" checked={!e.is_fictional} onChange={x => setEvidence(i, { is_fictional: !x.target.checked })} />
+                A real historical document (quoted or closely paraphrased), not part of the invented scenario
+              </label>
+            </div>
+          ))}
+          {doc.evidence.length < 3 && <Button variant="ghost" icon={Plus} onClick={() => set("evidence", [...doc.evidence, blankEvidence()])}>Add document</Button>}
+        </Section>
+
+        <Section title="The gut call and the reply" hint="Before investigating, people make one tap on their instinct; when submitting, their final call. Then they write their response as a reply to someone in the scenario.">
+          <label className="flex min-h-10 items-center gap-2 text-sm">
+            <input type="checkbox" className="h-4 w-4 accent-[#3b281b]" checked={Boolean(doc.gut_call)}
+              onChange={x => set("gut_call", x.target.checked ? { question: "", options: [{ id: "", label: "" }, { id: "", label: "" }] } : null)} />
+            Ask for a gut call
+          </label>
+          {doc.gut_call && (
+            <div className="space-y-2">
+              <Text label="Question" value={doc.gut_call.question} max={140} onChange={v => set("gut_call", { ...doc.gut_call!, question: v })}
+                hint={"Blank: \u201cBefore you investigate: what\u2019s your instinct?\u201d"} />
+              <p className="text-sm font-semibold text-ink">Options <span className="font-normal text-muted">(2 to 4 real choices; &ldquo;Not sure yet&rdquo; and &ldquo;Something else&rdquo; are added automatically)</span></p>
+              {doc.gut_call.options.map((o, i) => (
+                <div key={i} className="flex gap-2">
+                  <input aria-label={`Option ${i + 1}`} placeholder="Accept the offer" className={inputClass} value={o.label} maxLength={60}
+                    onChange={x => set("gut_call", { ...doc.gut_call!, options: doc.gut_call!.options.map((y, j) => (j === i ? { ...y, label: x.target.value } : y)) })} />
+                  {doc.gut_call!.options.length > 2 && <Remove label={`Remove option ${i + 1}`} onClick={() => set("gut_call", { ...doc.gut_call!, options: doc.gut_call!.options.filter((_, j) => j !== i) })} />}
+                </div>
+              ))}
+              {doc.gut_call.options.length < 4 && <Button variant="ghost" icon={Plus} onClick={() => set("gut_call", { ...doc.gut_call!, options: [...doc.gut_call!.options, { id: "", label: "" }] })}>Add option</Button>}
+              {saved?.status === "published" && <p className="text-xs text-muted">This challenge is published: rewording an option is fine, but removing one leaves people&rsquo;s recorded calls without a label.</p>}
+            </div>
+          )}
+          <Text label="Reply title" value={doc.reply.title} max={80} onChange={v => set("reply", { ...doc.reply, title: v })} hint="Shown as the writing screen's heading, e.g. \u201cYour reply to Valerius\u201d. Required for approval." />
+          <Text label="To" value={doc.reply.to} max={80} onChange={v => set("reply", { ...doc.reply, to: v })} hint="Who in the scenario will read it." />
+          <Text label="What they need from it" value={doc.reply.prompt} rows={2} max={400} onChange={v => set("reply", { ...doc.reply, prompt: v })}
+            hint="Their situation and what they'll do with your reply, e.g. \u201cHe will read your first few sentences closely.\u201d" />
         </Section>
 
         <Section title="Constraints" hint="Three to five. Each must meaningfully affect the options; no arbitrary difficulty.">
@@ -381,6 +497,26 @@ export default function AdminEdit() {
                 onChange={v => set("cards", doc.cards.map((k, j) => (j === i ? { ...k, image: v } : k)))}
                 onDirection={v => set("cards", doc.cards.map((k, j) => (j === i ? { ...k, direction: v } : k)))} />
             ))}
+          </div>
+        </Section>
+
+        <Section title="The reveal" hint="Shown only after someone submits: what actually happened, or what most people miss. Verified facts only; it is never a model answer. Required for approval.">
+          <Text label="Reveal title" value={doc.reveal.title} max={120} onChange={v => set("reveal", { ...doc.reveal, title: v })} />
+          <Text label="The reveal" value={doc.reveal.body} rows={8} max={4000} onChange={v => set("reveal", { ...doc.reveal, body: v })} hint="Blank lines separate paragraphs." />
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-ink">Further reading</p>
+            {doc.reveal.further_reading.map((f, i) => {
+              const patch = (p: Partial<typeof f>) => set("reveal", { ...doc.reveal, further_reading: doc.reveal.further_reading.map((b, j) => (j === i ? { ...b, ...p } : b)) });
+              return (
+                <div key={i} className="flex flex-wrap gap-2">
+                  <input aria-label={`Reading ${i + 1} title`} placeholder="Title" className={`${inputClass} min-w-48 flex-1`} value={f.title} onChange={x => patch({ title: x.target.value })} />
+                  <input aria-label={`Reading ${i + 1} URL`} placeholder="https://…" className={`${inputClass} min-w-48 flex-1`} value={f.url ?? ""} onChange={x => patch({ url: x.target.value })} />
+                  <input aria-label={`Reading ${i + 1} note`} placeholder="Why read it" className={`${inputClass} min-w-48 flex-1`} value={f.note} onChange={x => patch({ note: x.target.value })} />
+                  <Remove label={`Remove reading ${i + 1}`} onClick={() => set("reveal", { ...doc.reveal, further_reading: doc.reveal.further_reading.filter((_, j) => j !== i) })} />
+                </div>
+              );
+            })}
+            {doc.reveal.further_reading.length < 5 && <Button variant="ghost" icon={Plus} onClick={() => set("reveal", { ...doc.reveal, further_reading: [...doc.reveal.further_reading, { title: "", url: "", note: "" }] })}>Add reading</Button>}
           </div>
         </Section>
 
@@ -471,6 +607,10 @@ export default function AdminEdit() {
           <Section title="Editorial review" hint="Only an Approved challenge can be published. Approving applies the standard's bar.">
             <div className="flex items-center gap-2 text-sm">Status: <StatusChip status={saved.editorial_status} /></div>
             <ul className="space-y-1.5">
+              <Check ok={saved.evidence.length > 0}>A case file to examine</Check>
+              <Check ok={Boolean(saved.reply)}>The response framed as a reply to someone in the scenario</Check>
+              <Check ok={Boolean(saved.reveal)}>A reveal for after submitting</Check>
+              <Check ok={Boolean(saved.gut_call)}>A gut call (recommended, not required)</Check>
               <Check ok={Boolean(saved.reference?.background.trim())}>Factual reference guide written</Check>
               <Check ok={unverified === 0}>{unverified === 0 ? "No unverified critical sources" : `${unverified} critical source${unverified === 1 ? "" : "s"} not yet verified`}</Check>
               <Check ok={!saved.quality_problem}>{saved.quality_problem ?? "Meets the quality bar"}</Check>

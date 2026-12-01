@@ -5,136 +5,170 @@ export const waterDecision: ChallengeSeed = {
   slug: "the-water-decision",
   title: "The Water Decision",
   summary:
-    "A growing provincial city is running short of clean water, and illness is rising. Research the options and recommend what the city should do.",
+    "The city's richest man has offered to pay for your aqueduct, on one condition. Meanwhile people in the lower districts keep falling ill.",
   subjects: ["Engineering", "Economics", "Public Health"],
   challenge_type: "decide",
-  research_minutes: 45,
+  research_minutes: 30,
   scenario_kind: "fictionalized_historical",
   scenario_note:
-    "A fictional city in a Roman province, around the 2nd century AD. The situation is invented; the engineering, costs and customs it draws on are real.",
+    "A fictional city in a Roman province, around the 2nd century AD. The people and their letters are invented; the engineering, customs and sources behind them are real.",
   role: {
     title: "The Governor",
     body:
-      "You have been appointed governor of a growing provincial city. Its council, its merchants and its poorest districts all look to you to solve a problem that will shape the city for generations.",
+      "You govern a growing provincial city. Its council has given you the final word on its water, and everyone, from the forum to the poorest street, will live with your answer.",
   },
   situation:
-    "The city's wells are failing. Several have run low after two dry summers, and the water from others tastes foul. Illness is increasing in the crowded lower districts, where wells sit close to latrines and drains. Meanwhile the population keeps growing as traders and veterans settle here. A spring rises in the hills about fifteen miles away, and a river runs past the city's edge, below the town and downstream of its tanneries.",
+    "Two dry summers have left the city's wells low, and illness is spreading through the crowded lower districts. A spring in the hills could supply the city for generations, but an aqueduct would cost far more than the treasury holds. This morning a letter arrived from the city's richest citizen. The council meets in three days and expects your answer.",
   final_task:
-    "Research the problem, evaluate the options available to a Roman provincial city (and any others you discover), and recommend a course of action. Defend your decision with evidence, clear reasoning and an honest account of the trade-offs.",
+    "Decide how to answer Valerius, and what you will do about the sickness now. Defend your decision with what you learn.",
   expectations: {
-    easy: "Recommend a reasonable solution and explain why it should work for this city.",
-    moderate:
-      "Compare at least two alternatives, justify your recommendation, and explain the most important trade-offs in cost, health and time.",
-    hard:
-      "Evaluate competing approaches, address what you cannot know for certain, examine second-order consequences (for example on growth, maintenance and who benefits), and defend your plan against the strongest objection to it.",
+    easy: "Make your call and give Valerius your main reason. Name one risk you are accepting.",
+    moderate: "Weigh at least two ways of answering him, explain why yours is better for the city, and deal with the sickness as well as the supply.",
+    hard: "Work out who gains and who loses under each possible deal, what could go wrong over the years, and answer the strongest objection your council will raise.",
+  },
+  evidence: [
+    {
+      kind: "letter",
+      title: "A letter from Gaius Valerius Celer",
+      source: "Merchant, and the richest citizen of the city",
+      body:
+        "Governor,\n\nI will pay for the aqueduct from the hill spring: every arch, every channel, every mason's wage. I ask two things in return.\n\nMy family's name will be cut into the arches where the road crosses the valley, so that the city remembers who gave it water.\n\nAnd the first water to reach the city will run to my new baths beside the forum. What remains is yours to share as you see fit.\n\nI await your answer before the council meets.\n\nValerius",
+      is_fictional: true,
+    },
+    {
+      kind: "note",
+      title: "The surveyor's report on the hill spring",
+      source: "Marcus, city surveyor",
+      body:
+        "The spring stands higher than the forum, but not by much. A channel taken straight across the valley would need tall bridges we cannot afford. A channel that follows the hillsides can keep a gentle fall the whole way, but it is nearly twice as long. Either way it is years of work, and someone must keep it clear and mended for as long as the city wants water.",
+      is_fictional: true,
+    },
+    {
+      kind: "report",
+      title: "The physician's count",
+      source: "Demetrius, physician to the lower districts",
+      body:
+        "Of the forty-one sick I have seen this month, thirty-three drink from the three wells on Tanners' Row, beside the great drain. The wells by the temple, higher up the hill, are low, but I have seen little sickness there.",
+      is_fictional: true,
+    },
+  ],
+  gut_call: {
+    question: "Before you investigate: what's your instinct?",
+    options: [
+      { id: "accept", label: "Accept Valerius's offer" },
+      { id: "counter", label: "Make a counter-offer" },
+      { id: "refuse", label: "Refuse it" },
+    ],
+  },
+  reply: {
+    title: "Your reply to Valerius",
+    to: "Gaius Valerius Celer",
+    prompt:
+      "He will read your first few sentences closely. Accept, refuse or counter-offer, and give him your reasons. Tell him, too, what you mean to do about the sickness on Tanners' Row.",
+  },
+  reveal: {
+    title: "What Roman cities actually did",
+    body:
+      "Deals like Valerius's were real. Across the Roman world, wealthy citizens paid for baths, fountains, aqueducts and other public works, and were honoured for it, often with their names carved on what they had given. Historians call this euergetism; building was among its most prestigious forms, and many such projects ran over budget or were left unfinished.\n\nThe terms of a deal mattered. Vitruvius describes a distribution tank in three compartments: one feeding public basins and fountains, one the baths, and one private houses, whose owners paid for their water and so helped maintain the supply. In Rome, the water commissioner Frontinus complained of water being fraudulently diverted to private users. A benefactor's first claim on the water was exactly the kind of thing a governor needed to get right.\n\nThe sickness is the twist: it may not have needed an aqueduct at all. Wells close to drains and cesspits are easily contaminated, and closing them, or moving waste away from them, is fast and cheap. Many of the strongest answers deal with the sickness this week and with the water supply over years, and treat Valerius's money as a negotiation, not a yes-or-no.",
+    further_reading: [
+      { title: "Vitruvius, On Architecture, Book VIII, chapter 6", url: "https://cts.perseids.org/read/latinLit/phi1056/phi001/perseus-eng1/8.6.1-8.6.3", note: "The three-way distribution tank." },
+      { title: "Frontinus on the water supply of Rome (Rodgers edition, Cambridge)", url: "https://assets.cambridge.org/97805218/32519/excerpt/9780521832519_excerpt.htm", note: "A water commissioner's report, including fraud." },
+      { title: "Aqueduct of the Gier, Lyon", url: "https://en.wikipedia.org/wiki/Aqueduct_of_the_Gier", note: "How Roman engineers crossed deep valleys." },
+    ],
   },
   cards: [
-    { kind: "role", image: { key: "forum", alt: "The forum of a Roman provincial city: a temple front with columns above a paved square." }, direction: "The forum of a Roman provincial city at dusk: a temple front with columns, colonnades either side, a few citizens. Warm engraved style." },
-    { kind: "situation", image: { key: "well", alt: "An old stone well with a wooden windlass and bucket in a crowded street." }, direction: "A stone well with a wooden windlass and bucket in a crowded lower street, with plain house fronts close around it." },
-    { kind: "constraints", image: { key: "aqueduct-sketch", alt: "An architect's pen sketch of an arched aqueduct crossing a valley." }, direction: "An engineer's pen sketch of an aqueduct crossing a valley, with a dashed line showing a gentle, continuous fall." },
+    { kind: "role", image: { key: "forum", alt: "The forum of a Roman provincial city: a temple front with columns above a paved square." }, direction: "The forum of a Roman provincial city at dusk: a temple front with columns, colonnades either side, a few citizens." },
+    { kind: "situation", image: { key: "well", alt: "An old stone well with a wooden windlass and bucket in a crowded street." }, direction: "A stone well with a windlass and bucket in a crowded lower street." },
+    { kind: "evidence", image: null, direction: "No picture: the documents are the content." },
+    { kind: "constraints", image: { key: "aqueduct-sketch", alt: "An architect's pen sketch of an arched aqueduct crossing a valley." }, direction: "A surveyor's pen sketch of an aqueduct crossing a valley, with a dashed line showing a gentle fall." },
     { kind: "investigation", image: null, direction: "No picture: the questions are the content." },
     { kind: "decision", image: { key: "aqueduct", alt: "A stone aqueduct of tall arches crossing a river valley at sunset." }, direction: "A long stone aqueduct of arches crossing a river valley at sunset." },
   ],
   constraints: [
-    { label: "Limited funds", detail: "The city treasury is modest. Large works need wealthy patrons, new taxes or help from the province.", icon: "coins" },
-    { label: "A growing population", detail: "Whatever you build must serve a larger city in twenty years, not just today's.", icon: "users" },
-    { label: "Difficult terrain", detail: "Hills and a valley lie between the spring and the city.", icon: "mountain" },
-    { label: "Long-term impact on the region", detail: "Water shapes where people live, trade and farm for generations.", icon: "leaf" },
+    { label: "An empty treasury", detail: "The city cannot pay for an aqueduct on its own.", icon: "coins" },
+    { label: "A powerful benefactor", detail: "Valerius's money comes with terms, and refusing him has costs too.", icon: "landmark" },
+    { label: "Time", detail: "An aqueduct takes years. People are falling ill now.", icon: "hourglass" },
+    { label: "A long, difficult route", detail: "The valley must be bridged or the channel must wind around it.", icon: "mountain" },
   ],
   investigation: [
     {
-      title: "Engineering",
+      title: "Roman Water Systems",
       questions: [
-        { text: "What methods could reliably supply the city with water, and how did Roman engineers move water over long distances?", priority: "essential" },
-        { text: "What are the limitations of each approach: distance, gradient, valleys, maintenance?", priority: "exploratory" },
+        { text: "How did Roman engineers carry water over long distances and across valleys?", priority: "essential" },
+        { text: "Once the water arrived, how was it shared out, and who decided?", priority: "essential" },
       ],
     },
     {
-      title: "Public Health",
+      title: "The Sickness",
       questions: [
-        { text: "What might explain the increase in illness, and why is it worse in the lower districts?", priority: "essential" },
-        { text: "How could different water sources, and how water and waste are handled, affect health?", priority: "exploratory" },
+        { text: "What could explain why the sickness is concentrated on Tanners' Row?", priority: "essential" },
       ],
     },
     {
-      title: "Economics",
+      title: "Paying for Public Works",
       questions: [
-        { text: "What can the city realistically afford, and who could pay for large public works?", priority: "essential" },
-        { text: "How do the costs of building compare with the costs of keeping a system running?", priority: "exploratory" },
+        { text: "How did Roman cities pay for great public works, and what did benefactors expect in return?", priority: "essential" },
+        { text: "What goes wrong when a city depends on one rich patron?", priority: "exploratory" },
       ],
     },
     {
-      title: "Long-Term Consequences",
+      title: "Who Gets the Water",
       questions: [
-        { text: "What happens as the city keeps growing?", priority: "essential" },
-        { text: "What unintended consequences might your choice create, and for whom?", priority: "exploratory" },
+        { text: "Under each possible answer to Valerius, what happens to the poorest districts?", priority: "exploratory" },
       ],
     },
   ],
   reference: {
-    background: `Roman water supply drew on several techniques, often in combination:
-- Wells and rainwater cisterns were the traditional supply for most towns. Shallow wells near cesspits, latrines and drains can be contaminated by seepage; deepening wells or moving waste away from them reduces this. Roman writers did not have germ theory, but they did connect bad water with illness and judged water by its source, clarity, taste and the health of people who drank it (Vitruvius, Book VIII).
-- Aqueducts carried water by gravity in channels (mostly underground or on low walls, with arched bridges only where valleys required). They needed a continuous gentle downhill gradient over the whole route, careful surveying, and in deep valleys either long detours around the contours, arched bridges, or inverted siphons in pressurised pipes (used in some places, such as Lyon, but costly and difficult). Construction of a long aqueduct could take years and a very large investment; funding came from emperors, provincial governments, city treasuries and wealthy patrons (civic benefaction was a recognised source of prestige).
-- Aqueducts required ongoing maintenance: clearing mineral deposits (sinter), repairing leaks, guarding against illegal tapping. Frontinus, appointed curator of Rome's water supply by Nerva in AD 97, wrote about fraud, leaks and administration in De aquaeductu.
-- Vitruvius (Book VIII, ch. 6) describes a distribution tank with three compartments: one feeding public basins and fountains, one the baths, and one private houses, whose payments helped maintain the supply. Settling tanks helped clear sediment.
-- Water-lifting machines existed (bucket chains, waterwheels, the Archimedean screw, the force pump attributed to Ctesibius), useful for raising river water short heights, but they need constant labour or power and do not purify water.
-- River water downstream of a town and its industries (tanneries, fulleries) is likely to be polluted; water from a protected spring upstream is generally cleaner.
-- Drains and sewers that carry waste away from wells and streets reduce contamination; an aqueduct's constant flow can also flush drains.
-Key trade-off: an aqueduct from the hill spring offers a large, steady, cleaner supply that supports growth, but costs heavily, takes years, and must be maintained and governed. Cheaper short-term measures (protecting and deepening wells, cisterns, moving latrines, regulating tanneries, rationing) can act quickly but may not meet long-term demand. Many strong answers combine immediate public-health measures with a phased long-term supply.`,
-    core_knowledge: "How gravity-fed supply works and why it needs a continuous downhill gradient; why shallow wells near latrines and drains become contaminated; storage, settling and distribution; the difference between building and maintaining infrastructure; how Roman cities paid for public works (civic benefaction, provincial and city funds, charges for private connections).",
-    uncertainties: "The scenario gives no costs, flow rates or terrain profile, so answers must reason about conditions and orders of magnitude rather than precise figures. Roman construction costs and timelines varied widely. The cause of the illness is strongly suggested (contamination near waste) but not stated outright.",
-    investigation_map: "Essential: how water can be moved over distance and valleys; why illness clusters near latrines and drains; what the city can afford to build and keep running. Exploratory: growth over decades; who benefits from each option; effects downstream. Engineering meets economics because the cheapest route can be the most expensive to maintain; public health meets engineering because more water does not by itself fix contaminated wells.",
+    background: `Scenario facts (invented): the wells are low after two dry summers; 33 of 41 sick people drink from three wells on Tanners' Row beside the great drain; wells by the temple, uphill, are low but have little sickness; Valerius offers to fund the whole aqueduct if his name is on the arches and the first water runs to his new baths by the forum; the surveyor says a channel following the hillsides keeps a gentle fall but is nearly twice as long as one crossing the valley on tall bridges.
+
+Verified background:
+- Roman towns relied on wells and rainwater cisterns as well as aqueducts. Shallow wells near cesspits, latrines and drains are easily contaminated; closing or protecting them, or moving waste away, reduces illness quickly and cheaply. Roman writers judged water by its source, clarity, taste and the health of those who drank it (Vitruvius, Book VIII); they had no germ theory.
+- Aqueducts carried water by gravity in channels that needed a continuous gentle fall; most of a route ran at or below ground level, with arched bridges only where valleys required them. Deep valleys could also be crossed with inverted siphons of pressurised lead pipe (as on the Gier aqueduct to Lyon), at great cost. Following the contours avoids bridges but lengthens the route.
+- Vitruvius (Book VIII, ch. 6) describes a distribution tank in three compartments: one for public basins and fountains, one for the baths, one for private houses; householders' payments helped maintain the supply.
+- Frontinus, appointed curator of Rome's water by Nerva in AD 97, wrote De aquaeductu, which documents fraudulent diversion of public water to private users and the upkeep the system needed.
+- Euergetism: wealthy citizens funded public buildings (including baths, fountains and aqueducts) and spectacles in exchange for honour, commemorated with inscriptions. Building projects were prestigious but often ran over cost or were left unfinished. Its economic scale is debated.
+- Roman baths were often public amenities, though some were private; whether Valerius's baths would serve the public is a legitimate question for the response to raise.`,
+    core_knowledge:
+      "Gravity-fed water supply and the need for continuous fall; contamination of shallow wells near waste; distribution and priorities once water arrives; benefaction as a way of funding public works, and its strings; maintenance as a lasting cost.",
+    uncertainties:
+      "No costs, flow rates or terrain profile are given, so answers must reason about conditions rather than figures. Whether Valerius's baths are public is not stated. Whether he would accept a counter-offer is unknown.",
+    investigation_map:
+      "Essential: how water crosses distance and valleys; how it was shared out; why Tanners' Row is sick; how benefaction worked. Exploratory: dependence on one patron; effects on the poorest districts. Economics meets engineering because whoever pays shapes who gets the water; public health meets both because the sickness may have a fix that needs no aqueduct.",
     approaches: [
-      {
-        title: "Infrastructure first",
-        summary: "Build an aqueduct from the hill spring, financed by patrons, the province and the city.",
-        strengths: "A large, steady, cleaner supply that can serve a growing city for generations.",
-        weaknesses: "Costly, slow (years), needs a feasible route across the valley and lasting maintenance; does not by itself fix contaminated wells.",
-        conditions: "Works if funding can be found and the survey shows a route with a workable gradient.",
-      },
-      {
-        title: "Protect and manage what exists",
-        summary: "Deepen and protect wells, build cisterns, move latrines and drains away from wells, restrict tanneries, share water by priority.",
-        strengths: "Cheap, fast, and aimed directly at the likely cause of illness.",
-        weaknesses: "Limited supply; depends on rainfall; may fall behind a fast-growing population.",
-        conditions: "Works if demand grows slowly and contamination is the main driver of illness.",
-      },
-      {
-        title: "Phased and integrated",
-        summary: "Immediate public-health measures now, cisterns next, and an aqueduct surveyed and funded in stages, with public fountains in poorer districts first.",
-        strengths: "Addresses both the urgent and the long-term problem; spreads cost.",
-        weaknesses: "Complex to govern; the long-term stage can stall if money or will runs out.",
-        conditions: "Works if the city can sustain a multi-year plan and set aside money for upkeep.",
-      },
-      {
-        title: "River water, lifted and settled",
-        summary: "Draw river water upstream of the city's pollution and lift it with machines into settling tanks.",
-        strengths: "Cheaper than an aqueduct and uses an existing source.",
-        weaknesses: "Lifting needs constant labour or animal power; river water may still be unclean; intake must be upstream of the tanneries.",
-        conditions: "Works if a clean intake upstream is reachable and labour is available.",
-      },
+      { title: "Counter-offer", summary: "Accept his money and his name on the arches, but route the first water to public fountains (as in Vitruvius's distribution tank), with the baths second; close the Tanners' Row wells now.", strengths: "Gets the aqueduct funded while protecting the public supply; uses real Roman practice as leverage.", weaknesses: "He may refuse; negotiations take time.", conditions: "Works if Valerius values honour enough to accept terms." },
+      { title: "Accept, and act on the wells", summary: "Accept as offered, arguing his baths serve the public, and deal with the sickness separately.", strengths: "Secures funding fast; baths can be a public good.", weaknesses: "Hands a private citizen first claim on the city's water; sets a precedent.", conditions: "Works if the baths are genuinely public and supply is ample." },
+      { title: "Refuse, fix the wells, fund later", summary: "Close contaminated wells, build cisterns and drains now, and fund an aqueduct over time from public money and several donors.", strengths: "Keeps the water under public control; deals with the immediate cause of illness.", weaknesses: "The aqueduct may take many years or never come; may offend the city's most powerful man.", conditions: "Works if demand grows slowly and other funding can be found." },
     ],
+    critical_reasoning:
+      "A superficial reply says yes or no to Valerius without dealing with the sickness, or treats the aqueduct as the cure for illness. A strong reply separates the urgent problem (contaminated wells on Tanners' Row) from the long-term supply, uses what the city can offer (honour, inscriptions, terms on distribution) to negotiate, and thinks about who controls the water for decades.",
     misconceptions: [
-      "That aqueducts were mainly tall arched bridges; most of a typical route ran at or below ground level, and arches were used only where the terrain required them.",
-      "That Romans understood germs; they linked bad water with disease through observation, not microbiology. (Using modern knowledge in a response is fine if it is clearly applied.)",
-      "That an aqueduct, once built, is free; maintenance, administration and preventing theft were continuing costs.",
-      "That water can be carried uphill in an open channel; gravity channels need a continuous downward slope.",
+      "That an aqueduct would cure the sickness by itself; the physician's count points at wells beside the drain.",
+      "That aqueducts were mostly tall arched bridges; most of a route ran at or below ground.",
+      "That a benefactor's gift costs the city nothing; terms, maintenance and precedent all have costs.",
+      "That water can run uphill in an open channel.",
     ],
-    critical_reasoning: "A superficial answer names a solution (usually an aqueduct) without linking it to the scenario's causes. A strong answer separates the immediate health problem from the long-term supply problem, explains which measure addresses which cause, weighs cost and time honestly, and recognises that a new supply needs funding and maintenance to last.",
-    evidence_expectations: "Accurate use of how Roman water systems worked (gravity channels, siphons, cisterns, distribution tanks); real examples or writers where relevant (Vitruvius, Frontinus, specific aqueducts); reasoning about contamination of shallow wells; sensible reasoning about cost and time. Citations welcome, not required.",
-    difficulty_guide: {"easy": "A plausible plan that deals with the failing, contaminated wells, a basic reason it should work, and one limitation.", "moderate": "Compares at least two options on health, cost and time, recommends one with reasons, and names the main trade-off.", "hard": "Integrates engineering, public health and economics; examines assumptions about terrain, funding and growth; addresses maintenance and who benefits; answers the strongest objection."},
-    fairness_notes: "Do not favour the aqueduct because it is iconic. A well-argued plan built on cisterns, well protection and drainage can score as highly as an aqueduct or a phased plan. Modern germ theory may be used if it is applied clearly.",
-    evaluator_notes:
-      "There is no single correct answer. Credit responses that connect the cause of illness (contamination near latrines and drains in the lower districts, polluted river water) to the remedy, weigh cost and time honestly, and think about growth and maintenance. A well-argued case for an aqueduct alone, for cheaper measures alone, or for a combination can all score highly. Do not penalise a reasonable plan for not naming specific historical aqueducts or writers. Treat imprecise but plausible engineering claims gently; correct clear errors (such as water flowing uphill in an open channel).",
+    evidence_expectations:
+      "Use of the case file (the physician's count; the surveyor's two routes; the terms of the letter), accurate reference to how Roman water was carried and distributed, and to how public works were funded. Citations welcome, not required.",
+    difficulty_guide: {
+      easy: "A clear answer to Valerius with a reason, and some step on the sickness or one named risk.",
+      moderate: "Compares at least two ways of answering, connects the sickness to the wells, and explains the main trade-off.",
+      hard: "Integrates engineering, health and money; considers who controls the water long term, maintenance and precedent; answers the council's strongest objection.",
+    },
+    fairness_notes:
+      "Accepting, refusing and counter-offering can all score highly. Do not reward the counter-offer for being clever if its reasoning is thin, or penalise acceptance if it is well argued. The in-character form of a letter is expected.",
+    evaluator_notes: "",
     sources: [
-      { title: "Vitruvius, On Architecture, Book VIII, chapter 6 (Morgan translation, Perseus)", note: "Distribution tank in three compartments: public basins and fountains, baths, private houses; household payments help maintain the supply.", url: "https://cts.perseids.org/read/latinLit/phi1056/phi001/perseus-eng1/8.6.1-8.6.3", verified: true, critical: true },
-      { title: "R. H. Rodgers (ed.), Frontinus: De Aquaeductu Urbis Romae (Cambridge University Press, 2004)", note: "Frontinus appointed curator aquarum by Nerva in AD 97; his report on Rome's aqueducts, upkeep and abuses.", url: "https://assets.cambridge.org/97805218/32519/excerpt/9780521832519_excerpt.htm", verified: true, critical: false },
-      { title: "Aqueduct of the Gier (Lugdunum / Lyon)", note: "Inverted siphons in pressurised lead pipes carried the line across deep valleys.", url: "https://en.wikipedia.org/wiki/Aqueduct_of_the_Gier", verified: true, critical: false },
+      { title: "Vitruvius, On Architecture, Book VIII, chapter 6 (Morgan translation, Perseus)", note: "Distribution tank in three compartments; household payments help maintain the supply.", url: "https://cts.perseids.org/read/latinLit/phi1056/phi001/perseus-eng1/8.6.1-8.6.3", verified: true, critical: true },
+      { title: "R. H. Rodgers (ed.), Frontinus: De Aquaeductu Urbis Romae (Cambridge University Press, 2004)", note: "Frontinus appointed curator aquarum by Nerva in AD 97.", url: "https://assets.cambridge.org/97805218/32519/excerpt/9780521832519_excerpt.htm", verified: true, critical: false },
+      { title: "Frontinus, De aquaeductu (Rodgers translation, LacusCurtius)", note: "Water fraudulently diverted by private individuals; water taken secretly.", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Rodgers/2**.html", verified: true, critical: true },
+      { title: "Citizen-sponsored public works in the Roman East (Binghamton University study guide)", note: "Euergetism: donors funded baths, fountains, aqueducts and more in exchange for honour.", url: "https://bingdev.binghamton.edu/ascholtz/ams365/study_guides/citizen-sponsored_public_works.html", verified: true, critical: true },
+      { title: "Aqueduct of the Gier (Lugdunum / Lyon)", note: "Inverted siphons in pressurised lead pipes crossed deep valleys.", url: "https://en.wikipedia.org/wiki/Aqueduct_of_the_Gier", verified: true, critical: false },
     ],
   },
   quality: {
-    scores: {"intrigue": 4, "responsibility": 5, "research_depth": 5, "integration": 5, "reasoning": 5, "researchability": 5, "clarity": 5, "articulation": 5},
-    weaknesses: "A Roman governor and a water shortage are familiar choices the standard warns against overusing; vary settings in the challenges that follow. The scenario gives few numbers, so answers lean on qualitative reasoning.",
+    scores: { intrigue: 5, responsibility: 5, research_depth: 4, integration: 5, reasoning: 5, researchability: 5, clarity: 5, articulation: 5 },
+    weaknesses:
+      "Still a Roman governor and a water shortage, settings the standard says not to overuse; the challenges that follow should range further. Scored by the AI that wrote it, not yet by a human editor.",
     recommendation: "approved",
     assessed_by: "ai",
   },
@@ -142,45 +176,41 @@ Key trade-off: an aqueduct from the hill spring offers a large, steady, cleaner 
   samples: [
     {
       display_name: "Sample",
-      title: "Build the aqueduct, but start with the wells",
-      selected_label: "The Infrastructure Plan",
-      body: `I recommend an aqueduct from the hill spring as the city's long-term supply, with immediate repairs to the existing wells while it is built.
+      title: "Yes to your gift, with the fountains first",
+      selected_label: "The Counter-Offer",
+      body: `Valerius,
 
-The wells are failing for two reasons: drought is lowering the water table, and in the lower districts wells sit beside latrines and drains. Fixing the wells treats the second problem but not the first. A growing city needs a supply that does not depend on local rainfall, and a protected spring in the hills is cleaner than anything near the city. The river is no answer: it passes the tanneries before it reaches us.
+The city accepts your gift gladly, and your family's name will stand on the arches where the road crosses the valley. I ask one change: the water will reach a distribution tank first, as Vitruvius describes, with the public fountains served before the baths and the houses. Your baths will have their share every day. But if a dry summer leaves too little for everyone, the fountains must come first, or the arches that bear your name will be remembered for the wrong reasons.
 
-Fifteen miles is a long route, and the valley in between is the hardest part. Roman engineers usually followed the contours to keep a gentle downhill slope and used arches only where a valley could not be avoided, so I would ask surveyors for a route that minimises bridges. It will take years and far more money than the treasury holds, so I would seek a patron's gift and a contribution from the province, and charge private houses for connections.
+I also need to tell you that the aqueduct will not end the sickness. Demetrius finds most of the sick drink from the three wells beside the drain on Tanners' Row. I am closing those wells this week and moving the people there onto the temple wells and carts of water, at the city's cost.
 
-The trade-off is time and cost: people are ill now. That is why the wells come first: deepen the best ones, close those nearest latrines, and build public cisterns. But only the aqueduct lets the city keep growing.`,
+The survey says the channel must follow the hillsides to keep its fall, which means years of work. I would rather it were built well than quickly. I hope you will accept these terms. If you will not, the city will build more slowly, but it will build.`,
     },
     {
       display_name: "Sample",
-      title: "Clean, protect and share the water we have",
-      selected_label: "The Conservation Plan",
-      body: `My recommendation is to make the existing supply safe and to manage demand, rather than commit the city to an aqueduct it cannot yet afford.
+      title: "Thank you, but the water must stay the city's",
+      selected_label: "The Refusal",
+      body: `Valerius,
 
-The illness is worst where wells are close to latrines and drains. That points to contamination, not only shortage. So the first measures are cheap and fast: close or deepen the wells nearest to waste, move latrines downhill of wells, cover the remaining wells, and build a drain to carry waste away from the lower districts. Tanneries should be moved downstream so the river does not get worse.
+Your offer is generous, and I am grateful for it. I must still decline it as written, because I cannot give any citizen the first claim on the city's water. In a dry year, whoever drinks first decides who goes thirsty.
 
-For quantity, every large roof (temples, the basilica, the baths) can feed a cistern. Water should be shared by priority: drinking fountains first, then the baths, with private use limited during dry summers.
+The sickness tells me something else: it is not mainly a shortage. Almost all the sick drink from the wells beside the drain on Tanners' Row. Closing those wells, digging a new drain away from the houses and building cisterns under the public buildings will cost a fraction of an aqueduct and can start this week.
 
-An aqueduct would bring more water, but it would take years, cost more than the treasury holds, and need constant maintenance. If the city borrows or taxes heavily for it, the poorest districts, where people are ill now, may wait longest for help.
-
-The risk of my plan is that it may not keep up if the city keeps growing quickly. I would review it after a few years and, if demand outgrows the cisterns, begin surveying for an aqueduct then, with the health measures already in place.`,
+For the aqueduct itself, I will ask the council to fund a survey and the first stretch of channel, and I will invite every family of means, yours first, to give towards it, each to be honoured on the work. If you will give on those terms, your name will be first on the arches. The risk is that it takes longer. I believe it is the smaller risk.`,
     },
     {
       display_name: "Sample",
-      title: "Health now, supply in stages",
-      selected_label: "The Integrated Plan",
-      body: `I would do three things at once, in order of urgency.
+      title: "Yes, and the baths open to all",
+      selected_label: "The Acceptance",
+      body: `Valerius,
 
-Within weeks: protect public health. Close the wells nearest the latrines, build drains in the lower districts, and set up public fountains supplied from the cleanest wells. This targets the likely cause of the illness at little cost.
+I accept, and I thank you. The city cannot build this aqueduct without you, and waiting for public money could mean waiting a generation.
 
-Within a year: increase storage. Cisterns under public buildings and a regulation keeping tanneries downstream will stretch the supply through dry summers.
+Baths are not a luxury for a growing city: they are where most people wash. So I ask only that your baths be open to every citizen at a price the poorest can pay, and that the city's own fountains take what remains, as you offered. On those terms, your water serves the whole city.
 
-Over the next decade: build an aqueduct from the hill spring in stages. A survey first, to find a route that follows the hills and avoids deep crossings; then funding from a mix of patrons (who gain honour from public works), the province, and fees for private connections. The first water should go to fountains in the poorer districts, then the baths, then private houses.
+The aqueduct will take years, and Demetrius's count shows the sickness cannot wait that long: most of the sick drink from the wells beside the drain on Tanners' Row. Those wells close this week, and the city will carry water to that street until the aqueduct arrives.
 
-The main trade-off is that the aqueduct ties the city to maintenance for generations. I would set aside part of the connection fees for upkeep from the start, so the system does not decay after the patron's money is spent.
-
-I am least certain about the terrain. If the survey shows the valley crossing would be enormously expensive, I would extend the cisterns and look again at drawing river water upstream of the town.`,
+I know some on the council will say we are giving a merchant power over the city's water. I will answer that a signed agreement, published in the forum, binds him as much as it honours him.`,
     },
   ],
 };

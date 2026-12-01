@@ -1,5 +1,6 @@
 export type Difficulty = "easy" | "moderate" | "hard";
-export type CardKind = "role" | "situation" | "constraints" | "investigation" | "decision";
+export type CardKind = "role" | "situation" | "evidence" | "constraints" | "investigation" | "decision";
+export const CARD_COUNT = 6;
 export type Category = "understanding" | "reasoning" | "clarity" | "organization";
 export type ChallengeType = "solve" | "investigate" | "decide" | "design" | "explain";
 export type ScenarioKind = "historical" | "fictionalized_historical" | "contemporary" | "fictional" | "speculative";
@@ -8,6 +9,26 @@ export const QUALITY_CRITERIA = ["intrigue", "responsibility", "research_depth",
 export type QualityCriterion = (typeof QUALITY_CRITERIA)[number];
 
 export interface ImageRef { key?: string; src?: string; alt: string; credit?: string }
+
+export type EvidenceKind = "letter" | "note" | "report" | "table" | "log" | "testimony" | "notice" | "excerpt" | "map";
+/** A document in the case file: something to examine rather than read about. */
+export interface Evidence {
+  kind: EvidenceKind;
+  title: string;
+  source: string;
+  body: string;
+  table: { columns: string[]; rows: string[][] } | null;
+  image: ImageRef | null;
+  /** Part of the invented scenario, not a real historical document. */
+  is_fictional: boolean;
+}
+export interface CallOption { id: string; label: string }
+/** One tap before investigating ("what's your instinct?"), and the final call when submitting. */
+export interface GutCall { question: string; options: CallOption[] }
+/** The written response, framed as a reply to someone in the scenario. */
+export interface Reply { title: string; to: string; prompt: string }
+/** What actually happened, or what most people miss: shown only after submitting. */
+export interface Reveal { title: string; body: string; further_reading: { title: string; url?: string; note: string }[] }
 
 export interface Challenge {
   id: string;
@@ -31,6 +52,9 @@ export interface Challenge {
   /** When the open challenge closes (00:00 UTC on the next release); null if nothing is scheduled yet. */
   closes_at: string | null;
   cards: { position: number; kind: CardKind; image: ImageRef | null }[];
+  evidence: Evidence[];
+  gut_call: GutCall | null;
+  reply: Reply | null;
   constraints: { label: string; detail: string; icon: string }[];
   investigation: { title: string; questions: string[] }[];
 }
@@ -63,6 +87,7 @@ export interface FeedbackSummary { count: number; ratings: Record<"1" | "2" | "3
 
 export interface ChallengeAdmin extends Challenge {
   reference: Reference | null;
+  reveal: Reveal | null;
   origin: "editor" | "ai";
   editorial_status: EditorialStatus;
   quality: Quality | null;
@@ -116,6 +141,8 @@ export interface Attempt {
   status: "active" | "submitted" | "expired";
   card_position: number;
   briefing_done: boolean;
+  gut_call: string | null;
+  final_call: string | null;
   started_at: string;
   submitted_at: string | null;
   updated_at: string;
@@ -160,6 +187,15 @@ export interface Stats {
   average: number | null;
   median: number | null;
   distribution: { from: number; to: number; count: number }[] | null;
+  /** Instincts against final calls; counts only once `threshold` people have made both. */
+  calls: {
+    options: CallOption[];
+    responded: number;
+    yours: { gut: string | null; final: string | null };
+    gut: Record<string, number> | null;
+    final: Record<string, number> | null;
+    changed: number | null;
+  } | null;
 }
 
 export interface Progress {

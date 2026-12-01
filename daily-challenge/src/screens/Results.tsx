@@ -1,4 +1,5 @@
 import { Globe, Table2 } from "lucide-react";
+import { CallComparison, OTHER, UNSURE } from "../components/Calls.tsx";
 import { useState } from "react";
 import { Card, ErrorNote, Page, Spinner, TopBar, ButtonLink } from "../components/ui.tsx";
 import { api } from "../lib/api.ts";
@@ -66,6 +67,68 @@ function Distribution({ stats }: { stats: Stats }) {
   );
 }
 
+/** One bar list: how many people made each call. Single series, labelled in text, your call marked. */
+function CallBars({ title, counts, options, total, yours }: {
+  title: string; counts: Record<string, number>; options: { id: string; label: string }[]; total: number; yours: string | null;
+}) {
+  const rows = options.filter(o => (o.id !== UNSURE.id && o.id !== OTHER.id) || counts[o.id]);
+  return (
+    <figure>
+      <figcaption className="font-serif text-[1.1rem] text-ink">{title}</figcaption>
+      <ul className="mt-2 space-y-2.5">
+        {rows.map(o => {
+          const n = counts[o.id] ?? 0;
+          const pct = Math.round((n / total) * 100);
+          const mine = yours === o.id;
+          return (
+            <li key={o.id} aria-label={`${o.label}: ${n} of ${total} (${pct}%)${mine ? ", including you" : ""}`}>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-ink">{o.label}{mine && <span className="ml-2 rounded-md bg-button px-1.5 py-0.5 text-[0.7rem] font-semibold text-[#f8f1e6]">You</span>}</span>
+                <span className="tabular-nums text-ink-soft">{pct}%</span>
+              </div>
+              <div className="mt-1 h-2 rounded-full bg-bronze-wash" aria-hidden>
+                <div className="bar-grow h-full rounded-full bg-bronze" style={{ width: `${(n / total) * 100}%` }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </figure>
+  );
+}
+
+/** First instincts against final calls, once enough people have made both. */
+function Calls({ calls, threshold }: { calls: NonNullable<Stats["calls"]>; threshold: number }) {
+  const { options, responded, yours } = calls;
+  const all = [...options, UNSURE, OTHER];
+  return (
+    <Card as="section" className="mt-4 px-4 py-4">
+      <h2 className="text-lg">Did investigating change minds?</h2>
+      {calls.gut && calls.final && calls.changed != null ? (
+        <>
+          <p className="mt-1 font-serif text-[1.6rem] leading-tight text-ink">
+            {Math.round((calls.changed / responded) * 100)}% <span className="text-[1.1rem] text-ink-soft">changed their call after investigating</span>
+          </p>
+          <p className="text-xs text-muted">{calls.changed} of {responded} people. Starting unsure doesn&rsquo;t count as changing.</p>
+          <div className="mt-4 space-y-5">
+            <CallBars title="First instincts" counts={calls.gut} options={all} total={responded} yours={yours.gut} />
+            <CallBars title="Final calls" counts={calls.final} options={all} total={responded} yours={yours.final} />
+          </div>
+        </>
+      ) : (
+        <p className="mt-1 text-sm">
+          How instincts compare with final calls appears once at least {threshold} people have made both{responded ? ` (${responded} so far)` : ""}.
+        </p>
+      )}
+      {(yours.gut || yours.final) && (
+        <div className="mt-4 border-t border-line pt-3">
+          <CallComparison options={options} gut={yours.gut} final={yours.final} />
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex-1 px-2 py-3 text-center">
@@ -113,6 +176,7 @@ export default function Results() {
             <Tile label="Global average" value={s.average != null ? String(s.average) : "—"} />
             <Tile label="Median" value={s.median != null ? String(s.median) : "—"} />
           </Card>
+          {s.calls && <Calls calls={s.calls} threshold={s.threshold} />}
           <p className="mt-3 text-center text-xs text-muted">
             First versions only, so revisions don&rsquo;t skew the comparison. Scores are an AI&rsquo;s judgement of writing and reasoning, not a ranking of people.
           </p>

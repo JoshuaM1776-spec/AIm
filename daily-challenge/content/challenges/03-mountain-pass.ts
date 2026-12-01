@@ -5,126 +5,178 @@ export const mountainPass: ChallengeSeed = {
   slug: "the-mountain-pass",
   title: "The Mountain Pass",
   summary:
-    "Two valleys divided by a mountain range need a railway between them. Choose how to cross the mountains, and defend the route you would build.",
+    "Three surveyors have each sent you a route for the railway over the mountains. Each one says the other two will ruin the company.",
   subjects: ["Engineering", "Geography", "Logistics"],
   challenge_type: "decide",
-  research_minutes: 45,
+  research_minutes: 30,
   scenario_kind: "fictionalized_historical",
   scenario_note:
-    "A fictional Alpine-style region in the 1870s. The valleys, company and figures are invented; the engineering choices are the real ones railway builders faced.",
+    "A fictional Alpine-style region in the 1870s. The valleys, company, people and figures are invented; the engineering choices, and the history they echo, are real.",
   role: {
     title: "The Chief Engineer",
     body:
-      "A new railway company has hired you to connect two prosperous valleys separated by a mountain range. Its investors want an answer this season: which way should the line cross?",
+      "A new railway company has hired you to join two prosperous valleys divided by a mountain range. The investors meet in a week, and they want one route, with your name behind it.",
   },
   situation:
-    "The valleys sit about 30 miles apart as the crow flies, but the range between them rises nearly 4,000 feet above the valley floors. Today goods cross a high pass by mule and cart, and the pass closes for four to five months each winter. A river gorge winds around the end of the range, adding roughly 40 miles, and floods each spring. Surveyors have identified three possibilities: a line climbing to the pass, a long tunnel beneath it, or a line through the gorge.",
+    "Today, goods cross the range by mule over a high pass that snow closes for months each winter. Your three surveyors have spent the summer on the mountain. Their estimates are on your desk, along with a letter from the chairman of the investors, and the logbook of the man who keeps the pass.",
   final_task:
-    "Recommend a route and a method for crossing the mountains, and defend it. Explain how it handles gradient, winter, cost, construction time and the traffic the railway must carry.",
+    "Recommend one route to the investors and defend it against the other two, including how it copes with winter, gradient, cost and time.",
   expectations: {
-    easy: "Recommend a route and explain clearly why it suits the problem better than the alternatives.",
-    moderate:
-      "Compare the routes on gradient, cost, time to build and year-round reliability, justify your choice, and explain the trade-offs.",
-    hard:
-      "Evaluate the routes against each other, address the major uncertainties (geology, weather, traffic forecasts), consider long-term operating costs and second-order effects on the region, and defend your choice against the strongest case for an alternative.",
+    easy: "Pick a route and give the investors your main reason, plus the biggest risk.",
+    moderate: "Compare all three routes on what matters most to a railway, and explain why yours wins despite its weakness.",
+    hard: "Test the surveyors' claims against how real mountain railways work, plan for what nobody knows (the rock, the snow, the traffic), and answer the chairman's demands directly.",
+  },
+  evidence: [
+    {
+      kind: "table",
+      title: "The three routes, as the surveyors estimate them",
+      source: "From the surveyors' reports",
+      body: "Costs are relative to the High Line. Every surveyor admits his figures could be wrong; the tunnel's could be wrong by the most.",
+      table: {
+        columns: ["Route", "Length", "Steepest gradient", "Highest point", "Years to build", "Cost"],
+        rows: [
+          ["The High Line, over the pass", "34 miles", "1 in 25", "5,100 ft", "3", "1"],
+          ["The Base Tunnel, 9 miles under the pass", "31 miles", "1 in 70", "3,200 ft", "9 to 11", "about 4"],
+          ["The Gorge Line, around the range", "72 miles", "1 in 100", "1,900 ft", "4", "about 1.6"],
+        ],
+      },
+      is_fictional: true,
+    },
+    {
+      kind: "letter",
+      title: "A letter from the chairman",
+      source: "Sir Arthur Penrose, chairman of the investors",
+      body:
+        "My dear sir,\n\nThe board will not wait a decade for its first dividend, nor will it build a railway that sleeps all winter. I trust your recommendation will spare us both.\n\nPenrose",
+      is_fictional: true,
+    },
+    {
+      kind: "log",
+      title: "The pass-keeper's log",
+      source: "Kept at the hospice at the top of the pass",
+      body:
+        "Days the pass road was closed by snow, by winter:\n1869–70: 118 days\n1870–71: 131 days\n1871–72: 97 days\n1872–73: 142 days\n1873–74: 125 days\n\nAvalanches crossed the road below the hospice in four of those five winters.",
+      is_fictional: true,
+    },
+  ],
+  gut_call: {
+    question: "Before you investigate: which route does your instinct favour?",
+    options: [
+      { id: "high-line", label: "The High Line" },
+      { id: "tunnel", label: "The Base Tunnel" },
+      { id: "gorge", label: "The Gorge Line" },
+    ],
+  },
+  reply: {
+    title: "Your recommendation to the investors",
+    to: "Sir Arthur Penrose and the board",
+    prompt:
+      "The chairman stops reading if your first paragraph doesn't name a route and say why. Then show the board you've weighed the other two, and be straight about the risks. He has told you what he won't accept.",
+  },
+  reveal: {
+    title: "How the Alps were actually crossed",
+    body:
+      "Your chairman wanted the impossible: a line open within a decade that never closes in winter. The real Alpine railways show why that was hard.\n\nThe Fréjus (Mont Cenis) tunnel, about 13.7 km, took from 1857 to 1871 to build. While it was dug, a temporary railway ran over the pass itself, from 1868 to 1871: the Mont Cenis Pass Railway, which used John Fell's centre-rail system to climb gradients as steep as 1 in 12. It closed the day before the tunnel line opened. In other words, the real answer was a phased one.\n\nThe Gotthard tunnel, about 15 km, was built from 1872 to 1882 and was then the world's longest rail tunnel; roughly 170 to 200 workers died building it. Its approaches gain height with spiral tunnels rather than steep gradients. That matters for your High Line: ordinary railways depend on the grip of wheel on rail, so main lines are usually kept far gentler than 1 in 25. Freight lines are preferably kept below about 1.5%, and only a handful of standard-gauge main lines go beyond about 4%. Steeper climbs need racks or a centre rail, and they are slow.\n\nA century later the problem was solved again, deeper: the Gotthard Base Tunnel, about 57 km long, opened in 2016.",
+    further_reading: [
+      { title: "Mont Cenis Pass Railway", url: "https://en.wikipedia.org/wiki/Mont_Cenis_Pass_Railway", note: "The temporary railway over the pass, 1868 to 1871." },
+      { title: "Encyclopaedia Britannica: Saint Gotthard Tunnel", url: "https://www.britannica.com/place/Saint-Gotthard-Tunnel-railway-tunnel-Switzerland", note: "Built 1872 to 1882." },
+      { title: "List of steepest gradients on adhesion railways", url: "https://en.wikipedia.org/wiki/List_of_steepest_gradients_on_adhesion_railways", note: "Why 1 in 25 is steep for a railway." },
+    ],
   },
   cards: [
-    { kind: "role", image: { key: "survey", alt: "A surveyor's theodolite on a tripod beside rolled maps." }, direction: "A surveyor's theodolite on a tripod with rolled maps, Alpine slopes behind." },
-    { kind: "situation", image: { key: "pass", alt: "A road zig-zagging up a steep mountainside to a high pass." }, direction: "A road zig-zagging up a steep mountainside to a high pass, with a mule train at the bottom." },
-    { kind: "constraints", image: { key: "avalanche", alt: "Snow-covered slopes above a narrow track, with an avalanche path cut through the forest." }, direction: "Snow-covered slopes with an avalanche path cut through pine forest, and a snow shed over a narrow track." },
+    { kind: "role", image: { key: "survey", alt: "A surveyor's theodolite on a tripod beside rolled maps." }, direction: "A surveyor's theodolite on a tripod with rolled maps, mountain slopes behind." },
+    { kind: "situation", image: { key: "pass", alt: "A road zig-zagging up a steep mountainside to a high pass." }, direction: "A road zig-zagging up to a high pass, with a mule train at the bottom." },
+    { kind: "evidence", image: null, direction: "No picture: the documents are the content." },
+    { kind: "constraints", image: { key: "avalanche", alt: "Snow-covered slopes above a narrow track, with an avalanche path cut through the forest." }, direction: "Snowy slopes with an avalanche path cut through pine forest, and a snow shed over a track." },
     { kind: "investigation", image: null, direction: "No picture: the questions are the content." },
-    { kind: "decision", image: { key: "pass", alt: "A road zig-zagging up a steep mountainside to a high pass." }, direction: "The pass road again, from further back." },
+    { kind: "decision", image: { key: "pass", alt: "A road zig-zagging up a steep mountainside to a high pass." }, direction: "The pass road from further back, at dusk." },
   ],
   constraints: [
-    { label: "Steep gradients", detail: "Ordinary locomotives lose grip and power on steep slopes.", icon: "trending-up" },
-    { label: "Winter snow and avalanches", detail: "The pass is closed for months; slopes above it slide every winter.", icon: "snowflake" },
-    { label: "Investors' money and patience", detail: "The company can raise a lot, but not without limit, and wants returns.", icon: "coins" },
-    { label: "Unknown rock", detail: "Nobody knows exactly what lies inside the mountain.", icon: "pickaxe" },
+    { label: "Investors who won't wait", detail: "The chairman wants earnings within ten years, and a line that runs all winter.", icon: "coins" },
+    { label: "Winter on the mountain", detail: "The pass road has closed for three to five months every year.", icon: "snowflake" },
+    { label: "What the rock hides", detail: "Nobody knows what a tunnel would meet inside the mountain.", icon: "pickaxe" },
+    { label: "How steep a train can climb", detail: "A railway is not a road; its locomotives have limits.", icon: "trending-up" },
   ],
   investigation: [
     {
-      title: "Engineering",
+      title: "Railways and Gradients",
       questions: [
-        { text: "How steep can a railway be, and how have engineers gained height on mountain lines?", priority: "essential" },
-        { text: "What makes long tunnels difficult, slow and dangerous to build?", priority: "exploratory" },
+        { text: "How steep can an ordinary railway climb, and how have engineers gained height in the mountains?", priority: "essential" },
+        { text: "What happens to a railway's loads and costs on a 1 in 25 climb?", priority: "exploratory" },
       ],
     },
     {
-      title: "Geography",
+      title: "Tunnels",
       questions: [
-        { text: "How do snow, avalanches and spring floods affect each route?", priority: "essential" },
-        { text: "What does each route mean for the towns and land along it?", priority: "exploratory" },
+        { text: "What made long Alpine tunnels so slow, costly and dangerous to build?", priority: "essential" },
       ],
     },
     {
-      title: "Logistics",
+      title: "Winter and Water",
       questions: [
-        { text: "How much traffic must the line carry, and how fast and how reliably?", priority: "essential" },
-        { text: "How do construction time, building cost and running costs compare between the routes?", priority: "exploratory" },
+        { text: "How do snow, avalanches and spring floods threaten each route, and what can be done about them?", priority: "essential" },
+      ],
+    },
+    {
+      title: "The Investors' Problem",
+      questions: [
+        { text: "Is there a way to give the chairman most of what he wants, if not all of it?", priority: "exploratory" },
       ],
     },
   ],
   reference: {
-    background: `Gradient: conventional (adhesion) railways rely on friction between wheel and rail, so gradients must stay gentle: freight lines are preferably kept below about 1.5%, few standard-gauge main lines exceed about 4-6%, and the steepest adhesion railways reach around 11%. Steeper climbs need rack (cog) railways: the common Abt rack system was limited to about 25% in the 19th century, and the Pilatus railway reaches 48%. Rack lines are slow and carry limited loads.
-Gaining height: engineers lengthen the route to reduce the gradient, using curves along valley sides, horseshoe curves, spiral (helical) tunnels, and zig-zag switchbacks (which require trains to reverse, limiting speed and capacity). The Gotthard line in Switzerland uses spiral tunnels on its approach ramps.
-Summit vs base tunnels: a tunnel beneath a pass removes the highest, snowiest section. 19th-century examples include the Fréjus (Mont Cenis) tunnel, about 13.7 km, built 1857-1871, and the Gotthard tunnel, about 15 km, built 1872-1882 and then the world's longest rail tunnel; roughly 170-200 workers died building it. Long tunnels faced unknown geology, water inflows, heat, ventilation problems and slow progress; the compressed-air rock drill and dynamite (1860s) sped construction. A lower, longer tunnel shortens the climb but costs more and takes longer.
-Winter: lines over high passes face snow and avalanches; protections include snow sheds/galleries, avalanche barriers, and choosing routes on less exposed slopes, but closures can still occur. Rivers in gorges flood in spring snowmelt; lines need embankments, bridges and protection, and gorge routes can face rockfall.
-Economics: building cost vs running cost. A longer, flatter route can cost more to build but less to operate (lighter locomotives, heavier trains), while a short steep route may need extra locomotives (banking engines) on every train. Reliability through winter often matters as much as speed for freight. Phased approaches (e.g., a cheaper line first, improved later) and the risk of cost overruns on tunnels are real considerations.`,
-    core_knowledge: "Why adhesion railways need gentle gradients and how engineers gain height (loops, spirals, switchbacks, rack sections); what makes long tunnels slow, costly and dangerous; snow, avalanches and floods as threats to reliability; building cost versus operating cost; capacity and reliability as what makes a railway pay.",
-    uncertainties: "No one knows the rock inside the mountain, so tunnel cost and time are genuinely uncertain. Traffic forecasts are unknown. The scenario's distances are approximate.",
-    investigation_map: "Essential: realistic railway gradients and ways of gaining height; why long tunnels are hard; how winter affects each route. Exploratory: traffic and operating costs; effects on towns along each route. Engineering meets logistics because the cheapest line to build may be the costliest to run; geography constrains both.",
+    background: `Scenario facts (invented): High Line 34 miles, steepest 1 in 25 (4%), highest 5,100 ft, 3 years, cost 1; Base Tunnel 31 miles including a 9-mile tunnel, steepest 1 in 70, highest 3,200 ft, 9 to 11 years, cost about 4 (most uncertain); Gorge Line 72 miles, 1 in 100, highest 1,900 ft, 4 years, cost about 1.6. The pass road closed 97 to 142 days each winter over five winters, with avalanches below the hospice in four of five. The chairman wants earnings within ten years and a line that runs all winter: no single route clearly satisfies both, which invites phasing or a reasoned trade-off.
+
+Verified background:
+- Adhesion railways rely on friction between wheel and rail. Freight lines are preferably kept below about 1.5%; few standard-gauge main lines exceed about 4 to 6%; the steepest adhesion railways reach about 11%. Steeper climbs use rack railways (the Abt system was limited to about 25% in the 19th century; Pilatus reaches 48%) or Fell's centre rail. A 1 in 25 (4%) climb is very steep for a main line: heavier trains need extra locomotives, and capacity falls.
+- Engineers gain height with longer routes along valley sides, horseshoe curves, spiral tunnels (as on the Gotthard approaches) and switchbacks.
+- Fréjus (Mont Cenis) tunnel: about 13.7 km, built 1857 to 1871. The Mont Cenis Pass Railway ran over the pass from 1868 to 1871 as a temporary link, using the Fell centre-rail system on gradients up to 1 in 12, and closed when the tunnel line opened.
+- Gotthard tunnel: about 15 km, built 1872 to 1882, then the world's longest rail tunnel; roughly 170 to 200 workers died. Long tunnels faced unknown geology, water inrushes, heat and ventilation problems.
+- The Gotthard Base Tunnel, about 57 km, opened in 2016.
+- Winter: high lines face snow and avalanches; snow sheds and barriers help but closures can still occur. Gorge routes face spring floods and rockfall.`,
+    core_knowledge:
+      "Adhesion limits and ruling gradients; ways of gaining height; why long tunnels were slow and risky; winter reliability; building cost versus operating cost; phasing.",
+    uncertainties:
+      "Tunnel geology, cost and time; future traffic; how much snow sheds would reduce winter closures; flood risk in the gorge. The surveyors' figures are estimates.",
+    investigation_map:
+      "Essential: real gradient limits; tunnel difficulties; winter and floods. Exploratory: what a 4% climb does to loads and costs; satisfying the chairman partly. Engineering meets logistics because the steepest route is cheapest to build but costliest to run; geography constrains both.",
     approaches: [
-      {
-        title: "Tunnel beneath the pass",
-        summary: "A long tunnel with gentle approaches, avoiding the highest, snowiest ground.",
-        strengths: "Year-round, gentle, high capacity; lowest running costs.",
-        weaknesses: "Very costly and slow to build; unknown geology; dangerous construction.",
-        conditions: "Works if investors accept a long wait and the risk of overruns.",
-      },
-      {
-        title: "Gorge route",
-        summary: "Follow the river around the range on gentle gradients, protected against floods and rockfall.",
-        strengths: "Quicker and more predictable to build; avoids snow and unknown rock.",
-        weaknesses: "Longer forever; spring floods and rockfall need defences.",
-        conditions: "Works if flood defences are affordable and the extra distance is acceptable for traffic.",
-      },
-      {
-        title: "Climb to the pass",
-        summary: "Loops, spirals or rack sections and snow sheds over the worst slopes.",
-        strengths: "Cheapest and fastest to open.",
-        weaknesses: "Steep, slow, lower capacity; winter disruption remains.",
-        conditions: "Works if traffic is modest and winter closures are tolerable.",
-      },
-      {
-        title: "Phased",
-        summary: "Open a gorge or climbing line first and tunnel later if traffic justifies it.",
-        strengths: "Earns revenue early and proves demand.",
-        weaknesses: "The tunnel may never be funded; some work is duplicated.",
-        conditions: "Works if profits are set aside for the later stage.",
-      },
+      { title: "Gorge Line", summary: "Gentle, quick and predictable to build; defend it against floods and rockfall.", strengths: "Meets the ten-year limit and runs in winter; ordinary locomotives.", weaknesses: "Twice as long forever; flood defences needed.", conditions: "Works if flood protection is affordable." },
+      { title: "Phased: a line now, the tunnel later", summary: "Open the Gorge or High Line first to earn revenue, and plan the base tunnel when traffic justifies it (as with Mont Cenis).", strengths: "Earns early; proves demand; mirrors real history.", weaknesses: "Duplication; the tunnel may never be funded.", conditions: "Works if profits are set aside for the later stage." },
+      { title: "Base Tunnel", summary: "Accept the long build for the best line, raising more patient capital.", strengths: "Gentle, short, all-winter; lowest running costs.", weaknesses: "Fails the chairman's ten-year demand; huge cost and geology risk.", conditions: "Only if investors can be persuaded or replaced." },
+      { title: "High Line with snow sheds", summary: "Cheapest and fastest; protect the worst slopes.", strengths: "Opens in three years.", weaknesses: "1 in 25 is beyond normal main-line practice; winter closures likely; low capacity.", conditions: "Works only for light traffic, with extra locomotives." },
     ],
+    critical_reasoning:
+      "A weak answer compares the routes by length or cost alone, or accepts the surveyors' figures uncritically. A strong answer recognises that 1 in 25 is steep for a railway, uses the pass-keeper's log to judge winter risk, treats the tunnel's figures as the most uncertain, distinguishes building from running costs, and responds to the chairman's two demands, perhaps by phasing.",
     misconceptions: [
-      "That trains can climb gradients similar to roads.",
-      "That a tunnel's cost and duration can be predicted precisely before the rock is known.",
-      "Comparing routes only by distance rather than by gradient, reliability and operating cost.",
-      "That snow sheds or avalanche defences make a high route fully reliable.",
+      "That trains can climb gradients like roads.",
+      "That a tunnel's cost and time can be known before the rock is.",
+      "Comparing routes only by length or building cost.",
+      "That snow sheds make a high line fully reliable.",
     ],
-    critical_reasoning: "A weak answer compares routes by distance alone or assumes trains can climb like roads. A strong answer reasons about gradient and its effect on loads and locomotives, winter reliability, construction time and risk, and the difference between building and running costs, and treats the tunnel's geology as real uncertainty.",
-    evidence_expectations: "Reference to real railway practice (ruling gradients, rack railways, spiral tunnels, snow sheds) and historical Alpine tunnels such as the Fréjus and Gotthard; reasoning about operating costs and seasonal closure.",
-    difficulty_guide: {"easy": "A route and method with a clear reason it fits the problem better than the alternatives.", "moderate": "Compares routes on gradient, cost, construction time and year-round reliability, and explains the trade-offs.", "hard": "Handles uncertainty about geology, weather and traffic; distinguishes building and operating cost; considers phasing and effects on the region; answers the strongest case for another route."},
-    fairness_notes: "Any of the routes can be well defended. Do not require exact historical figures. Correct clear physical errors, such as ordinary trains climbing 10% grades.",
-    evaluator_notes:
-      "Any of the routes can be defended. Credit responses that reason about gradient (and why it matters for rail), winter reliability, construction time and cost, and the traffic the line must serve. Strong hard-level responses treat the tunnel's geology as genuine uncertainty, distinguish building cost from operating cost, and consider phasing. Do not require exact historical figures; correct clear errors such as assuming ordinary trains can climb 10% grades.",
+    evidence_expectations:
+      "Use of the table, the chairman's letter and the pass-keeper's log; reference to real railway practice (ruling gradients, rack or Fell systems, spiral tunnels, snow sheds) and Alpine tunnels.",
+    difficulty_guide: {
+      easy: "A route and a clear reason, with its main risk.",
+      moderate: "Compares all three on gradient, winter, cost and time, and explains the trade-off.",
+      hard: "Tests the surveyors' claims against real practice, handles uncertainty, considers phasing, and answers the chairman's demands.",
+    },
+    fairness_notes:
+      "Any route, or a phased plan, can be well defended. Exact historical figures are not required; correct clear physical errors such as ordinary trains climbing very steep grades easily.",
+    evaluator_notes: "",
     sources: [
-      { title: "List of steepest gradients on adhesion railways", note: "Freight lines preferably below 1.5%; steepest standard-gauge main-line inclines around 4-6%; steepest adhesion railways around 11%.", url: "https://en.wikipedia.org/wiki/List_of_steepest_gradients_on_adhesion_railways", verified: true, critical: true },
-      { title: "Pilatus Railway: technical details", note: "Steepest rack railway, 48%; the Abt rack system was limited to 25% at the time.", url: "https://pilatus.ch/en/discover/cogwheel-railway/technical-details", verified: true, critical: false },
-      { title: "Encyclopaedia Britannica: Saint Gotthard Tunnel", note: "Built 1872-1882, about 15 km; then the world's longest rail tunnel.", url: "https://www.britannica.com/place/Saint-Gotthard-Tunnel-railway-tunnel-Switzerland", verified: true, critical: false },
-      { title: "Encyclopaedia Britannica: Mount Cenis Tunnel", note: "Fréjus / Mont Cenis tunnel, about 13.7 km, built 1857-1871.", url: "https://www.britannica.com/topic/Mount-Cenis-Tunnel", verified: true, critical: false },
+      { title: "List of steepest gradients on adhesion railways", note: "Freight lines preferably below 1.5%; steepest adhesion railways around 11%.", url: "https://en.wikipedia.org/wiki/List_of_steepest_gradients_on_adhesion_railways", verified: true, critical: true },
+      { title: "Mont Cenis Pass Railway", note: "Temporary railway over the pass 1868 to 1871, Fell centre rail, 1 in 12.", url: "https://en.wikipedia.org/wiki/Mont_Cenis_Pass_Railway", verified: true, critical: true },
+      { title: "Encyclopaedia Britannica: Saint Gotthard Tunnel", note: "Built 1872 to 1882, about 15 km.", url: "https://www.britannica.com/place/Saint-Gotthard-Tunnel-railway-tunnel-Switzerland", verified: true, critical: true },
+      { title: "Encyclopaedia Britannica: Mount Cenis Tunnel", note: "Fréjus / Mont Cenis tunnel, about 13.7 km, 1857 to 1871.", url: "https://www.britannica.com/topic/Mount-Cenis-Tunnel", verified: true, critical: false },
+      { title: "Pilatus Railway: technical details", note: "Rack railway, 48%; Abt rack limited to 25% at the time.", url: "https://pilatus.ch/en/discover/cogwheel-railway/technical-details", verified: true, critical: false },
+      { title: "UIC: the Gotthard Base Tunnel inaugurated", note: "Opened 1 June 2016, about 57 km.", url: "https://uic.org/com/enews/nr/502/article/the-world-s-longest-and-deepest-railway-tunnel-officially-inaugurated-in", verified: true, critical: false },
     ],
   },
   quality: {
-    scores: {"intrigue": 4, "responsibility": 5, "research_depth": 5, "integration": 4, "reasoning": 5, "researchability": 5, "clarity": 5, "articulation": 4},
-    weaknesses: "Another infrastructure decision; the next challenges should vary the type of work. Answers can lean on engineering more than geography or logistics.",
+    scores: { intrigue: 5, responsibility: 5, research_depth: 5, integration: 4, reasoning: 5, researchability: 5, clarity: 5, articulation: 4 },
+    weaknesses:
+      "Another infrastructure decision; the next challenges should vary the type of work. Scored by the AI that wrote it, not yet by a human editor.",
     recommendation: "approved",
     assessed_by: "ai",
   },
@@ -132,39 +184,43 @@ Economics: building cost vs running cost. A longer, flatter route can cost more 
   samples: [
     {
       display_name: "Sample",
-      title: "Pay once for the tunnel",
-      selected_label: "The Tunnel",
-      body: `I recommend a long tunnel beneath the pass, approached by gentle loops on each side.
-
-A railway is only valuable if it runs all year. The pass line would close or be disrupted for months every winter, exactly when the valleys most need supplies. Avalanche sheds help, but they cannot make a 4,000-foot climb safe and reliable. The gorge line avoids the mountain but floods every spring and adds 40 miles to every journey forever.
-
-The tunnel's problem is cost and uncertainty. Nobody knows the rock, and tunnels of this era took around a decade. I would begin with test borings at both ends and drive from both sides at once with modern rock drills. I would also tell the investors honestly that the cost estimate could rise substantially.
-
-The trade-off is a slower return. But over decades, a short, gentle, year-round line means lighter locomotives, longer trains and lower running costs, which is where a railway makes or loses money.`,
-    },
-    {
-      display_name: "Sample",
-      title: "Go around, and open in three years",
+      title: "The Gorge Line, and a railway that never sleeps",
       selected_label: "The Gorge",
-      body: `The gorge route is longer, but it is the one I am confident we can build on time and on budget.
+      body: `Sir Arthur, gentlemen,
 
-Its gradients are gentle because it follows the river, so ordinary locomotives can haul full trains. It avoids the snow at the pass and the unknown rock inside the mountain, the two largest risks in the other plans. Floods are a known problem with known answers: raise the line on embankments, build bridges above the highest flood marks, and protect the banks.
+I recommend the Gorge Line. It is the only route that meets both of your conditions: earnings within ten years, and trains that run all winter.
 
-The extra 40 miles cost time and fuel on every train. I accept that, because a working railway in three years earns money and goodwill, while a tunnel might take ten and could bankrupt the company.
+It is twice as long as the others, and I will not pretend otherwise. But its gentlest gradient, 1 in 100, lets ordinary locomotives haul full trains, and its highest point is below the snows that closed the pass for 97 to 142 days in each of the last five winters. Spring floods are a known enemy with known answers: embankments above the highest flood marks and bridges built for them.
 
-If traffic grows enough to justify it, the company can build a tunnel later, paid for by the revenue this line earns.`,
+The High Line opens sooner but climbs at 1 in 25, steeper than almost any main line in Europe; every heavy train would need a second engine, and the pass-keeper's log says the snow would close it too. The tunnel is the finest line on paper, but it would take a decade before the rock is even known.
+
+If traffic grows as we hope, the Gorge Line's earnings can pay for a tunnel later.`,
     },
     {
       display_name: "Sample",
-      title: "Climb now, tunnel later",
-      selected_label: "Phased Approach",
-      body: `I would build the line over the pass first, then tunnel beneath its summit once the railway is earning.
+      title: "Climb now, tunnel later, as Mont Cenis did",
+      selected_label: "Phased",
+      body: `Gentlemen,
 
-The climbing line is the cheapest and quickest way to connect the valleys. Spirals and horseshoe curves can keep the gradient manageable, and a short summit tunnel avoids the very top. Snow sheds over the worst avalanche paths will keep it open most of the winter.
+I recommend we open the High Line within three years and begin the base tunnel as soon as its earnings allow.
 
-It will not be perfect: heavy trains will need a second locomotive on the climb, and severe storms will still close it. But it proves the traffic exists, which makes it far easier to raise money for a long base tunnel later.
+No single route gives you everything. The tunnel is the railway you want, but not within ten years. The Gorge Line runs in winter but doubles every journey forever. The High Line is cheap and quick, but its 1 in 25 climb will need extra engines, and snow will close it for part of every winter, perhaps less with snow sheds over the worst avalanche paths.
 
-The risk is that the company never finds the money for the tunnel and the region is stuck with a slow line. I would ask the investors to set aside a share of profits for it from the start.`,
+This is how the Mont Cenis crossing was made: a temporary railway ran over the pass while the tunnel was dug beneath it. I propose we set aside a fixed share of every year's profit for the tunnel from the first day, so it is not a promise that quietly disappears.
+
+The risk I am asking you to accept is a railway that pauses in the worst weeks of winter for its first decade. In exchange you have earnings in three years and a proven traffic to borrow against.`,
+    },
+    {
+      display_name: "Sample",
+      title: "Build the tunnel, and find patient money",
+      selected_label: "The Tunnel",
+      body: `Sir Arthur,
+
+I recommend the Base Tunnel, knowing it breaks your first condition, and I will show why I think the board should change it.
+
+The other two lines are cheaper because they move their costs into the future. The High Line's 1 in 25 climb means two engines on every heavy train and a pass that has closed for three to five months every winter; snow sheds will help but will not end it. The Gorge Line adds forty miles to every ton we carry, for as long as the railway exists. A tunnel's gentle 1 in 70 gradient and a summit below the snow give the cheapest railway to run and one that never sleeps.
+
+The danger is real. Nobody knows the rock, and the Gotthard took ten years and the lives of many workers. I would bore test holes from both ends before any money is committed, and raise part of the capital from governments on both sides of the range, who will gain most from a line that never closes.`,
     },
   ],
 };

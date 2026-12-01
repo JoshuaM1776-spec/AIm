@@ -4,7 +4,7 @@
 // the evaluator and editors only and must not reach browsers.
 
 export type Difficulty = "easy" | "moderate" | "hard";
-export type CardKind = "role" | "situation" | "constraints" | "investigation" | "decision";
+export type CardKind = "role" | "situation" | "evidence" | "constraints" | "investigation" | "decision";
 export type ChallengeType = "solve" | "investigate" | "decide" | "design" | "explain";
 export type ScenarioKind = "historical" | "fictionalized_historical" | "contemporary" | "fictional" | "speculative";
 export type EditorialStatus = "approved" | "needs_revision" | "rejected" | "pending_verification";
@@ -17,6 +17,17 @@ export interface ImageRef {
   src?: string; // or an image URL
   alt: string;
   credit?: string;
+}
+
+/** A document in the case file: something to examine rather than read about. */
+export interface EvidenceItem {
+  kind: "letter" | "note" | "report" | "table" | "log" | "testimony" | "notice" | "excerpt" | "map";
+  title: string;
+  source: string; // who it is from, or where it came from
+  body: string;
+  table?: { columns: string[]; rows: string[][] };
+  image?: ImageRef;
+  is_fictional: boolean; // part of the invented scenario, not a real historical document
 }
 
 export interface Source {
@@ -41,6 +52,10 @@ export interface ChallengeSeed {
   situation: string;
   final_task: string;
   expectations: Record<Difficulty, string>;
+  evidence: EvidenceItem[];
+  gut_call: { question: string; options: { id: string; label: string }[] } | null;
+  reply: { title: string; to: string; prompt: string };
+  reveal: { title: string; body: string; further_reading: { title: string; url?: string; note: string }[] };
   cards: { kind: CardKind; image: ImageRef | null; direction: string }[];
   constraints: { label: string; detail: string; icon: string }[];
   investigation: { title: string; questions: { text: string; priority: "essential" | "exploratory" }[] }[];

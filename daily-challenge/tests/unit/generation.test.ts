@@ -43,8 +43,14 @@ describe("validateDraft", () => {
     if (!v.ok) return;
     const doc = v.doc as Record<string, any>;
     expect(doc.summary).toBe(TEST_DRAFT.preview);
-    expect(doc.cards).toHaveLength(5);
+    expect(doc.cards.map((c: { kind: string }) => c.kind)).toEqual(["role", "situation", "evidence", "constraints", "investigation", "decision"]);
     expect(doc.cards[1]).toEqual({ kind: "situation", image: null, direction: TEST_DRAFT.image_directions.situation });
+    expect(doc.evidence).toHaveLength(2);
+    expect(doc.evidence[0]).toMatchObject({ kind: "log", table: null, is_fictional: true });
+    expect(doc.evidence[1].table.rows).toHaveLength(2);
+    expect(doc.gut_call.options.map((o: { id: string }) => o.id)).toEqual(["the-cold-air", "the-summer-leaves", "the-wind"]);
+    expect(doc.reply.title).toBe("Your report to the council");
+    expect(doc.reveal.title).toBe("The sound that bends");
     expect(doc.investigation[0].questions[0]).toEqual({ text: TEST_DRAFT.investigation[0].questions[0].text, priority: "essential" });
     expect(doc.quality.assessed_by).toBe("ai");
   });
@@ -73,6 +79,27 @@ describe("validateDraft", () => {
     badIcon.constraints[0].icon = "skull";
     expect(validateDraft(badIcon).ok).toBe(false);
     expect(validateDraft("not json").ok).toBe(false);
+  });
+
+  it("requires the case file, the gut call, the reply and the reveal (Standard 1.1)", () => {
+    for (const key of ["case_file", "gut_call", "reply", "reveal"]) {
+      const d = clone(TEST_DRAFT) as any;
+      delete d[key];
+      expect(validateDraft(d)).toMatchObject({ ok: false });
+    }
+    const raggedTable = clone(TEST_DRAFT) as any;
+    raggedTable.case_file[1].table.rows[0].pop();
+    expect(validateDraft(raggedTable)).toMatchObject({ ok: false, reason: expect.stringContaining("case_file[1].table.rows[0]") });
+    const oneOption = clone(TEST_DRAFT) as any;
+    oneOption.gut_call.options = [{ label: "Only this" }];
+    expect(validateDraft(oneOption).ok).toBe(false);
+    const sameLabels = clone(TEST_DRAFT) as any;
+    sameLabels.gut_call.options = [{ label: "Other" }, { label: "Other" }];
+    const v = validateDraft(sameLabels);
+    expect(v.ok && (v.doc as any).gut_call.options.map((o: { id: string }) => o.id)).toEqual(["other-call", "other-call-2"]);
+    const map = clone(TEST_DRAFT) as any;
+    map.case_file[0].kind = "map"; // needs a picture only an editor can choose
+    expect(validateDraft(map).ok).toBe(false);
   });
 });
 

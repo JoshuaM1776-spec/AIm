@@ -34,6 +34,8 @@ export interface GuestAttempt {
   difficulty: Difficulty;
   card_position: number;
   briefing_done: boolean;
+  /** First instinct, before investigating (see Challenge.gut_call). */
+  gut_call?: string | null;
   draft: string;
   draft_saved_at: string | null;
   started_at: string;

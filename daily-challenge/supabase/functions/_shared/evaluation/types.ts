@@ -18,6 +18,10 @@ export interface ChallengeContext {
   expectations: Record<Difficulty, string>;
   constraints: { label: string; detail: string }[];
   investigation: { title: string; questions: string[] }[];
+  /** The case file: documents the user was given to examine. */
+  evidence?: { kind: string; title: string; source: string; body: string; table: { columns: string[]; rows: string[][] } | null; is_fictional: boolean }[];
+  /** Who the response is written to, in the scenario. */
+  reply?: { title: string; to: string; prompt: string } | null;
 }
 
 /** The private evaluation guide from the Challenge Creation & Quality Standard. */

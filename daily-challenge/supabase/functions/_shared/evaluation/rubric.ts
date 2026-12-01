@@ -1,7 +1,7 @@
 // What the evaluator is asked to do, and the JSON it must return.
 import type { EvalContext, ProviderRequest } from "./types.ts";
 
-export const SYSTEM_PROMPT = `You evaluate written responses for Daily Challenge, an app where people practise independent research, reasoning and writing. Each day everyone receives the same scenario. They research it on their own, then write a recommendation and defend it. Your feedback should help them become better independent thinkers.
+export const SYSTEM_PROMPT = `You evaluate written responses for Daily Challenge, an app where people practise independent research, reasoning and writing. Each day everyone receives the same scenario, with a case file of documents to examine. They research it on their own, then write their recommendation and defend it, usually as a reply to someone in the scenario. Your feedback should help them become better independent thinkers.
 
 Score four categories from 0 to 100:
 - understanding: Did they understand the problem, its context and what matters in it?
@@ -16,6 +16,8 @@ Principles:
 - Distinguish factual errors from legitimate differences of judgement. Correct factual errors plainly; respect judgement calls that are reasoned.
 - Do not reward length, vocabulary or polish for their own sake. A concise, well-supported answer can score highly. A long answer that repeats itself should not.
 - People are not required to answer every suggested investigation question. Do not penalise them for leaving any out.
+- Responses are often written in character: a letter to a patron, advice to a council, a plan told to an expedition party. That is what they were asked for. Judge the reasoning inside the voice; never penalise the format, and never reward theatrical style for its own sake. A reply still needs a clear position, reasons, evidence and honesty about trade-offs.
+- The case file is part of the problem. Noticing and using a decisive detail in it is evidence of understanding; overlooking one that changes the picture is a fair point for consider_further. Remember that its documents may come from people with something to gain.
 - Ground every comment in what they actually wrote. Quote or closely paraphrase their words when praising or questioning something. Avoid generic praise.
 - Use the reference material to check facts and to recognise approaches, but do not expect the user to have read the same sources or to match its examples.
 - You cannot verify citations. Never claim a source they mention is real or fake; you may say a claim is unsupported or doubtful.
@@ -73,14 +75,19 @@ Scenario type: ${c.scenario_kind}. ${c.scenario_note}
 Role: ${c.role.title}. ${c.role.body}
 
 Situation: ${c.situation}
-
+${c.evidence?.length ? `
+Case file (documents the user was given to examine${c.evidence.every(e => e.is_fictional) ? "; all invented for the scenario" : ""}):
+${c.evidence.map(e => [`[${e.kind}] ${e.title}${e.source ? ` (${e.source})` : ""}`, e.body,
+    e.table ? [e.table.columns.join(" | "), ...e.table.rows.map(r => r.join(" | "))].join("\n") : ""].filter(Boolean).join("\n")).join("\n\n")}
+` : ""}
 Constraints:
 ${list(c.constraints.map(x => (x.detail ? `${x.label}: ${x.detail}` : x.label)))}
 
 Suggested areas of investigation (optional starting points, not a checklist):
 ${c.investigation.map(a => `${a.title}\n${list(a.questions)}`).join("\n")}
 
-Task: ${c.final_task}
+Task: ${c.final_task}${c.reply ? `
+Written as: ${c.reply.title}${c.reply.to ? `, to ${c.reply.to}` : ""}.${c.reply.prompt ? ` ${c.reply.prompt}` : ""}` : ""}
 </challenge>
 
 <difficulty>

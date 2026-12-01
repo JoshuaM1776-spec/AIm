@@ -1,6 +1,7 @@
 import { Check, ChevronDown, CloudOff, FileText, Loader, Lock, PenLine } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
+import { FinalCallPicker } from "../components/Calls.tsx";
 import { Button, ButtonLink, Dialog, ErrorNote, Notice, Page, TopBar } from "../components/ui.tsx";
 import { ApiError } from "../lib/api.ts";
 import { useChallenge } from "../lib/challenge.tsx";
@@ -32,7 +33,7 @@ function SaveStatus({ state, mode }: { state: SaveState; mode: "guest" | "accoun
 }
 
 export default function Write({ kind = "initial" }: { kind?: "initial" | "revision" }) {
-  const { challenge: c, work, saveDraft, submit } = useChallenge();
+  const { challenge: c, work, saveDraft, submit, recordCall } = useChallenge();
   const navigate = useNavigate();
   const attempt = work.attempt;
   const scope = attempt ? attempt.id : `guest-${c.number}`;
@@ -63,6 +64,9 @@ export default function Write({ kind = "initial" }: { kind?: "initial" | "revisi
   const [signInOpen, setSignInOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Asked when submitting the first version: which option comes closest to what you recommended.
+  const askCall = kind === "initial" && Boolean(c.gut_call);
+  const [finalCall, setFinalCall] = useState<string | null>(work.finalCall);
   const timer = useRef<number | undefined>(undefined);
   const pending = useRef<string | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -151,6 +155,7 @@ export default function Write({ kind = "initial" }: { kind?: "initial" | "revisi
     }
     try {
       await flush();
+      if (askCall && finalCall && finalCall !== work.finalCall) await recordCall("final", finalCall);
       await submit(kind, text, key);
       backup.clear(scope, kind);
       removeLocal(keyName);
@@ -174,9 +179,16 @@ export default function Write({ kind = "initial" }: { kind?: "initial" | "revisi
         </button>} />
 
       <header className="mt-1">
-        <h1 className="text-center text-[2.05rem] leading-tight">{kind === "revision" ? "Revise Your Response" : "Present Your Decision"}</h1>
+        <h1 className="text-center text-[2.05rem] leading-tight">{kind === "revision" ? "Revise Your Response" : c.reply?.title ?? "Present Your Decision"}</h1>
         <p className="mt-1 text-center text-sm text-muted">Day {c.number} · {c.title} · {DIFFICULTY_LABEL[difficulty]}</p>
       </header>
+
+      {c.reply && (c.reply.to || c.reply.prompt) && (
+        <div className="mt-4 rounded-2xl border border-line bg-[#fbf7ef] px-4 py-3 text-[0.95rem]">
+          {c.reply.to && <p className="font-serif text-[1.05rem] text-ink">To: {c.reply.to}</p>}
+          {c.reply.prompt && <p className="mt-0.5 leading-relaxed">{c.reply.prompt}</p>}
+        </div>
+      )}
 
       {kind === "revision" && feedback && (
         <details className="mt-4 rounded-2xl border border-line bg-card/70 px-4 py-3 text-sm">
@@ -201,7 +213,9 @@ export default function Write({ kind = "initial" }: { kind?: "initial" | "revisi
       <div className="mt-4 rounded-2xl border border-line bg-card/90 focus-within:border-bronze">
         <label htmlFor="response" className="sr-only">Your response</label>
         <textarea id="response" ref={area} value={text} onChange={e => onChange(e.target.value)} spellCheck
-          placeholder="Explain your recommendation, your reasoning, the evidence that supports it, and the trade-offs you expect…"
+          placeholder={c.reply
+            ? "Write your reply. Lead with what you'd do, then why: your reasoning, the evidence, and the trade-offs…"
+            : "Explain your recommendation, your reasoning, the evidence that supports it, and the trade-offs you expect…"}
           className="block w-full resize-none rounded-2xl bg-transparent px-4 py-4 text-[1.05rem] leading-relaxed text-ink placeholder:text-muted/70 focus:outline-none"
           maxLength={30000} />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft px-4 py-2 text-xs text-muted">
@@ -235,7 +249,7 @@ export default function Write({ kind = "initial" }: { kind?: "initial" | "revisi
       <Dialog open={confirmOpen} onClose={() => !submitting && setConfirmOpen(false)} title={kind === "revision" ? "Submit your revision?" : "Submit for review?"}
         footer={
           <>
-            <Button onClick={doSubmit} busy={submitting} disabled={words < MIN_WORDS} data-autofocus>
+            <Button onClick={doSubmit} busy={submitting} disabled={words < MIN_WORDS || (askCall && !finalCall)} data-autofocus>
               {kind === "revision" ? "Submit Revision" : "Submit for Review"}
             </Button>
             <Button variant="secondary" onClick={() => setConfirmOpen(false)} disabled={submitting}>Keep writing</Button>
@@ -252,6 +266,7 @@ export default function Write({ kind = "initial" }: { kind?: "initial" | "revisi
           <Notice className="mt-3">This is shorter than the suggested {guide.min}–{guide.max} words. Concise is fine if it&rsquo;s well reasoned, but a very short response may be hard to evaluate fully.</Notice>
         )}
         {longNote && <Notice className="mt-3">This is longer than suggested. That&rsquo;s fine; length isn&rsquo;t rewarded for its own sake.</Notice>}
+        {askCall && c.gut_call && words >= MIN_WORDS && <FinalCallPicker gut={c.gut_call} value={finalCall} onChange={setFinalCall} />}
         {submitError && <ErrorNote className="mt-3" message={submitError} />}
       </Dialog>
     </Page>

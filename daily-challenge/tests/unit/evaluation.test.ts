@@ -103,6 +103,21 @@ describe("buildRequest", () => {
     expect(r.schema).toBe(OUTPUT_SCHEMA);
   });
 
+  it("includes the case file and who the reply is to, and expects in-character replies", () => {
+    const r = buildRequest({ ...context, challenge: { ...context.challenge,
+      evidence: [
+        { kind: "letter", title: "A letter from Valerius", source: "A rich merchant", body: "My baths come first.", table: null, is_fictional: true },
+        { kind: "table", title: "The physician's count", source: "Demetrius", body: "", table: { columns: ["Well", "Sick"], rows: [["Tanners' Row", "33"]] }, is_fictional: true },
+      ],
+      reply: { title: "Your reply to Valerius", to: "Gaius Valerius Celer", prompt: "He reads the first lines closely." } } });
+    expect(r.prompt).toContain("Case file (documents the user was given to examine; all invented for the scenario):");
+    expect(r.prompt).toContain("[letter] A letter from Valerius (A rich merchant)\nMy baths come first.");
+    expect(r.prompt).toContain("Well | Sick\nTanners' Row | 33");
+    expect(r.prompt).toContain("Written as: Your reply to Valerius, to Gaius Valerius Celer. He reads the first lines closely.");
+    expect(r.system).toMatch(/written in character/);
+    expect(buildRequest(context).prompt).not.toContain("Case file");
+  });
+
   it("notes revisions and copes without reference material", () => {
     const r = buildRequest({ ...context, reference: null, submission: { ...context.submission, kind: "revision" } });
     expect(r.prompt).toContain("one revision");

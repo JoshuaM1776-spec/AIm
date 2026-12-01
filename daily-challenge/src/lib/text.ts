@@ -27,7 +27,7 @@ export const SCENARIO_LABEL: Record<ScenarioKind, string> = {
 
 export const TYPE_LABEL: Record<ChallengeType, string> = { solve: "Solve", investigate: "Investigate", decide: "Decide", design: "Design", explain: "Explain" };
 
-/** The title of the fifth story card, by kind of challenge. */
+/** The title of the last story card, by kind of challenge. */
 export const TASK_HEADING: Record<ChallengeType, string> = {
   decide: "Your Decision", solve: "Your Solution", design: "Your Mission", investigate: "Your Mission", explain: "Your Explanation",
 };

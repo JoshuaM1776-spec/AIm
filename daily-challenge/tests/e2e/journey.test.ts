@@ -20,11 +20,11 @@ const BASE = `http://localhost:${PORT}`;
 const SHOTS = process.env.SHOTS;
 const root = new URL("../../", import.meta.url).pathname;
 
-const ESSAY = `I recommend building an aqueduct from the hill spring, but starting with the wells.
+const ESSAY = `Gaius Valerius, the city gladly accepts your aqueduct, on one condition: the first water goes to the public fountains, then your baths.
 
-The illness is worst in the lower districts because wells sit close to latrines and drains, so the first step is to close the worst wells and build drains. However, the wells are also failing because of drought, so they cannot meet the needs of a growing city on their own.
+The physician's count shows 33 of the 41 sick drink from the Tanners' Row wells, so the sickness is in those wells, not in a shortage of water. I will close them now, whatever you decide, because people are falling ill today. However, the wells are also failing in the drought, so the city still needs your aqueduct for its future.
 
-An aqueduct brings cleaner water from a protected spring. The trade-off is cost and time: it will take years, so the city needs patrons and help from the province. The evidence from other Roman cities shows aqueducts could serve growth for generations, but they also need constant maintenance, which is a real risk if funds run short.`;
+Your name will stand on every arch. The trade-off is that you lose first claim on the water, but the evidence from other Roman cities shows a gift that serves everyone brings far more honour than a private supply, and a city that depends on one man's baths is a risk we cannot accept.`;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
@@ -66,7 +66,10 @@ async function writeAndSubmit(page: Page, text: string) {
   await page.getByLabel("Your response").fill(text);
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Submit for Review" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Submit for Review" }).click();
+  const dlg = page.getByRole("dialog");
+  const call = dlg.getByRole("radio", { name: "Something else" });
+  if (await call.count()) await call.click(); // the final call
+  await dlg.getByRole("button", { name: "Submit for Review" }).click();
   await page.waitForURL(/\/evaluation/);
 }
 
@@ -109,10 +112,10 @@ async function run() {
       await shot(a, "home");
     });
 
-    await check("choosing a difficulty and swiping through the five story cards", async () => {
+    await check("choosing a difficulty and swiping through the six story cards, with a case file to examine", async () => {
       await a.getByRole("link", { name: /Begin Today/ }).click();
       await a.getByText("Hard", { exact: true }).click();
-      assert.ok(await a.getByText(/defend your plan against the strongest objection/).isVisible());
+      assert.ok(await a.getByText(/answer the strongest objection your council will raise/).isVisible());
       await shot(a, "overview");
       await a.getByRole("button", { name: "Begin Challenge" }).click();
       await a.waitForURL(/\/story\/1$/);
@@ -123,24 +126,42 @@ async function run() {
       await a.getByRole("heading", { name: "The Situation" }).waitFor();
       await a.keyboard.press("ArrowRight");
       await a.waitForURL(/\/story\/3$/);
-      await a.getByText("Limited funds").waitFor();
+      await a.getByRole("heading", { name: "The Case File" }).waitFor();
+      await a.getByRole("heading", { name: "A letter from Gaius Valerius Celer" }).waitFor();
+      assert.ok(await a.getByText(/thirty-three drink from the three wells on Tanners' Row/).isVisible());
+      await shot(a, "card-case-file");
+      await a.keyboard.press("ArrowRight");
+      await a.waitForURL(/\/story\/4$/);
+      await a.getByText("An empty treasury").waitFor();
       await shot(a, "card-constraints");
     });
 
     await check("the story position is kept when leaving and coming back", async () => {
       await a.goto(BASE);
       await a.getByRole("link", { name: "Continue Challenge" }).click();
-      await a.waitForURL(/\/story\/3$/);
+      await a.waitForURL(/\/story\/4$/);
       await a.getByRole("button", { name: /Next card/ }).click();
       await a.getByRole("heading", { name: "Your Investigation" }).waitFor();
-      assert.ok(await a.getByText("What can the city realistically afford, and who could pay for large public works?").isVisible());
+      assert.ok(await a.getByText("How did Roman cities pay for great public works, and what did benefactors expect in return?").isVisible());
       await shot(a, "card-investigation");
       await a.getByRole("button", { name: /Next card/ }).click();
       await a.getByRole("heading", { name: "Your Decision" }).waitFor();
+      await a.getByRole("heading", { name: "Your reply to Valerius" }).waitFor();
+    });
+
+    await check("a first instinct, one tap and locked in, before investigating", async () => {
+      assert.ok(await a.getByRole("button", { name: "Begin Investigation" }).isDisabled());
       await shot(a, "card-decision");
+      await a.getByRole("radio", { name: "Make a counter-offer" }).click();
+      await a.getByText(/^Locked in\./).waitFor();
+      assert.ok(await a.getByRole("radio", { name: "Refuse it" }).isDisabled());
+      await a.reload();
+      assert.equal(await a.getByRole("radio", { name: "Make a counter-offer" }).getAttribute("aria-checked"), "true");
       await a.getByRole("button", { name: "Begin Investigation" }).click();
       await a.waitForURL(/\/brief$/);
       await a.getByRole("heading", { name: "Now, investigate" }).waitFor();
+      await a.getByText(/Your instinct:/).waitFor();
+      await a.getByRole("heading", { name: "The physician's count" }).waitFor(); // the case file is in the brief
       await shot(a, "brief");
     });
 
@@ -152,6 +173,7 @@ async function run() {
       assert.equal(await a.getByLabel("Your response").inputValue(), ESSAY.slice(0, 400));
       await a.getByRole("button", { name: "Brief" }).click();
       await a.getByRole("dialog", { name: "Mission Brief" }).getByText("Areas worth investigating").waitFor();
+      await a.getByRole("dialog", { name: "Mission Brief" }).getByText("The case file").waitFor();
       await a.keyboard.press("Escape");
     });
 
@@ -175,16 +197,22 @@ async function run() {
       await shot(a, "write");
     });
 
-    await check("submit, confirm, and receive a stored evaluation", async () => {
+    await check("submit with a final call, confirm, and receive a stored evaluation, the reveal and before-and-after", async () => {
+      await a.getByRole("heading", { name: "Your reply to Valerius" }).waitFor();
+      await a.getByText("To: Gaius Valerius Celer").waitFor();
       await a.getByRole("button", { name: "Submit for Review" }).click();
       const dlg = a.getByRole("dialog", { name: "Submit for review?" });
       await dlg.getByText(/Once submitted, this version can't be edited/).waitFor();
+      assert.ok(await dlg.getByRole("button", { name: "Submit for Review" }).isDisabled(), "the final call comes first");
+      await dlg.getByRole("radio", { name: "Accept Valerius's offer" }).click();
       await shot(a, "confirm");
       await dlg.getByRole("button", { name: "Submit for Review" }).click();
       await a.waitForURL(/\/evaluation$/);
       await a.getByRole("heading", { name: "What You Did Well" }).waitFor({ timeout: 20000 });
       assert.ok(await a.getByText(/built-in test evaluator, not an AI model/).isVisible());
-      assert.ok(await a.getByText(/I recommend building an aqueduct from the hill spring/).first().isVisible());
+      assert.ok(await a.getByText(/the city gladly accepts your aqueduct/).first().isVisible());
+      await a.getByRole("heading", { name: "What Roman cities actually did" }).waitFor();
+      await a.getByText("You changed your mind after investigating.").waitFor(); // instinct moved from the device to the account
       await shot(a, "evaluation");
       // reopening shows the stored evaluation; nothing is regenerated
       const before = await a.locator("p.font-serif").filter({ hasText: /^\d+$/ }).first().textContent();
@@ -246,11 +274,11 @@ async function run() {
     await check("after submitting, the community shows labelled samples and shared responses", async () => {
       await startChallenge(b, 1);
       await b.goto(`${BASE}/c/1/write`);
-      await writeAndSubmit(b, ESSAY.replace("I recommend", "My view: I recommend"));
+      await writeAndSubmit(b, ESSAY.replace("Gaius Valerius,", "Valerius,"));
       await b.getByRole("heading", { name: "What You Did Well" }).waitFor({ timeout: 20000 });
       await b.getByRole("link", { name: "See how others approached it" }).click();
-      await b.getByText("The Infrastructure Plan").waitFor();
-      assert.ok(await b.getByText("The Conservation Plan").isVisible());
+      await b.getByText("The Counter-Offer").waitFor();
+      assert.ok(await b.getByText("The Refusal").isVisible());
       assert.equal(await b.locator("article").getByText("Sample", { exact: true }).count(), 3);
       assert.equal(await b.getByText(/\b\d{2}\s*\/\s*100\b/).count(), 0, "no scores on community responses");
       await shot(b, "community-selected");
@@ -281,6 +309,7 @@ async function run() {
       await b.getByText("people have completed this challenge").waitFor();
       assert.equal((await b.locator("p.font-serif").first().textContent())?.trim(), "2");
       await b.getByText(/appear once at least 10 people have been evaluated/).waitFor();
+      await b.getByText(/How instincts compare with final calls appears once at least 10 people have made both \(1 so far\)/).waitFor();
       await shot(b, "results-small");
     });
 
@@ -292,17 +321,26 @@ async function run() {
       if (!ok) return; // DEV_ALLOW_SQL not set: covered by the database tests instead
       for (let i = 0; i < 8; i++) {
         await sql(`with u as (insert into auth.users (id, email) values (gen_random_uuid(), $1) returning id),
-          a as (insert into attempts (user_id, challenge_id, difficulty, status) select u.id, c.id, 'moderate', 'submitted' from u, challenges c where c.number = 1 returning id, user_id, challenge_id),
+          a as (insert into attempts (user_id, challenge_id, difficulty, status, gut_call, final_call)
+                select u.id, c.id, 'moderate', 'submitted', $3, $4 from u, challenges c where c.number = 1 returning id, user_id, challenge_id),
           s as (insert into submissions (attempt_id, user_id, challenge_id, kind, body, word_count, difficulty, idempotency_key) select id, user_id, challenge_id, 'initial', 'x', 1, 'moderate', gen_random_uuid() from a returning id, user_id)
           insert into evaluations (submission_id, user_id, status, understanding, reasoning, clarity, organization, overall, feedback)
-          select id, user_id, 'complete', $2, $2, $2, $2, $2, '{}' from s`, [`p${i}@example.com`, 55 + i * 5]);
+          select id, user_id, 'complete', $2, $2, $2, $2, $2, '{}' from s`,
+          [`p${i}@example.com`, 55 + i * 5, ["accept", "counter", "refuse", "unsure"][i % 4], ["counter", "counter", "refuse", "accept"][i % 4]]);
       }
+      // the second person never gave an instinct: give them one, so ten people have made both calls
+      await sql("update attempts set gut_call = 'refuse' where gut_call is null and final_call is not null");
       await b.reload();
       await b.getByRole("button", { name: /including you/ }).waitFor();
       await b.getByText(/^You: \d+$/).waitFor();
       await shot(b, "results-distribution");
       await b.getByRole("button", { name: "Show as table" }).click();
       await b.getByRole("cell", { name: /\(yours\)/ }).waitFor();
+      // A: counter -> accept (changed); B: refuse -> other (changed); 8 more: 2 changed (accept->counter twice), 2 unsure
+      await b.getByText(/changed their call after investigating/).waitFor();
+      await b.getByText("4 of 10 people. Starting unsure doesn’t count as changing.").waitFor();
+      await b.getByRole("heading", { name: "Did investigating change minds?" }).scrollIntoViewIfNeeded();
+      await shot(b, "results-calls");
     });
 
     await check("progress and the library come from real data", async () => {
@@ -393,7 +431,18 @@ async function run() {
       // can't publish until approved; can't approve below the bar
       assert.ok(await a.getByRole("button", { name: "Publish" }).isDisabled());
       await a.getByRole("button", { name: "Approve" }).click();
-      await a.getByText("Add the factual reference guide for the evaluator before approving.").waitFor();
+      await a.getByText("Add a case file: at least one document to examine.").waitFor();
+      await a.getByLabel("Document 1 kind").selectOption("table");
+      await a.getByLabel("Document 1 title").fill("Ferry crossings by year");
+      await a.getByLabel("Document 1 source").fill("The harbour master's ledger");
+      await a.getByLabel("Table", { exact: true }).fill("Year | Crossings | Days closed by flood\n1840 | 4,100 | 12\n1850 | 9,600 | 31");
+      await a.getByLabel("Ask for a gut call").check(); // (not saved until two options have labels)
+      await a.getByRole("button", { name: "Add option" }).click();
+      for (const [i, label] of ["A stone arch bridge", "An iron truss bridge", "A bigger ferry"].entries()) await a.getByLabel(`Option ${i + 1}`, { exact: true }).fill(label);
+      await a.getByLabel("Reply title", { exact: true }).fill("Your report to the council");
+      await a.getByLabel("To", { exact: true }).fill("The town council");
+      await a.getByLabel("Reveal title", { exact: true }).fill("What river towns actually built");
+      await a.getByLabel("The reveal", { exact: true }).fill("Many chose iron, and many of those bridges failed in floods within decades.");
       await a.getByLabel("Factual reference guide", { exact: true }).fill("Bridge types: beam, arch, suspension; costs rise with span.");
       for (const label of ["Intrigue", "Responsibility", "Research depth", "Interdisciplinary integration", "Reasoning quality", "Researchability", "Clarity", "Articulation potential"]) {
         await a.getByLabel(label, { exact: true }).selectOption("4");

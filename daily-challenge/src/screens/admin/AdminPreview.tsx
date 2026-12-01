@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { GutCallPicker } from "../../components/Calls.tsx";
 import { Button, ButtonLink, ErrorNote, Notice, Page, Spinner, TopBar } from "../../components/ui.tsx";
 import { api } from "../../lib/api.ts";
 import { PreviewProvider } from "../../lib/challenge.tsx";
-import type { Difficulty } from "../../lib/types.ts";
+import { CARD_COUNT, type Difficulty } from "../../lib/types.ts";
 import { useLoad } from "../../lib/useLoad.ts";
 import { BriefContent } from "../Brief.tsx";
 import { ChallengePreview } from "../Home.tsx";
 import { DifficultyPicker } from "../Overview.tsx";
 import { StoryFrame } from "../Story.tsx";
 
-/** See a challenge exactly as users will: overview, the five cards and the brief. */
+/** See a challenge exactly as users will: overview, the six cards and the brief. Nothing is recorded. */
 export default function AdminPreview() {
   const { id, card } = useParams();
   const navigate = useNavigate();
   const { data: c, error, loading } = useLoad(() => api.admin.get(id!), [id]);
   const [difficulty, setDifficulty] = useState<Difficulty>("moderate");
+  const [instinct, setInstinct] = useState<string | null>(null);
   if (loading) return <Page><Spinner /></Page>;
   if (error || !c) return <Page><TopBar back="/admin" /><ErrorNote className="mt-6" message={error?.message ?? "Not found"} /></Page>;
   const base = `/admin/${c.id}/preview`;
@@ -23,7 +25,7 @@ export default function AdminPreview() {
   if (card === "brief") {
     return (
       <Page>
-        <TopBar back={`${base}/5`} center={<span className="eyebrow">Preview · Mission brief</span>} />
+        <TopBar back={`${base}/${CARD_COUNT}`} center={<span className="eyebrow">Preview · Mission brief</span>} />
         <h1 className="text-center text-[2rem]">{c.title}</h1>
         <div className="mt-4"><BriefContent c={c} difficulty={difficulty} /></div>
         <ButtonLink to={`/admin/${c.id}`} variant="secondary" className="mt-4">Back to editing</ButtonLink>
@@ -31,10 +33,11 @@ export default function AdminPreview() {
     );
   }
   const n = Number(card);
-  if (n >= 1 && n <= 5) {
+  if (n >= 1 && n <= CARD_COUNT) {
     return (
       <PreviewProvider challenge={c} difficulty={difficulty}>
         <StoryFrame c={c} index={n} difficulty={difficulty} base={base} back={base}
+          instinct={c.gut_call ? <GutCallPicker gut={c.gut_call} value={instinct} onCall={async o => setInstinct(o)} /> : undefined}
           action={<Button size="lg" className="w-full" arrow onClick={() => navigate(`${base}/brief`)}>Begin Investigation</Button>} />
       </PreviewProvider>
     );
