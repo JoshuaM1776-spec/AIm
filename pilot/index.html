@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Aim Pilot</title>
+  <meta name="claude:search" content="Aim Pilot is a scenario-driven ground school app for the U.S. private pilot knowledge test. You fly an illustrated cross-country chapter, make go/no-go and weather decisions, see the consequences, explain your reasoning, study cases, and review concepts on a spaced schedule. Dark cockpit-styled screens with illustrated valleys, cloud layers and ramp scenes; like an interactive flight-training simulator in story form.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0C1C28">
+  <meta name="description" content="Scenario-driven private pilot ground knowledge. Draft content; not an FAA-approved course. Never use in flight.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+  <style>
+    :root{background:#0C1C28;color:#F4F6F5}
+    :root[data-theme=light]{background:#F4F6F5;color:#0C1C28}
+    @media (prefers-color-scheme: light){:root:not([data-theme=dark]){background:#F4F6F5;color:#0C1C28}}
+    html,body{margin:0;min-height:100%}
+    .boot{min-height:100%;display:grid;place-content:center;gap:8px;text-align:center;font:17px/1.5 Barlow,system-ui,sans-serif;padding:24px}
+    .boot b{font:700 34px/1.05 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="boot" role="status"><b>Aim Pilot</b><span>Loading your flight bag…</span><small>Draft content. Not an FAA-approved course. Never use this app in flight.</small></div>
+  </div>
+  <noscript>Aim Pilot needs JavaScript to run.</noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
