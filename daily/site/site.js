@@ -33,7 +33,7 @@
   if (self.AIM_SITE?.linked) $("carry").textContent = "Already playing here? The extension picks up your valley the next time you open this page.";
 
   // The example: the extension's own word match, on made-up titles.
-  const rows = [["Why triangles are the strongest shape", "#2b8fbd"], ["Ranking every sandwich in the city", "#d9692b"], ["Truss bridges, explained with craft sticks", "#23704a"], ["I spent 24 hours in a tiny car", "#7c4f7f"], ["What makes a structure rigid?", "#3f7079"]];
+  const rows = [["Why triangles are the strongest shape", "#5f8ea3"], ["Ranking every sandwich in the city", "#b9794d"], ["Truss bridges, explained with craft sticks", "#58755c"], ["I spent 24 hours in a tiny car", "#806a80"], ["What makes a structure rigid?", "#8a7a66"]];
   const list = () => {
     const day = E.dayById("bridge"), on = $("filter").checked, keep = rows.filter(([t]) => !on || E.onTopic(t, day)), gone = rows.length - keep.length;
     $("results").replaceChildren(...keep.map(([t, c]) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("span"); i.style.background = c; b.textContent = t; li.append(i, b); return li; }));

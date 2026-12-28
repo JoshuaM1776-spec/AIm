@@ -3,8 +3,8 @@
 @font-face { font-family: "Aim Inter"; font-weight: 500 700; font-display: swap; src: url("play/fonts/Inter-Medium.woff2") format("woff2"); }
 @font-face { font-family: "Aim Serif"; font-weight: 400; font-display: swap; src: url("play/fonts/Newsreader-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Aim Serif"; font-weight: 500 700; font-display: swap; src: url("play/fonts/Newsreader-Medium.woff2") format("woff2"); }
-:root { color-scheme: light dark; --page: light-dark(#ffffff, #0f1a38); --ink: light-dark(#16292e, #eef2fb); --soft: light-dark(#4b5f64, #aab6d3); --line: light-dark(#d9e1e0, #2c3a63); --edge: light-dark(#7d8f92, #6d7ca8);
-  --accent: light-dark(#23704a, #8fd6a6); --tint: light-dark(#eaf5ea, #16244a); --on: light-dark(#ffffff, #0c1530); --serif: "Aim Serif", "Iowan Old Style", Palatino, Georgia, serif; }
+:root { color-scheme: light dark; --page: light-dark(#fdfbf6, #131d3a); --ink: light-dark(#26302c, #eef0f6); --soft: light-dark(#555e58, #aeb8d0); --line: light-dark(#e2ded2, #2e3b61); --edge: light-dark(#878b80, #6f7da5);
+  --accent: light-dark(#3c5f49, #a9cba6); --tint: light-dark(#f1f1e5, #1a2747); --on: light-dark(#fffefb, #101a33); --serif: "Aim Serif", "Iowan Old Style", Palatino, Georgia, serif; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 "Aim Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ol, ul, figure { margin: 0; padding: 0; }
@@ -19,8 +19,9 @@ h3 { font: 500 23px/1.25 var(--serif); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); min-height: min(100svh, 820px); }
-.sky { position: relative; overflow: hidden; order: 2; background: light-dark(#8ccbe0, #0f1c3d); }
-.sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky { position: relative; overflow: hidden; order: 2; background: var(--page); }
+/* The painting runs out into the paper, on the side the words are and along the bottom. */
+.sky svg { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(to right, transparent 1%, #000 22%), linear-gradient(#000 84%, transparent); mask-composite: intersect; }
 .words { display: flex; flex-direction: column; padding: clamp(20px, 4vh, 36px) clamp(24px, 4vw, 64px) clamp(32px, 7vh, 72px) max(5vw, 16px, calc((100vw - 1240px) / 2)); }
 .words h1 { margin-top: auto; padding-top: 32px; }
 .name { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 18px; }

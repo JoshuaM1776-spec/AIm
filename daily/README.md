@@ -34,7 +34,7 @@ In Settings: this (the default), always, only while studying, or off. "Show YouT
 |---|---|
 | `extension/core/days-1.js`, `days-2.js` | The 28 days: story, topics, question, choices, what each choice does now and later |
 | `extension/core/engine.js` | The rules. Pure functions: a state and an action in, a new state out |
-| `extension/core/valley.js` | Draws the valley as SVG from what's been built, the season, and day or night |
+| `extension/core/valley.js` | Paints the valley as SVG, watercolor style, from what's been built, the season, and day or night. No SVG filters: they're too slow to zoom |
 | `extension/core/store.js` | Saves one change at a time: `chrome.storage` in the extension, `localStorage` on the website |
 | `extension/app.*` | The app: Today, Your valley, Settings |
 | `extension/youtube.*`, `popup.*`, `background.js` | The YouTube filter, the toolbar popup, the worker (the only writer of saved data) |

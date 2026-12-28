@@ -58,7 +58,7 @@ async function extension() {
   await y.goto("https://www.youtube.com/");
   step("YouTube's homepage: the day instead of the feed", await until(async () => (await mode()) === "quiet" && await y.getByRole("heading", { name: "The bridge is gone" }).isVisible()) && !(await seen("ytd-rich-grid-renderer")) && !(await seen("#guideShorts")) && !(await seen("#miniShorts")));
   step("  search is still there", await seen("input[name=search_query]"));
-  step("  and the valley is drawn, under YouTube's Trusted Types rule", await y.evaluate(() => document.querySelector("aim-daily").shadowRoot.querySelectorAll("svg polygon").length > 100));
+  step("  and the valley is drawn, under YouTube's Trusted Types rule", await y.evaluate(() => document.querySelector("aim-daily").shadowRoot.querySelectorAll("svg path").length > 200));
   await y.goto("https://www.youtube.com/results?search_query=anything"); await wait(400);
   step("not studying: results are left alone, except Shorts", await seen("#r-catvideo333") && !(await seen("#shelf")));
   await y.goto("https://www.youtube.com/watch?v=catvideo333");
@@ -97,7 +97,7 @@ async function extension() {
 
   await a.bringToFront(); await a.reload();
   step("the study page is where you left it after a reload", await until(async () => (await a.textContent("h1")) === "What to know first") && await a.locator(".tick.done").count() === 1);
-  await a.getByRole("button", { name: "I'm ready" }).click(); await a.locator("input[name=answer]").nth(await a.evaluate(() => [...document.querySelectorAll("input[name=answer]")].findIndex(n => n.value === "1"))).check(); await a.getByRole("button", { name: "Check" }).click();
+  await a.getByRole("button", { name: "I'm ready" }).click(); await a.locator('input[name=answer][value="1"]').check(); await a.getByRole("button", { name: "Check" }).click();
   step("a wrong answer says why, and gives one more try", await until(() => a.getByText("The corner still turns around the nail").isVisible()) && await a.locator('input[value="1"]').isDisabled());
   await a.locator('input[value="0"]').check(); await a.getByRole("button", { name: "Try again" }).click();
   await a.locator("#o-arch").check(); await a.fill("#why", "It lasts <b>longer</b>"); await a.getByRole("button", { name: "Decide", exact: true }).click();

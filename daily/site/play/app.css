@@ -8,17 +8,17 @@
 
 :root {
   color-scheme: light dark;
-  --page: light-dark(#ffffff, #0f1a38); --ink: light-dark(#16292e, #eef2fb); --soft: light-dark(#52656a, #aab6d3);
-  --line: light-dark(#d9e1e0, #2c3a63); --field: light-dark(#ffffff, #0a1330); --edge: light-dark(#7d8f92, #6d7ca8);
-  --bad: light-dark(#a8321c, #ffab94); --accent: light-dark(#23704a, #8fd6a6); --tint: light-dark(#eaf5ea, #1a2c47); --on: light-dark(#ffffff, #0c1530);
+  --page: light-dark(#fdfbf6, #131d3a); --ink: light-dark(#26302c, #eef0f6); --soft: light-dark(#5d655f, #aeb8d0);
+  --line: light-dark(#e2ded2, #2e3b61); --field: light-dark(#fffefb, #0d1630); --edge: light-dark(#878b80, #6f7da5);
+  --bad: light-dark(#a8321c, #ffab94); --accent: light-dark(#3c5f49, #a9cba6); --tint: light-dark(#eff1e4, #1d2c47); --on: light-dark(#fffefb, #101a33);
   --ui: "Aim Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --serif: "Aim Serif", "Iowan Old Style", Palatino, Georgia, serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-:root[data-season="summer"] { --accent: light-dark(#0f6a94, #8bd0ea); --tint: light-dark(#e6f4fa, #172c4d); }
-:root[data-season="autumn"] { --accent: light-dark(#a4431b, #f5b183); --tint: light-dark(#fdf0e4, #2a2744); }
-:root[data-season="winter"] { --accent: light-dark(#2d5a99, #a9c8f5); --tint: light-dark(#eaf1fa, #1b2a50); }
+:root[data-season="summer"] { --accent: light-dark(#36617a, #a3cbdc); --tint: light-dark(#ebf1f1, #1a2d4b); }
+:root[data-season="autumn"] { --accent: light-dark(#8f4c2c, #e9b48d); --tint: light-dark(#f8eedd, #2a2944); }
+:root[data-season="winter"] { --accent: light-dark(#46607f, #b4c8e4); --tint: light-dark(#edf0f2, #1e2b4e); }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
@@ -29,8 +29,10 @@ a { color: var(--accent); text-underline-offset: 3px; }
 main:focus, h1:focus { outline: none; }
 
 /* ---------- the picture ---------- */
-.scene { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #8ccbe0; }
+.scene { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; background: var(--page); }
 .picture, .picture svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The paint thins out toward the page, the way it does toward the edge of the paper. */
+.picture { mask-image: linear-gradient(to right, #000 86%, transparent 99.5%); }
 .picture svg.leaving { animation: leave .9s ease forwards; }
 @keyframes leave { to { opacity: 0; } }
 .meters { position: absolute; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 12px 24px 16px; background: var(--page); border-top: 1px solid var(--line); }
@@ -44,7 +46,7 @@ main:focus, h1:focus { outline: none; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px clamp(20px, 3.4vw, 52px) 0; }
 .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 600 18px/1 "Aim Display", var(--ui); color: var(--ink); text-decoration: none; }
 .brand svg { color: var(--accent); }
-.brand .dot { fill: #f0b83f; }
+.brand .dot { fill: #d9a94e; }
 nav { display: flex; gap: 2px; margin-right: -10px; }
 nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--soft); text-decoration: none; font-size: 15px; font-weight: 500; }
 nav a:hover { color: var(--ink); }
@@ -164,6 +166,7 @@ section > * + * { margin-top: 10px; }
   .scene { position: relative; height: 46vh; height: 46svh; min-height: 290px; }
   .meters { padding: 10px 20px 12px; gap: 12px; }
   .side { min-height: 0; }
+  .picture { mask-image: none; }
   .top { padding-top: 10px; }
   main { padding-top: 16px; margin-inline: auto; }
 }
