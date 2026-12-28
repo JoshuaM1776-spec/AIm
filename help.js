@@ -23,8 +23,7 @@ chrome.commands?.getAll?.().then(cmds => {
 }).catch(() => {});
 $("shortcuts").onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" }).catch(() => {});
 
-if (site) $("privacyLink").href = `${site}/privacy.html`;
-else $("privacyLink").hidden = true;
+if (site) Object.assign($("privacyLink"), { href: `${site}/privacy.html`, hidden: false }); // the policy lives on the website
 
 // How to reach us: an email, the website, or else the store page's Support tab.
 const link = (href, text, cls = "") => Object.assign(document.createElement("a"), { href, textContent: text, className: cls, target: "_blank", rel: "noopener" });
