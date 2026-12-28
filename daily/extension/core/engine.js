@@ -4,7 +4,7 @@
 // The state (one object, saved whole):
 //   { v, seed, telling (0 = the first year), world: { water, food, power, people, built: { slot: option } },
 //     last (local date of the last day finished, or null), now (the day being played, or null), log[], past[],
-//     session (studying: { date, id, topic }, or null), allowed[] (videos you let through while studying),
+//     session (studying: { date, id, topic }, topic null until one is followed to YouTube; or null), allowed[] (videos you let through while studying),
 //     settings: { filter }, pausedUntil, updated }
 // A log entry: { t (telling), id, date, mode: "study" | "blind", right, tries, opt, why, before, after, lines[] }
 self.AimEngine = (() => {
@@ -109,10 +109,13 @@ self.AimEngine = (() => {
       if (s.now?.id !== d.id) s.now = { id: d.id, phase: "brief", mode: null, seen: [], tried: [], test: null };
       return d;
     };
+    // Today's study page is open: YouTube keeps to its topics. (The evening before, only once a topic is followed there.)
+    const studying = () => { if (s.now.phase === "study" && !locked(s, today) && s.session?.date !== today) s.session = { date: today, id: s.now.id, topic: null }; };
     switch (m.do) {
       case "study": { // read up first (also the evening before)
         if (!open()) return fail("This year is over.");
         if (s.now.phase === "brief") { s.now.phase = "study"; s.now.mode = "study"; }
+        studying();
         return done();
       }
       case "blind":
@@ -120,16 +123,18 @@ self.AimEngine = (() => {
         if (!open()) return fail("This year is over.");
         if (locked(s, today)) return fail("The next day opens at midnight.");
         if (s.now.phase === "brief" || s.now.phase === "study") { s.now.mode = m.do === "blind" && !s.now.seen.length ? "blind" : "study"; s.now.phase = "test"; }
+        if (m.do === "blind") s.session = null;
         return done();
       }
       case "back": { // from the brief's study page back to the brief
-        if (s.now?.phase === "study") s.now.phase = "brief";
+        if (s.now?.phase === "study") { s.now.phase = "brief"; s.session = null; }
         return done();
       }
       case "seen": {
         if (!open()) return fail("This year is over.");
         const i = Number(m.topic);
         if (i >= 0 && i < 3 && !s.now.seen.includes(i)) s.now.seen.push(i);
+        studying();
         return done();
       }
       case "answer": {
@@ -272,7 +277,7 @@ self.AimEngine = (() => {
         seen: [0, 1, 2].filter(i => w.seen?.includes?.(i)), tried: (Array.isArray(w.tried) ? w.tried : []).slice(0, 2), test };
       if (s.now.phase === "test") { s.now.test = null; s.now.tried = s.now.tried.slice(0, 1); }
     }
-    if (x.session && dayById(x.session.id) && date(x.session.date)) s.session = { date: x.session.date, id: x.session.id, topic: int(x.session.topic, 0, 2, 0) };
+    if (x.session && dayById(x.session.id) && date(x.session.date)) s.session = { date: x.session.date, id: x.session.id, topic: x.session.topic == null ? null : int(x.session.topic, 0, 2, 0) };
     s.allowed = (Array.isArray(x.allowed) ? x.allowed : []).filter(v => /^[\w-]{6,20}$/.test(v)).slice(-50);
     if (FILTERS.includes(x.settings?.filter)) s.settings.filter = x.settings.filter;
     s.pausedUntil = Number.isFinite(x.pausedUntil) ? x.pausedUntil : 0;

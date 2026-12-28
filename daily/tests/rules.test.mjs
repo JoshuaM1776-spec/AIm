@@ -134,6 +134,8 @@ test("the filter: quiet until the day is done, strict while studying, off after,
   let s = E.fresh("a"); const at = noon(0), mode = (x, a = at) => E.filterFor(x, a).mode;
   assert.equal(mode(s), "quiet");
   const st = must(E.act(s, { do: "session", topic: 1 }, at)); assert.equal(mode(st), "strict"); assert.equal(mode(st, noon(1)), "quiet", "a session ends with its day");
+  const up = must(E.act(s, { do: "study" }, at)); assert.equal(mode(up), "strict", "studying starts with the study page"); assert.equal(mode(must(E.act(up, { do: "back" }, at))), "quiet"); assert.equal(mode(must(E.act(up, { do: "blind" }, at))), "quiet");
+  assert.deepEqual(E.tidy(JSON.parse(JSON.stringify(up))), up); assert.equal(mode(must(E.act(play(s, 0), { do: "study" }, at))), "off", "the evening before, YouTube stays as it is until a topic is followed");
   assert.equal(mode(play(st, 0)), "off"); assert.equal(mode(play(st, 0), noon(1)), "quiet");
   const set = (x, v) => must(E.act(x, { do: "filter", value: v }, at));
   assert.equal(mode(set(play(s, 0), "always")), "quiet"); assert.equal(mode(set(s, "study")), "off"); assert.equal(mode(set(st, "study")), "strict"); assert.equal(mode(set(st, "off")), "off");

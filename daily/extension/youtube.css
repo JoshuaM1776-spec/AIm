@@ -15,7 +15,7 @@ html:is([data-aim-daily="quiet"], [data-aim-daily="strict"]) :is(
   ytd-browse:is([page-subtype="subscriptions"], [page-subtype="trending"]) > :not(aim-daily),
   ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-reel-item-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
   ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]), ytd-rich-item-renderer:has(a[href^="/shorts/"]), ytd-video-renderer:has(a[href^="/shorts/"]),
-  ytd-guide-entry-renderer:has(a[title="Shorts"]), ytd-guide-entry-renderer:has(a[href^="/shorts"]), ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+  ytd-guide-entry-renderer:has(a[title="Shorts"]), ytd-guide-entry-renderer:has(a[href^="/shorts"]), ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
   ytd-watch-flexy #related, ytd-watch-next-secondary-results-renderer,
   .ytp-ce-element, .ytp-endscreen-content, .html5-endscreen, .ytp-videowall-still, .ytp-autonav-endscreen-upnext-container, .ytp-autonav-endscreen-countdown-overlay, .ytp-pause-overlay, .ytp-fullscreen-grid
 ) { display: none !important; }

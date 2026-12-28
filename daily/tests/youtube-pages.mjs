@@ -7,7 +7,7 @@ ytd-browse,ytd-search,ytd-watch-flexy{display:block}[hidden]{display:none!import
 .t{display:block;aspect-ratio:16/9;border-radius:12px;background:#9aa}ytd-search{max-width:1000px;margin:auto;padding:12px 24px}ytd-section-list-renderer{display:block}ytd-video-renderer{display:grid;grid-template-columns:300px 1fr;gap:16px;margin:16px 0}ytd-video-renderer #video-title{font-size:18px}
 ytd-watch-flexy{display:grid;grid-template-columns:1fr 400px;gap:24px;padding:24px}#movie_player{position:relative;aspect-ratio:16/9;background:#111;border-radius:12px;overflow:hidden}h1{font-size:20px}#related{display:block}</style></head><body><ytd-app>
 <ytd-masthead><b>YouTube</b><form><input name="search_query" aria-label="Search"></form><div id="end"></div></ytd-masthead>
-<ytd-guide-entry-renderer id="guideShorts"><a title="Shorts" href="/shorts/"></a></ytd-guide-entry-renderer>${body}</ytd-app>
+<ytd-guide-entry-renderer id="guideShorts"><a title="Shorts" href="/shorts/">Shorts</a></ytd-guide-entry-renderer><ytd-mini-guide-entry-renderer id="miniShorts"><a aria-label="Shorts" href="/shorts/">Shorts</a></ytd-mini-guide-entry-renderer>${body}</ytd-app>
 <script>document.addEventListener("click",e=>{const b=e.target.closest(".ytp-button"),t=b&&b.querySelector(".ytp-autonav-toggle-button");if(t)t.setAttribute("aria-checked",String(t.getAttribute("aria-checked")!=="true"))});
 window.ytNav=u=>{history.pushState({},"",u);const id=new URL(location.href).searchParams.get("v"),f=document.querySelector("ytd-watch-flexy");if(id&&f)f.setAttribute("video-id",id);dispatchEvent(new Event("yt-navigate-finish"))}</script></body></html>`;
 
@@ -28,7 +28,7 @@ export async function serveYouTube(ctx, { dark = false } = {}) {
   await ctx.route(/^https:\/\/www\.youtube\.com\//, route => {
     const u = new URL(route.request().url()), p = u.pathname;
     if (p === "/oembed") { const t = TITLES[new URL(u.searchParams.get("url")).searchParams.get("v")]; return t ? route.fulfill({ contentType: "application/json", body: JSON.stringify({ title: t }) }) : route.fulfill({ status: 404, body: "" }); }
-    const body = p === "/watch" ? watch(u.searchParams.get("v"), dark) : p === "/results" ? results(dark) : p.startsWith("/shorts/") ? shorts(dark) : p === "/feed/subscriptions" ? subs(dark) : home(dark);
+    const body = p === "/watch" ? watch(u.searchParams.get("v"), dark) : p === "/results" ? results(dark) : /^\/shorts(\/|$)/.test(p) ? shorts(dark) : p === "/feed/subscriptions" ? subs(dark) : home(dark);
     route.fulfill({ contentType: "text/html", body, headers: { "content-security-policy": "require-trusted-types-for 'script'" } });
   });
 }

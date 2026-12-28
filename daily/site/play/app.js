@@ -124,7 +124,7 @@
       h("p", { class: "when" }, ahead ? `Tomorrow · Day ${E.number(d.id)}` : whenLine(d)), heading(ahead ? "Get ready for tomorrow" : "What to know first"),
       h("p", { class: "story" }, ahead ? d.teaser : "Three things that will help with this one. Open any you're not sure about: there's a short answer in each, and a search if you want more."),
       topicList(d),
-      !inExtension && !bridged ? h("p", { class: "soft" }, "With the extension, YouTube stays on these topics while you study. ", getIt()) : state.settings.filter === "off" ? h("p", { class: "soft" }, "The YouTube filter is off. You can turn it on in ", h("a", { href: "#settings" }, "Settings"), ".") : h("p", { class: "soft" }, "While you study, YouTube shows only what's about these topics."),
+      !inExtension && !bridged ? h("p", { class: "soft" }, "With the extension, YouTube stays on these topics while you study. ", getIt()) : state.settings.filter === "off" ? h("p", { class: "soft" }, "The YouTube filter is off. You can turn it on in ", h("a", { href: "#settings" }, "Settings"), ".") : h("p", { class: "soft" }, ahead ? "Follow a topic to YouTube, and it stays on these three." : "While you study, YouTube shows only what's about these topics."),
       h("div", { class: "row" }, ahead ? h("p", { class: "soft" }, "The day itself opens at midnight.") : h("button", { class: "main", onclick: () => send({ do: "ready" }) }, "I'm ready"),
         h("button", { class: "quiet", onclick: () => { if (ahead) { aheadOpen = false; send({ do: "back" }); } else send({ do: "back" }); } }, ahead ? "Back to today" : "Read the story again"))
     ];

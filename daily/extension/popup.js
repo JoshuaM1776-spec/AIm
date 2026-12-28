@@ -27,7 +27,7 @@
 
     const f = E.filterFor(state, at), sd = f.mode === "strict" && E.dayById(state.session.id);
     const act = (text, m, cls = "") => h("button", { textContent: text, className: cls, onclick: async () => show((await ask(m)).state) });
-    const line = f.paused ? [`YouTube is back to normal until ${clock(f.paused)}.`] : sd ? [h("b", { textContent: "Studying " + sd.topics[state.session.topic].name.toLowerCase() + ". " }), "YouTube is keeping to today's topics."]
+    const line = f.paused ? [`YouTube is back to normal until ${clock(f.paused)}.`] : sd ? [h("b", { textContent: state.session.topic == null ? "Studying. " : "Studying " + sd.topics[state.session.topic].name.toLowerCase() + ". " }), "YouTube is keeping to today's topics."]
       : f.mode === "quiet" ? [h("b", { textContent: "YouTube is quiet. " }), state.settings.filter === "until" ? "Feeds and Shorts come back when today's challenge is done." : "Feeds, Shorts and recommendations are hidden."]
       : state.settings.filter === "off" ? ["The YouTube filter is off."] : ["YouTube is as usual."];
     const bottom = h("div", { className: "filter" }, h("p", {}, ...line),

@@ -111,7 +111,7 @@
     }
     const all = "aimDailyAll" in root.dataset, t = view.study.topics[view.study.topic];
     place("results", $(YT.list, page)?.parentElement || page, ["results", hidden, shown > 0, all], "bar", () => [
-      h("span", {}, h("b", { textContent: t.name + ". " }), hidden ? all ? "Showing everything, on topic or not." : `${hidden} ${hidden === 1 ? "result that isn't" : "results that aren't"} about today's topics ${hidden === 1 ? "is" : "are"} hidden.` : "Everything here looks on topic."),
+      h("span", {}, h("b", { textContent: (t ? t.name : "Studying") + ". " }), hidden ? all ? "Showing everything, on topic or not." : `${hidden} ${hidden === 1 ? "result that isn't" : "results that aren't"} about today's topics ${hidden === 1 ? "is" : "are"} hidden.` : "Everything here looks on topic."),
       h("span", { className: "row" }, hidden ? h("button", { className: "q", textContent: all ? "Hide them" : "Show them", onclick: () => { root.toggleAttribute("data-aim-daily-all"); results(); } }) : null, h("button", { className: "q", textContent: "Stop studying", onclick: () => act({ do: "session-end" }) }))]);
   }
 
@@ -147,8 +147,8 @@
     if (gated !== id) { gated = id; wasPlaying = !v || !v.paused || v.currentTime < 1; }
     if (v && !v.paused) v.pause();
     const t = view.study.topics[view.study.topic], had = $('aim-daily[data-place="gate"]');
-    const host = place("gate", player, ["gate", id], "cover", () => [h("div", {}, h("h2", { textContent: "Is this one part of today's study?" }), h("p", { textContent: `You're looking into ${t.name.toLowerCase()}, and this title doesn't sound like it.` }),
-      h("div", { className: "row" }, h("a", { className: "b main", href: searchUrl(t), textContent: "Back to " + t.name.toLowerCase() }), h("button", { textContent: "Yes, watch it", onclick: async () => { ungate(true); view.study.allowed.push(id); await act({ do: "allow", video: id }); } })))]);
+    const host = place("gate", player, ["gate", id], "cover", () => [h("div", {}, h("h2", { textContent: "Is this one part of today's study?" }), h("p", { textContent: t ? `You're looking into ${t.name.toLowerCase()}, and this title doesn't sound like it.` : `Its title doesn't sound like ${view.study.topics.map(x => x.name.toLowerCase()).join(", ")}.` }),
+      h("div", { className: "row" }, h("a", { className: "b main", href: searchUrl(t || view.study.topics[0]), textContent: t ? "Back to " + t.name.toLowerCase() : "Look up " + view.study.topics[0].name.toLowerCase() }), h("button", { textContent: "Yes, watch it", onclick: async () => { ungate(true); view.study.allowed.push(id); await act({ do: "allow", video: id }); } })))]);
     if (!had) host.shadowRoot.querySelector("a")?.focus({ preventScroll: true });
   }
   // A video that starts, or is started, while the question is up waits for the answer.
@@ -162,13 +162,13 @@
   function autoplayBack() { if (mark() !== "on") return; const b = $(YT.autoplay, $(YT.player) || document); if (!b) return; if (b.getAttribute("aria-checked") === "false") b.closest("button")?.click(); mark(""); }
 
   function shorts() {
-    const id = location.pathname.match(/^\/shorts\/([\w-]+)/)?.[1];
-    if (!on() || !id) return clear("shorts");
+    const id = location.pathname.match(/^\/shorts(?:\/([\w-]*))?\/?$/)?.[1] ?? (/^\/shorts\/?$/.test(location.pathname) ? "" : null);
+    if (!on() || id == null) return clear("shorts");
     document.querySelectorAll("video").forEach(v => v.pause());
     place("shorts", $(YT.shorts) || $(YT.app) || document.body, ["shorts", id], "cover", () => [h("div", {}, h("h2", { textContent: "Shorts are resting" }), h("p", { textContent: view.study ? "They'll be back when you're done studying." : view.day ? "They come back when today's challenge is done." : "You've asked for YouTube to stay quiet." }),
-      h("div", { className: "row" }, h("button", { className: "main", textContent: view.day && !view.study ? "Open today's challenge" : "Open Aim Daily", onclick: () => openApp("today") }), h("a", { className: "b", href: "/watch?v=" + id, textContent: "Watch just this one" }), pause(15, "Pause for 15 minutes")))]);
+      h("div", { className: "row" }, h("button", { className: "main", textContent: view.day && !view.study ? "Open today's challenge" : "Open Aim Daily", onclick: () => openApp("today") }), id && h("a", { className: "b", href: "/watch?v=" + id, textContent: "Watch just this one" }), pause(15, "Pause for 15 minutes")))]);
   }
-  document.addEventListener("playing", e => { if (on() && location.pathname.startsWith("/shorts/") && e.target.tagName === "VIDEO") e.target.pause(); }, true);
+  document.addEventListener("playing", e => { if (on() && /^\/shorts(\/|$)/.test(location.pathname) && e.target.tagName === "VIDEO") e.target.pause(); }, true);
 
   // ---------------- keeping up with a page that never reloads ----------------
   function apply() {

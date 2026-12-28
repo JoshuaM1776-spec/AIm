@@ -56,7 +56,7 @@ async function extension() {
   await first.close();
   const y = await ctx.newPage(), mode = () => y.evaluate(() => document.documentElement.dataset.aimDaily), seen = s => y.locator(s).first().isVisible();
   await y.goto("https://www.youtube.com/");
-  step("YouTube's homepage: the day instead of the feed", await until(async () => (await mode()) === "quiet" && await y.getByRole("heading", { name: "The bridge is gone" }).isVisible()) && !(await seen("ytd-rich-grid-renderer")) && !(await seen("#guideShorts")));
+  step("YouTube's homepage: the day instead of the feed", await until(async () => (await mode()) === "quiet" && await y.getByRole("heading", { name: "The bridge is gone" }).isVisible()) && !(await seen("ytd-rich-grid-renderer")) && !(await seen("#guideShorts")) && !(await seen("#miniShorts")));
   step("  search is still there", await seen("input[name=search_query]"));
   step("  and the valley is drawn, under YouTube's Trusted Types rule", await y.evaluate(() => document.querySelector("aim-daily").shadowRoot.querySelectorAll("svg polygon").length > 100));
   await y.goto("https://www.youtube.com/results?search_query=anything"); await wait(400);
@@ -66,12 +66,16 @@ async function extension() {
   step("  autoplay is switched off", await until(async () => (await y.getAttribute(".ytp-autonav-toggle-button", "aria-checked")) === "false"));
   await y.goto("https://www.youtube.com/shorts/s1abcdefghi");
   step("Shorts are covered, and the Short is paused", await until(async () => await y.getByText("Shorts are resting").isVisible() && await y.evaluate(() => document.querySelector("video").paused)));
+  await y.goto("https://www.youtube.com/shorts/");
+  step("  so is the Shorts page before one is picked", await until(async () => await y.getByText("Shorts are resting").isVisible() && !(await y.getByText("Watch just this one").count())));
   await y.goto("https://www.youtube.com/feed/subscriptions");
   step("the subscriptions feed rests too", await until(() => y.getByText("This feed is resting").isVisible()) && !(await seen("#subsGrid")));
 
   const a = await ctx.newPage(); await a.goto(app);
   step("studying up is the default, going in blind is offered", (await a.locator(".row button.main").textContent()) === "Study up first" && await a.getByRole("button", { name: "Go in blind" }).isVisible());
   await a.getByRole("button", { name: "Study up first" }).click();
+  await y.goto("https://www.youtube.com/results?search_query=anything");
+  step("choosing to study is enough: YouTube keeps to the topics however you get there", await until(async () => (await mode()) === "strict" && !(await seen("#r-catvideo333")) && await seen("#r-trussvideo1")));
   await a.locator("summary").first().click();
   step("a topic opens with an answer in it", await until(async () => await a.getByText("leans into a diamond").isVisible()));
   const [r] = await Promise.all([ctx.waitForEvent("page"), a.getByRole("link", { name: "Watch on YouTube" }).first().click()]);
