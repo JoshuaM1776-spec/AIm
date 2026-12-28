@@ -14,6 +14,40 @@ function toast(msg) {
   toast.timer = setTimeout(() => (t.style.display = "none"), 3000);
 }
 
+// Your data (0.88): download a backup, restore one, or erase everything. Each asks first where it
+// replaces or removes anything.
+$("backupDownload").onclick = async () => {
+  const b = await send({ type: "backup-export" });
+  if (!b?.data) return toast("Couldn't make a backup just now.");
+  const day = new Date().toISOString().slice(0, 10);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: "application/json" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `${BRAND.toLowerCase()}-backup-${day}.json` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $("backupNote").textContent = `Downloaded: ${b.counts.aims} aim${b.counts.aims === 1 ? "" : "s"} and ${b.counts.plans} plan${b.counts.plans === 1 ? "" : "s"}. Keep the file somewhere safe.`;
+};
+$("backupChoose").onclick = () => $("backupFile").click();
+$("backupFile").onchange = async e => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  let backup = null;
+  try { backup = JSON.parse(await file.text()); } catch { return toast("That file isn't a backup from Aim."); }
+  if (backup?.app !== "aim" || backup?.kind !== "backup") return toast("That file isn't a backup from Aim.");
+  const when = backup.at ? new Date(backup.at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : "an earlier day";
+  if (!confirm(`Restore the backup from ${when}? It replaces the aims, plans and settings in this browser.`)) return;
+  const r = await send({ type: "backup-import", backup });
+  if (r?.result !== "applied") return toast(r?.message || "Couldn't restore that backup.");
+  toast(`Restored: ${r.aims} aim${r.aims === 1 ? "" : "s"} and ${r.plans} plan${r.plans === 1 ? "" : "s"}.`);
+  render();
+};
+$("eraseAll").onclick = async () => {
+  if (!confirm(`Erase everything ${BRAND} keeps in this browser? Your aims, plans, notes, learning record and settings go, and can't be brought back without a backup. This browser is also signed out of ${BRAND}.`)) return;
+  const r = await send({ type: "erase-all" });
+  if (r?.result !== "applied") return toast("Couldn't erase just now.");
+  location.href = "welcome.html";
+};
+
 async function setSetting(key, value) {
   const r = await send({ type: "setting", key, value });
   toast(r?.result === "applied" ? "Saved." : "Couldn't save that.");

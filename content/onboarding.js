@@ -54,7 +54,8 @@ function showCoach(target, { title, body, step, of, primary, onPrimary, onBack, 
   if (rect.top < 64 || rect.bottom > innerHeight - 160) target.scrollIntoView({ block: "center" });
   place();
   requestAnimationFrame(place);
-  bubble.querySelector(".wp-coach-next").focus({ preventScroll: true });
+  // A tip never takes focus from a dialog that's open.
+  if (!modal) bubble.querySelector(".wp-coach-next").focus({ preventScroll: true });
 }
 
 const tipSeen = key => !status.onboarding || !!status.onboarding.tips?.[key];

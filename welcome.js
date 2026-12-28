@@ -100,7 +100,7 @@ const scrollDown = () => requestAnimationFrame(() => window.scrollTo({ top: docu
 // Aim says something (text, or nodes), after a short pause that reads like thinking.
 async function say(...kids) {
   if (skipped) throw new Skip();
-  const dots = node("div", { className: "msg aim typing", ariaLabel: `${BRAND} is typing` }, node("i"), node("i"), node("i"));
+  const dots = node("div", { className: "msg aim typing", role: "status", ariaLabel: `${BRAND} is typing` }, node("i"), node("i"), node("i"));
   thread.append(dots); scrollDown();
   await sleep(Math.min(900, 250 + kids.filter(k => typeof k === "string").join(" ").length * 6));
   dots.remove();

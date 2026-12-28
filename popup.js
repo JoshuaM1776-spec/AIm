@@ -293,6 +293,15 @@ async function render() {
 document.getElementById("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 document.getElementById("limits").addEventListener("click", () => send({ type: "open-options", section: "advanced" }));
 document.getElementById("record").addEventListener("click", () => send({ type: "open-record" }));
+document.getElementById("help").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("help.html") }).then(() => window.close()));
+// Just updated to a new release: one line, until it's opened.
+chrome.storage.local.get("whatsNew").then(({ whatsNew }) => {
+  const a = document.getElementById("whatsNew");
+  if (!whatsNew || !a) return;
+  a.replaceChildren(`${BRAND} was updated to ${whatsNew}. `, el("b", {}, "See what's new"));
+  a.hidden = false;
+  a.onclick = e => { e.preventDefault(); send({ type: "whats-new-seen" }); chrome.tabs.create({ url: chrome.runtime.getURL("help.html#new") }).then(() => window.close()); };
+}).catch(() => {});
 document.getElementById("plusPage").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("plus.html") }));
 // Only when this copy of Aim has a Plus server to talk to.
 send({ type: "plus-brief" }).then(r => { document.getElementById("plusPage").hidden = !r?.configured; });

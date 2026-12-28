@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help</title>
+<link rel="stylesheet" href="aim.css">
+<style>
+  /* Help (0.88): how Aim works in five lines, the shortcut, your data, questions, and how to reach us. */
+  .ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .ways li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; margin: 0; }
+  .ways .n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tonal); border: 1px solid var(--divider);
+    font: 700 14px/1 var(--font-display); color: var(--gold); }
+  .ways b { display: block; font: 600 15px/21px var(--font-display); margin-bottom: 2px; }
+  .ways span { color: var(--muted); }
+  kbd { display: inline-block; min-width: 18px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--divider); border-bottom-width: 2px;
+    background: var(--tonal); font: 600 13px/18px var(--font); color: var(--text); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .faq details { border-top: 1px solid var(--divider); padding: 12px 0; }
+  .faq details:first-of-type { border-top: 0; padding-top: 4px; }
+  .faq summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--gold); font-weight: 700; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { color: var(--muted); margin: 8px 0 0; }
+  .card + .card { margin-top: 16px; }
+  .card h2 { margin-bottom: 10px; }
+  .version { color: var(--muted); font-size: 13px; margin-top: 18px; text-align: center; }
+  .new-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+  .new-list b { font-weight: 600; }
+  .new-list li { color: var(--muted); }
+  .new-list li b { color: var(--text); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="page-head">
+    <img class="for-light" src="icons/48.png" alt=""><img class="for-dark" src="icons/light/48.png" alt="">
+    <span class="brand" data-brand>Aim</span><span class="crumb">Help</span>
+  </header>
+  <h1>Help</h1>
+  <p class="lede">How <span data-brand>Aim</span> works, and answers to the questions people ask most.</p>
+
+  <section class="card news" id="new" aria-labelledby="h-new">
+    <h2 id="h-new">What's new</h2>
+    <ul class="new-list">
+      <li><b>Your data, in your hands.</b> Settings → Your data: download a backup, restore it on another computer, or erase everything and start fresh.</li>
+      <li><b>Your learning record shows your plans.</b> Every lesson with its steps, how a Try went in your words, what you explained, and how the Final Challenge went. Print it, or save it as a PDF.</li>
+      <li><b>A keyboard shortcut.</b> Alt+Shift+A opens <span data-brand>Aim</span> from any tab, and Aim's menus and dialogs work from the keyboard and with screen readers.</li>
+      <li><b>Help, here.</b> How it works, answers, and how to reach us, from the You menu and the toolbar popup.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-how">
+    <h2 id="h-how">How it works</h2>
+    <ol class="ways">
+      <li><span class="n" aria-hidden="true">1</span><div><b>Say what you're here for</b><span>Search on YouTube's homepage. Your search becomes your aim, and later searches that fit stay on it.</span></div></li>
+      <li><span class="n" aria-hidden="true">2</span><div><b>YouTube stays on it</b><span>Shorts, recommendations, autoplay and the busy feeds step aside. If a video wanders off your aim, Aim asks first. You can always say yes.</span></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><b>Take a break when you want one</b><span>Breaks are free browsing from a daily allowance you choose. When one ends, you're back where you were.</span></div></li>
+      <li><span class="n" aria-hidden="true">4</span><div><b>Learn on a plan</b><span>Add an interest and its goal, or your syllabus, under Learning plans. Each lesson is a few steps (Watch, Read, Try, Explain) and ends with a Final Challenge where you show it.</span></div></li>
+      <li><span class="n" aria-hidden="true">5</span><div><b>Try the Weekly Challenge</b><span>A new story each week, the same for everyone: real problems, worked out with what you know, chapter by chapter.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-keys">
+    <h2 id="h-keys">Keyboard shortcut</h2>
+    <p class="row"><span>Open <span data-brand>Aim</span> from anywhere in Chrome:</span> <kbd id="shortcut">Alt+Shift+A</kbd></p>
+    <p class="muted" id="shortcutNote">Change it, or set one if Chrome didn't, on Chrome's shortcuts page.</p>
+    <button class="btn tonal" type="button" id="shortcuts">Open Chrome's shortcuts page</button>
+  </section>
+
+  <section class="card" aria-labelledby="h-data">
+    <h2 id="h-data">Your data</h2>
+    <p>Your aims, plans, notes and learning record are kept in this browser, not on a server. If you sign in, a feature sends only what it needs, when you use it, and with Aim Plus, sync keeps a copy for your other computers if you turn it on.</p>
+    <p class="muted">Removing <span data-brand>Aim</span> removes what it kept in this browser. Download a backup first if you want to keep it, or to move it to another computer.</p>
+    <div class="row"><a class="btn tonal" href="options.html#data">Back up or restore</a><a href="privacy.html" id="privacyLink">Privacy policy</a></div>
+  </section>
+
+  <section class="card faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">Questions</h2>
+    <details><summary>A video paused and asked what I'm here for</summary>
+      <p>With no aim and no break, Aim asks before a video plays: set an aim, or take a break. Searching from YouTube's homepage sets an aim for you.</p></details>
+    <details><summary>Aim doesn't show up on YouTube</summary>
+      <p>Reload the YouTube tab. Aim runs on youtube.com in Chrome, Edge and Brave on a computer, not on phones or the YouTube app. If you just installed or updated Aim, open tabs need a reload.</p></details>
+    <details><summary>I want YouTube's normal homepage back</summary>
+      <p>Settings → YouTube experience → What should greet you? Choose the regular YouTube feed. Each distraction (Shorts, recommendations, autoplay) can be turned back on there too.</p></details>
+    <details><summary>Does Aim block ads?</summary>
+      <p>No. Aim doesn't block or change YouTube's ads, and it works alongside an ad blocker you install yourself.</p></details>
+    <details><summary>Does Aim score me?</summary>
+      <p>No points, streaks or grades. Aim keeps evidence instead: what you watched, what you explained in your own words, and what you tried. Your learning record shows it, and you can print it.</p></details>
+    <details><summary>What does Aim Plus add?</summary>
+      <p>More room for the AI that writes your lessons, a practice student whenever you want to explain something, the ideas in each video, Go deeper, scenarios from your own protocols, Pathways and sync. Aim itself stays free.</p></details>
+    <details><summary>How do I cancel Aim Plus, or delete my account?</summary>
+      <p>Settings → Aim Plus. Manage subscription opens Stripe's page, where you can cancel any time; Plus lasts until the end of the period you paid for. Delete account removes your account and everything kept with it on Aim's server.</p></details>
+    <details><summary>Is Aim made by YouTube?</summary>
+      <p>No. Aim is independent, and isn't affiliated with YouTube or Google.</p></details>
+  </section>
+
+  <section class="card" aria-labelledby="h-contact" id="contactCard">
+    <h2 id="h-contact">Something not right?</h2>
+    <p id="contactText">Tell us what happened and what you expected. It helps to say which page you were on.</p>
+    <div class="row" id="contactRow"></div>
+  </section>
+  <p class="version" id="version"></p>
+</main>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="help.js"></script>
+</body>
+</html>

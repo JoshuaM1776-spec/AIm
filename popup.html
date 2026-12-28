@@ -1,7 +1,8 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Aim</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="covers.css">
 <style>
@@ -55,9 +56,13 @@
   .btn:hover { background: var(--tonal-hover); }
   .btn.ghost { background: var(--tonal); }
   .foot { display:flex; justify-content:flex-start; padding: 12px 16px 4px; border-top: 1px solid var(--divider); }
+  .news { display: block; margin: 0 16px 10px; padding: 8px 12px; border-radius: 10px; background: var(--tonal); color: var(--text); font-size: 13px; text-decoration: none; }
+  .news b { color: var(--gold, #f0c48a); font-weight: 600; }
+  .news:hover { text-decoration: underline; }
   .foot a { color: var(--muted); font-size: 12px; cursor: pointer; display: inline; }
   .foot a:hover { color: var(--text); }
   .brand .icon-btn { margin-left: auto; }
+  .brand-name { font: inherit; letter-spacing: inherit; margin: 0; color: inherit; }
   .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: none; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .icon-btn:hover { background: var(--hover); }
   .ring-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
@@ -131,11 +136,13 @@
 </style>
 </head>
 <body>
+<main>
   <div class="brand">
     <img class="logo for-light" src="icons/48.png" alt=""><img class="logo for-dark" src="icons/light/48.png" alt="">
-    <span data-brand>Aim</span>
+    <h1 class="brand-name" data-brand>Aim</h1>
     <button class="icon-btn" id="settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5l1.6 1.2-1.8 3.1-1.9-.7a7 7 0 0 1-1.7 1l-.3 2h-3.6l-.3-2a7 7 0 0 1-1.7-1l-1.9.7-1.8-3.1 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 1.8-3.1 1.9.7a7 7 0 0 1 1.7-1l.3-2h3.6l.3 2a7 7 0 0 1 1.7 1l1.9-.7 1.8 3.1-1.6 1.2a7 7 0 0 1 0 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   </div>
+  <a class="news" id="whatsNew" href="help.html#new" hidden></a>
   <div class="modes" id="modes"></div>
   <div id="session"></div>
   <details class="activity" id="activity">
@@ -152,7 +159,8 @@
     <div class="card" id="history"></div>
     <div class="foot" style="border:0"><a id="clear">Clear history</a></div>
   </details>
-  <div class="foot" style="gap:16px"><a id="limits">Daily limits</a><a id="record">Learning record</a><a id="plusPage" hidden>Aim Plus</a></div>
+  <div class="foot" style="gap:16px"><a id="limits">Daily limits</a><a id="record">Learning record</a><a id="plusPage" hidden>Aim Plus</a><a id="help">Help</a></div>
+</main>
   <script src="covers.js"></script>
   <script src="popup.js"></script>
 </body>

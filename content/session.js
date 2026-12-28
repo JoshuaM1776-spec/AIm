@@ -30,7 +30,7 @@ function renderChip() {
   if (chip.dataset.sig === sig) return tickCountdown();
   chip.dataset.sig = sig;
   chip.replaceChildren(...[el("button", {
-    class: "wp-pill" + (brk ? " wp-pill-break" : ""), title: purpose?.text ? `${BRAND}: ${purpose.text}` : BRAND, "aria-haspopup": "menu",
+    class: "wp-pill" + (brk ? " wp-pill-break" : ""), title: purpose?.text ? `${BRAND}: ${purpose.text}` : BRAND, "aria-haspopup": "dialog", "aria-expanded": "false",
     onclick: e => { e.stopPropagation(); dropdown ? closeDropdown() : openDropdown(); }
   }, icon(brk ? "coffee" : "logo"), el("span", { class: "wp-pill-label" }, label),
     time ? el("span", { class: "wp-pill-time" }, time) : null, icon("chevron")),
@@ -52,13 +52,17 @@ function openDropdown() {
   const pill = fromScene || $("#wp-chip .wp-pill");
   if (!pill) return;
   const r = pill.getBoundingClientRect();
-  dropdown = el("div", { class: "wp wp-dropdown", role: "menu", onclick: e => e.stopPropagation() },
+  dropdown = el("div", { class: "wp wp-dropdown", role: "dialog", "aria-label": `${BRAND}'s menu`, onclick: e => e.stopPropagation() },
     ...(brk ? breakMenu() : activePurpose() ? purposeMenu() : idleMenu()), fromScene ? sceneYou() : null);
   dropdown.style.top = `${r.bottom + 8}px`;
   document.body.append(dropdown);
   // Right-aligned under the pill, but always inside the window, wherever YouTube puts the pill.
   const w = dropdown.offsetWidth;
   dropdown.style.left = `${Math.max(16, Math.min(r.right - w, innerWidth - w - 16))}px`;
+  dropdownFrom = pill;
+  pill.setAttribute("aria-expanded", "true");
+  // Opened from the keyboard, focus goes into the menu; a mouse click leaves it where it is.
+  if (pill.matches(":focus-visible")) focusFirst(dropdown);
 }
 
 // Aim's menu on YouTube mirrors the toolbar popup (popup.js): Focus or Explore, the aim with its book,

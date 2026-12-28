@@ -7,7 +7,7 @@
   const head = document.querySelector(".page-head");
   if (!head || head.querySelector(".places")) return;
   const file = location.pathname.split("/").pop() || "";
-  const YOU = { "pathways.html": "pathways.html", "options.html": "options.html", "plus.html": "options.html", "design.html": "options.html", "weekly-editor.html": "options.html" };
+  const YOU = { "help.html": "help.html", "pathways.html": "pathways.html", "options.html": "options.html", "plus.html": "options.html", "design.html": "options.html", "weekly-editor.html": "options.html" };
   const mine = YOU[file] || "";
   const node = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
   const link = (href, text, current) => {
@@ -23,7 +23,7 @@
   const menu = node("div", { className: "me-menu", hidden: true });
   menu.setAttribute("role", "menu");
   for (const [text, href] of [["Settings", "options.html"], ["Learning plans", "path.html"], ["Learning record", "record.html"], ["Pathways", "pathways.html"],
-    ["Your subscriptions", "channels.html"], ["References", "references.html"]]) {
+    ["Your subscriptions", "channels.html"], ["References", "references.html"], ["Help", "help.html"]]) {
     const a = link(href, text, href === mine || (href === "record.html" && file === "record.html"));
     a.setAttribute("role", "menuitem");
     menu.append(a);

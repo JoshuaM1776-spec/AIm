@@ -411,6 +411,38 @@ function lessonRecord(p, paths = []) {
     steps, explained: parts.filter(m => m.status === "explained").map(m => m.title),
     result: tried ? { outcome: tried.outcome, at: tried.at, shown: tried.shown || [], answer: clip(tried.answer, 400) } : null };
 }
+// ---------- Your data (0.88): a backup to keep, restored or erased in one place ----------
+// Everything Aim keeps is in this browser, so a backup is its whole storage, less what belongs to
+// this browser alone: sync's place in the queue, work not yet sent, and caches that refill. The Aim
+// Plus sign-in is never in storage, so it's never in a backup.
+const BACKUP_SKIP = new Set(["sync", "syncDeleted", "hsOutbox", "weeklyCache", "dailyCache", "learnCache", "chToday", "whatsNew"]);
+async function backupExport() {
+  const all = await chrome.storage.local.get(null);
+  const data = Object.fromEntries(Object.entries(all).filter(([k]) => !BACKUP_SKIP.has(k)));
+  const aims = (all.purpose ? 1 : 0) + (all.paused || []).length + (all.history || []).filter(h => h.type === "purpose").length;
+  return { app: "aim", kind: "backup", version: chrome.runtime.getManifest().version, schemaVersion: all.schemaVersion || SCHEMA_VERSION,
+    at: Date.now(), counts: { aims, plans: (all.paths || []).length }, data };
+}
+async function backupImport(b) {
+  const bad = { result: "error", message: "That file isn't a backup from Aim." };
+  if (!b || typeof b !== "object" || b.app !== "aim" || b.kind !== "backup" || !b.data || typeof b.data !== "object" || Array.isArray(b.data)) return bad;
+  if (Number(b.data.schemaVersion || 0) > SCHEMA_VERSION) return { result: "error", message: "That backup is from a newer version of Aim. Update Aim, then try again." };
+  const data = Object.fromEntries(Object.entries(b.data).filter(([k]) => !BACKUP_SKIP.has(k)));
+  const keep = await chrome.storage.local.get(["sync"]); // this browser's place in sync stays
+  await chrome.storage.local.clear();
+  await chrome.storage.local.set({ ...data, ...(keep.sync ? { sync: { ...keep.sync, hashes: {} } } : {}) });
+  await migrateStorage();
+  const now = await chrome.storage.local.get(["paused", "history", "paths", "purpose"]);
+  return { result: "applied", aims: (now.purpose ? 1 : 0) + (now.paused || []).length + (now.history || []).filter(h => h.type === "purpose").length, plans: (now.paths || []).length };
+}
+// Erase everything Aim keeps in this browser and start fresh, as if just installed. Sync is turned off
+// here; an Aim Plus account and what it keeps on the server are deleted from Settings → Aim Plus.
+async function eraseAll() {
+  await chrome.storage.local.clear();
+  await migrateStorage();
+  return { result: "applied" };
+}
+
 function breakRecord(b) {
   return { type: "break", id: b.id, startedAt: b.startedAt, endedAt: Date.now(), usedSec: Math.round(b.usedSec),
     oneVideo: !!b.oneVideoId, videos: b.videos, theme: b.theme?.text || null };

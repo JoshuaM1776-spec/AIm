@@ -148,7 +148,7 @@ function ways(a, refs) {
   const pick = ready ? "explain" : pr && !pr.triedAt ? "apply" : study && study.checked < study.of ? "learn" : field ? "apply" : !a.videos ? "learn" : "explain";
   return node("div", { className: "ways", id: "ways" }, [learn, explain, apply].map(w => node("div", { className: `way${w.key === pick ? " best" : ""}`, title: w.title },
     w.key === pick ? node("span", { className: "pill strong", textContent: "Next for this aim" }) : null,
-    node("h3", { textContent: w.title }), node("span", { className: "what", textContent: w.what }),
+    node("h2", { className: "way-h", textContent: w.title }), node("span", { className: "what", textContent: w.what }),
     node("span", { className: "next", textContent: w.next[0] }, node("small", { textContent: w.next[1] })),
     node("div", { className: "go" }, ...w.buttons.filter(Boolean)))));
 }

@@ -4,6 +4,13 @@
 
 importScripts("content/guess-shared.js", "content/weekly-shared.js", "store.js", "config.js", "plus.js", "sync.js");
 
+// When Aim is removed, the website's goodbye page opens, if config.js names a website. Nothing is
+// added to the address: the page learns nothing about you.
+{
+  const site = String(self.AIM_ABOUT?.siteUrl || "").trim().replace(/\/+$/, "");
+  if (/^https:\/\/[^\s"']+$/.test(site)) chrome.runtime.setUninstallURL(`${site}/goodbye.html`).catch(() => {});
+}
+
 // Fires on first install and on every update or reload of the extension. A new install opens the
 // welcome tour; an update from before onboarding existed skips it (see setOnboarding in store.js).
 chrome.runtime.onInstalled.addListener(details => serial(async () => {
@@ -14,6 +21,11 @@ chrome.runtime.onInstalled.addListener(details => serial(async () => {
     await chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
   } else if (details.reason === "update" && !onboarding) await setOnboarding({ seenAll: true });
   if (details.reason === "update") await chrome.storage.local.remove(["dailyCache", "dailyMine", "chToday"]);
+  // A new release (0.88): the popup says so once, with a link to Help's What's new. Fixes within a
+  // release (0.88.1, 0.88.2) say nothing.
+  const now = chrome.runtime.getManifest().version, was = details.previousVersion || "";
+  const release = v => String(v).split(".").slice(0, 2).join(".");
+  if (details.reason === "update" && was && release(was) !== release(now)) await chrome.storage.local.set({ whatsNew: now });
 }));
 
 // Also checked before the first message after the worker starts, in case an update
@@ -66,6 +78,15 @@ function familyFresh() {
 
 // Changes to stored data run one at a time (see serial in store.js).
 const writes = {
+  "backup-import": (m, sender) => (ownPage(sender) ? backupImport(m.backup) : { result: "error", message: "Not from here." }),
+  // Erasing also signs this browser out of Aim Plus; the account and what it keeps stay (Settings →
+  // Aim Plus → Delete account removes those).
+  "erase-all": async (m, sender) => {
+    if (!ownPage(sender)) return { result: "error", message: "Not from here." };
+    await plusSignOut().catch(() => {});
+    return eraseAll();
+  },
+  "whats-new-seen": async () => { await chrome.storage.local.remove("whatsNew"); return { result: "applied" }; },
   "tick": m => recordTick(Math.min(30, Math.max(0, Number(m.seconds) || 0)), m.video?.id ? m.video : null),
   "purpose-start": m => startPurpose({ text: m.text, search: m.search, limitMin: m.limitMin, video: m.video, learn: m.learn }),
   "learn-cache": m => saveLearnCache(m.channels),
@@ -186,6 +207,7 @@ const reads = {
   "ref-excerpts": m => refExcerpts(Array.isArray(m.ids) ? m.ids.map(String) : [], String(m.about || ""), Math.min(20000, Number(m.maxChars) || 12000)),
   "targets": () => readAll().then(resumable),
   "record": async () => learningRecord({ ...(await readAll()), paths: await pathsAll() }),
+  "backup-export": (m, sender) => (ownPage(sender) ? backupExport() : { result: "error", message: "Not from here." }),
   "channels-page": () => channelsPage(),
   "open-design": m => chrome.tabs.create({ url: chrome.runtime.getURL("options.html" + (/^(home|shorts|watching)$/.test(m.stage || "") ? `#${m.stage}` : "#design")) }).then(() => ({ result: "applied" })),
   "open-path": m => chrome.tabs.create({ url: chrome.runtime.getURL(`path.html?id=${encodeURIComponent(String(m.id || ""))}`) }).then(() => ({ result: "applied" })),
@@ -207,6 +229,7 @@ const reads = {
   "open-scenario": m => chrome.tabs.create({ url: chrome.runtime.getURL(`scenario.html?aim=${encodeURIComponent(String(m.aimId || ""))}`) }).then(() => ({ result: "applied" })),
   "open-aim": m => chrome.tabs.create({ url: chrome.runtime.getURL(`aim.html?id=${encodeURIComponent(String(m.id || ""))}`) }).then(() => ({ result: "applied" })),
   "open-record": () => chrome.tabs.create({ url: chrome.runtime.getURL("record.html") }).then(() => ({ result: "applied" })),
+  "open-help": () => chrome.tabs.create({ url: chrome.runtime.getURL("help.html") }).then(() => ({ result: "applied" })),
   // YouTube tabs may only learn whether to offer Plus features.
   "plus-brief": () => plusBrief(),
   // The librarian's two tasks, which YouTube tabs may call for a signed-in account (see plus.js).
@@ -263,6 +286,9 @@ async function weeklyPeek() {
   const story = await weeklyFirstStory();
   return story ? { ...c, story, from: "first", standIn: true } : c;
 }
+
+// Your data (0.88): a backup, a restore or erasing everything comes only from Aim's own pages.
+const ownPage = sender => !!sender?.url?.startsWith(chrome.runtime.getURL(""));
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !msg) return;

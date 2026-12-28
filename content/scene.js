@@ -61,7 +61,7 @@ function sceneTop() {
       tab("break", "coffee", "Break", () => sceneGo("break")),
       tab("library", "book", "Library", () => send({ type: "open-targets", same: true }))),
     el("div", { class: "wp-scene-me-wrap" },
-      el("button", { class: "wp-scene-me", "aria-label": `You and ${BRAND}'s menu`, title: "You", "aria-haspopup": "menu",
+      el("button", { class: "wp-scene-me", "aria-label": `You and ${BRAND}'s menu`, title: "You", "aria-haspopup": "dialog", "aria-expanded": "false",
         onclick: e => { e.stopPropagation(); dropdown ? closeDropdown() : openDropdown(); } }, icon("user"))));
 }
 // Under Aim's menu on the homepage: you, and the rest of Aim (YouTube's own bar is under the scene).
@@ -73,6 +73,7 @@ function sceneYou() {
     menuItem("compass", "Learning plans", () => send({ type: "open-path", id: "" })),
     menuItem("chart", "Learning record", () => send({ type: "open-record" })),
     menuItem("book", "Pathways", () => send({ type: "open-pathways" })),
+    menuItem("ask", "Help", () => send({ type: "open-help" })),
     menuItem("play", "Subscriptions", () => { location.href = "/feed/subscriptions"; }),
     menuItem("clock", "History", () => { location.href = "/feed/history"; }));
 }

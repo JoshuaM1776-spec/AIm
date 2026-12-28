@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
@@ -86,6 +86,23 @@
         </select>
       </div>
       <div class="setting"><div class="what"><span id="today"></span></div></div>
+  </section>
+  <section class="card" id="data">
+      <h2>Your data</h2>
+      <p class="muted">Your aims, plans, notes, learning record and settings are kept in this browser. Removing <span data-brand>Aim</span> removes them too, so keep a backup, or use one to move to another computer.</p>
+      <div class="setting">
+        <div class="what"><b>Download a backup</b><span id="backupNote">One file with everything Aim keeps here. Your Aim Plus sign-in is never in it.</span></div>
+        <button class="btn tonal" id="backupDownload" type="button">Download</button>
+      </div>
+      <div class="setting">
+        <div class="what"><b>Restore from a backup</b><span>Replaces what's in this browser with the backup's aims, plans and settings.</span></div>
+        <button class="btn tonal" id="backupChoose" type="button">Choose file…</button>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
+      </div>
+      <div class="setting">
+        <div class="what"><b>Erase everything</b><span>Start fresh, as if you'd just installed <span data-brand>Aim</span>. This browser is signed out; an Aim Plus account itself is deleted under Aim Plus.</span></div>
+        <button class="btn text danger" id="eraseAll" type="button">Erase…</button>
+      </div>
   </section>
   <!-- Aim Homeschool is parked (0.77): its preview stays in the code, hidden here. -->
   <section class="card" id="homeschoolCard" hidden>

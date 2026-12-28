@@ -1200,6 +1200,38 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   await p.waitForTimeout(500);
   step("turning a distraction switch off applies to open tabs", !(await p.evaluate(() => document.documentElement.classList.contains("wp-hide-shorts"))));
 
+  // ---------- Your data (0.88): a backup to download, restore and erase ----------
+  {
+    const [dl] = await Promise.all([opt.waitForEvent("download"), opt.click("#backupDownload")]);
+    const file = await dl.path();
+    const backup = JSON.parse(fs.readFileSync(file, "utf8"));
+    step("Your data: Download a backup saves one file with your aims and settings, without this browser's sync state",
+      dl.suggestedFilename().startsWith("aim-backup-") && backup.app === "aim" && backup.kind === "backup" && !!backup.data.settings && !("sync" in backup.data) &&
+      (await opt.textContent("#backupNote")).includes("Downloaded"), dl.suggestedFilename());
+    await sw.evaluate(() => serial(() => pathAdd({ interest: "Zz restore check", goal: "Gone after restoring" })));
+    opt.once("dialog", d => d.accept());
+    await opt.setInputFiles("#backupFile", file);
+    await opt.waitForTimeout(800);
+    step("Restore from a backup asks first, then puts back what the backup held", !((await store()).paths || []).some(x => x.interest === "Zz restore check") &&
+      (await opt.textContent("#toast")).includes("Restored"));
+    opt.once("dialog", d => d.dismiss());
+    await opt.click("#eraseAll");
+    await opt.waitForTimeout(300);
+    step("Erase everything asks first; saying no changes nothing", opt.url().endsWith("options.html") && !!(await store()).settings);
+    const help = await ctx.newPage();
+    help.on("pageerror", e => errors.push("help: " + e.message));
+    await help.goto(`chrome-extension://${extId}/help.html`);
+    await help.waitForSelector("#version:not(:empty)");
+    const helpText = (await help.textContent("main")).replace(/\s+/g, " ");
+    await help.click(".page-head .me");
+    step("Help (0.88): how it works, the shortcut that opens Aim, your data, questions, how to reach us, and the version; in the You menu",
+      ["How it works", "Keyboard shortcut", "Your data", "Questions", "Something not right?"].every(x => helpText.includes(x)) &&
+      (await help.textContent("#shortcut")).trim().length > 0 && (await help.textContent("#version")).startsWith("Aim ") &&
+      !!(await help.$(".me-menu a[href='help.html'][aria-current='page']")), helpText.slice(0, 120));
+    if (process.env.SHOTS) { await help.setViewportSize({ width: 1000, height: 900 }); await help.screenshot({ path: `${process.env.SHOTS}/help.png`, fullPage: true }); }
+    await help.close();
+  }
+
   // ---------- An aim is a goal (0.67): a search is a session until it shows a goal ----------
   await sw.evaluate(() => serial(async () => {
     await startPurpose({ text: "roman empire", search: "roman empire" });
@@ -1222,6 +1254,20 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("made an aim: named as the goal, a book in the library, and the offer goes away",
     made.text === "Understand why the Roman Empire fell" && made.goal === true && !(await p.$("#wp-aimpanel .wp-ap-goal")) &&
     (await text("#wp-aimpanel")).includes("You're learning"), JSON.stringify({ t: made.text, g: made.goal, offer: !!(await p.$("#wp-aimpanel .wp-ap-goal")), panel: (await text("#wp-aimpanel")).slice(0, 120) }));
+
+  // Erase everything (0.88), last: it asks, then Aim is as if just installed, and the welcome opens.
+  {
+    const o = await ctx.newPage();
+    await o.goto(`chrome-extension://${extId}/options.html#data`);
+    await o.waitForSelector("#eraseAll");
+    o.once("dialog", d => d.accept());
+    await Promise.all([o.waitForURL(/welcome\.html/, { timeout: 8000 }).catch(() => {}), o.click("#eraseAll")]);
+    const after = await store();
+    step("Erase everything: after saying yes, no aims, plans or history are left, settings are the defaults, and the welcome opens",
+      o.url().endsWith("welcome.html") && !after.purpose && !(after.paths || []).length && !(after.history || []).length && !!after.schemaVersion,
+      JSON.stringify({ url: o.url(), keys: Object.keys(after) }).slice(0, 200));
+    await o.close();
+  }
 
   // Extension reload: the orphaned tab must go quiet instead of throwing.
   const before = errors.length;

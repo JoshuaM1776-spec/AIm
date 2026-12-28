@@ -12,8 +12,18 @@ function removeHome() {
   exploreOpen = false;
   scene = { view: "home", panel: null };
   early.showFeed();
-  document.documentElement.classList.remove("wp-home", "wp-scene-on");
+  document.documentElement.classList.remove("wp-home");
+  sceneCover(false);
   $("#wp-home")?.remove();
+}
+
+// While the scene covers the page, YouTube's own page under it is out of reach (0.88): the keyboard
+// and screen readers stay in the scene and in what Aim opens over it (menus, dialogs, the talk panel,
+// all outside YouTube's app), instead of wandering into buttons nobody can see.
+function sceneCover(on) {
+  document.documentElement.classList.toggle("wp-scene-on", on);
+  const app = document.querySelector("ytd-app");
+  if (app) app.inert = on;
 }
 
 // Searching from the card is a YouTube search; the results page makes it your purpose.
@@ -59,7 +69,7 @@ async function renderHome() {
   early.showFeed(); // the card's own rule (html.wp-home) hides the feed from here on
   await librarianOn(); // signed in: the box also takes requests for the librarian
   if (planOn() && !status.totalReached) { // a Homeschool student's day
-    document.documentElement.classList.remove("wp-scene-on");
+    sceneCover(false);
     if ($("#wp-home.wp-scene")) $("#wp-home").remove();
     return renderToday(host);
   }
@@ -78,7 +88,7 @@ async function renderHome() {
     (settings.learnTopics || []).join("+"), (settings.learnOff || []).length].join("|");
   if ($("#wp-home")?.dataset.key === key) return; // don't rebuild while someone is typing
   $("#wp-home")?.remove();
-  document.documentElement.classList.add("wp-scene-on");
+  sceneCover(true);
 
   const root = el("div", { id: "wp-home", class: "wp wp-scene", "data-key": key, "data-view": view });
   root.style.setProperty("--wp-scene-img", `url("${sceneFile(SCENE_BG[view] || SCENE_BG.home)}")`);

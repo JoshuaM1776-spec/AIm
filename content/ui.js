@@ -1,6 +1,19 @@
 // Aim — UI building blocks: dropdown menu items, dialogs, notices and toasts.
 
-function closeDropdown() { dropdown?.remove(); dropdown = null; }
+// Aim's menu is a small panel (0.88): it opens with focus inside it, and Escape puts focus back on
+// the button that opened it.
+let dropdownFrom = null;
+function closeDropdown() {
+  dropdown?.remove(); dropdown = null;
+  dropdownFrom?.setAttribute("aria-expanded", "false");
+}
+function focusFirst(box) {
+  const shown = x => x.checkVisibility?.() ?? x.offsetParent !== null;
+  const f = [...box.querySelectorAll("[autofocus], input:not([type=hidden]):not([disabled]), textarea:not([disabled])")].find(shown) ||
+    [...box.querySelectorAll(FOCUSABLE)].find(x => shown(x) && !x.classList.contains("wp-dialog-close"));
+  (f || box).focus({ preventScroll: true });
+}
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 document.addEventListener("click", e => { if (dropdown && !dropdown.contains(e.target)) closeDropdown(); });
 
 function menuItem(iconName, text, onclick, opts = {}) {
@@ -11,16 +24,40 @@ function menuItem(iconName, text, onclick, opts = {}) {
 // ---------------- modal dialogs ----------------
 // Like YouTube's dialogs, Escape or a click outside closes one. Dialogs that hold a video
 // waiting for your decision pass { dismiss: null }, so only their own buttons close them.
-let modalDismiss = null;
-function closeModal() { modal?.remove(); modal = null; modalDismiss = null; }
+// A dialog (0.88) is announced as one, named by its title; focus moves into it, Tab stays in it, and
+// closing it puts focus back where it was.
+let modalDismiss = null, modalReturn = null;
+function closeModal() {
+  const back = modal ? modalReturn : null;
+  modal?.remove(); modal = null; modalDismiss = null; modalReturn = null;
+  if (back?.isConnected && !back.closest("[inert]")) back.focus({ preventScroll: true });
+}
 function openModal(card, { dismiss = closeModal } = {}) {
+  const from = modal ? modalReturn : document.activeElement;
   closeModal();
   // Dismissible dialogs get a close button, top right, like YouTube's own.
   if (dismiss && card.classList.contains("wp-dialog") && !card.querySelector(":scope > .wp-dialog-close"))
     card.prepend(el("button", { class: "wp-icon-btn wp-dialog-close", "aria-label": "Close", title: "Close", onclick: () => modalDismiss?.() }, svgIcon("close")));
+  card.setAttribute("role", card.getAttribute("role") || "dialog");
+  card.setAttribute("aria-modal", "true");
+  const title = card.querySelector(".wp-title, .wp-dialog-title, h1, h2, h3");
+  if (title && !card.hasAttribute("aria-label")) { title.id ||= `wp-dlg-${Math.random().toString(36).slice(2, 8)}`; card.setAttribute("aria-labelledby", title.id); }
+  if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
   modal = el("div", { class: "wp wp-scrim", onclick: e => { if (e.target === modal) modalDismiss?.(); } }, card);
+  modal.addEventListener("keydown", trapTab);
   modalDismiss = dismiss;
+  modalReturn = from instanceof HTMLElement && from !== document.body ? from : null;
   document.body.append(modal);
+  focusFirst(card);
+}
+function trapTab(e) {
+  if (e.key !== "Tab" || !modal) return;
+  const f = [...modal.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  else if (!modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
 }
 function keepKeys(input, onEnter) {
   input.addEventListener("keydown", e => {
@@ -31,7 +68,7 @@ function keepKeys(input, onEnter) {
 }
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (dropdown) { closeDropdown(); $("#wp-chip .wp-pill")?.focus(); e.stopPropagation(); }
+  if (dropdown) { const from = dropdownFrom; closeDropdown(); from?.focus(); e.stopPropagation(); }
   else if (modal && modalDismiss) { modalDismiss(); e.stopPropagation(); }
 }, true);
 function chips(values, selected, fmt) {

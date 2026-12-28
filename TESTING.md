@@ -10,6 +10,7 @@ node tests/filetext.test.mjs  # study guide files: .docx and PDFs from Chrome, L
 node tests/browser.test.js    # loads the extension in Chromium on a fake youtube.com (needs Playwright)
 node --experimental-strip-types tests/ai.test.mjs     # Aim Plus AI endpoint logic (no dependencies)
 node --experimental-strip-types tests/plus.test.mjs   # Aim Plus sign-in in Chromium against a local stand-in server (needs Playwright)
+node tests/a11y.test.mjs      # accessibility: axe-core's WCAG 2.1 AA rules on Aim's pages and what Aim adds to YouTube, plus keyboard focus in menus and dialogs (needs Playwright and axe-core: npm i -g playwright axe-core)
 ```
 
 The database tests need a throwaway Postgres; see [supabase/README.md](supabase/README.md#tests).
@@ -582,6 +583,17 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] The Aim Plus page describes what Plus adds today (learning plans with more room, Explain it back, In this video, the librarian, Go deeper and scenarios, Pathways, sync), with no study sessions.
 - [ ] Settings → Your YouTube: the With Aim preview of Home is today's Home (What are you here for?, the search, Learning plans and this week's challenge).
 - [ ] The Weekly Challenge's picture, if it can't load, leaves a dusk sky, not an empty box. An aim named from a search starts with a capital in the Library and the popup.
+
+### 78. Your data, Help and the keyboard (0.88)
+- [ ] Settings → **Your data** → **Download**: a file named aim-backup-<date>.json; the note under it says how many aims and plans it holds.
+- [ ] Change something (add a plan), then **Choose file…** with that backup: it asks first, then the plan you added is gone and everything else is as it was. A file that isn't Aim's backup is refused, with nothing changed.
+- [ ] **Erase…**: it asks first; Cancel changes nothing. OK: the welcome opens, and Aim is as if just installed, signed out. The Aim Plus account and its synced copy are untouched: signing in again brings the copy back.
+- [ ] The toolbar popup and the You menu (Aim's pages, and Aim's menu on YouTube's homepage) have **Help**: how it works, the shortcut, your data, questions, how to reach us, What's new and the version.
+- [ ] **Alt+Shift+A** opens Aim's popup from any tab (unless another extension has it; Help then says "Not set" and links Chrome's shortcuts page).
+- [ ] After updating from 0.87, the popup shows "Aim was updated to 0.88. See what's new" once; it opens Help at What's new and doesn't come back.
+- [ ] Keyboard only on YouTube's homepage: Tab reaches the scene's search, chips and You; Tab never lands on YouTube's hidden page under the scene. Enter on You opens Aim's menu with focus in it; Escape closes it and focus is back on You.
+- [ ] Any Aim dialog (Take a Break, part of your aim?): focus starts inside it, Tab stays inside it, Escape (where it's dismissible) closes it and focus returns to where it was.
+- [ ] With a screen reader (VoiceOver, NVDA): the menu reads as "Aim's menu", dialogs by their titles, the popup's heading as "Aim".
 
 ## Known issues (not regressions)
 

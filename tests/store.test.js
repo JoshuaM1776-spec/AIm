@@ -13,9 +13,10 @@ function makeEnv(initial = {}) {
     get: async k => { await delay(); const ks = k == null ? Object.keys(data) : [].concat(k);
       return JSON.parse(JSON.stringify(Object.fromEntries(ks.filter(x => x in data).map(x => [x, data[x]])))); },
     set: async o => { await delay(); Object.assign(data, JSON.parse(JSON.stringify(o))); },
-    remove: async k => { await delay(); for (const x of [].concat(k)) delete data[x]; }
+    remove: async k => { await delay(); for (const x of [].concat(k)) delete data[x]; },
+    clear: async () => { await delay(); for (const x of Object.keys(data)) delete data[x]; }
   });
-  const chrome = { storage: { local: area(local), session: area({}) } };
+  const chrome = { storage: { local: area(local), session: area({}) }, runtime: { getManifest: () => ({ name: "Aim", version: "0.0.test" }) } };
   const ctx = vm.createContext({ chrome, crypto, console, setTimeout });
   vm.runInContext(SRC, ctx);
   let clock = new Date(2026, 9, 16, 12, 0, 0).getTime();
@@ -1104,6 +1105,30 @@ test("the learning record (0.87): a lesson's steps, how a Try went, what was exp
   assert.ok(l.result.outcome === "demonstrated" && l.result.shown[0] === "angle, not speed" && l.steps[3].done, "the Final Challenge's outcome, with what it showed");
   assert.ok(rec.totals.lessonsDemonstrated === 1 && rec.totals.projects === 1, "totals count lessons demonstrated and things tried");
   assert.ok(!/score|points|streak/i.test(JSON.stringify(rec)), "evidence only");
+});
+
+test("your data (0.88): a backup holds everything but this browser's own sync state; restoring replaces; erasing starts fresh", async () => {
+  const env = fresh();
+  await env.run(`startPurpose({ text: "how do jet engines work", search: "how do jet engines work" })`);
+  await env.tick(70, { id: "jet1", title: "How Jet Engines Work", channel: "Animagraffs" });
+  await env.run(`pathAdd({ interest: "Aviation", goal: "Earn a private pilot's license" })`);
+  env.local.sync = { on: true, device: "dev-here", cursor: 9, hashes: { "aim:x": "h" }, lastAt: 1 };
+  env.local.weeklyCache = { at: 1 };
+  const b = await env.run(`backupExport()`);
+  assert.ok(b.app === "aim" && b.kind === "backup" && b.version === "0.0.test" && b.schemaVersion >= 1 && b.counts.aims === 1 && b.counts.plans === 1);
+  assert.ok(b.data.purpose?.text === "how do jet engines work" && b.data.paths.length === 1, "the aims and plans are in it");
+  assert.ok(!("sync" in b.data) && !("weeklyCache" in b.data), "not this browser's sync state, nor caches");
+  const backup = JSON.parse(JSON.stringify(b));
+  // Something changes after the backup; restoring brings back the backup's version.
+  await env.run(`pathAdd({ interest: "Woodworking", goal: "Build a small hardwood box" })`);
+  assert.strictEqual(env.local.paths.length, 2);
+  assert.strictEqual((await env.run(`backupImport({ app: "other" })`)).result, "error", "only Aim's backups");
+  assert.strictEqual((await env.run(`backupImport(${JSON.stringify({ ...backup, data: { ...backup.data, schemaVersion: 999 } })})`)).message.includes("newer"), true, "not one from a newer Aim");
+  const r = await env.run(`backupImport(${JSON.stringify(backup)})`);
+  assert.ok(r.result === "applied" && r.aims === 1 && r.plans === 1 && env.local.paths.length === 1 && env.local.purpose.text === "how do jet engines work", "restored as it was");
+  assert.ok(env.local.sync.device === "dev-here" && Object.keys(env.local.sync.hashes).length === 0, "this browser keeps its place in sync, and sends everything again");
+  await env.run(`eraseAll()`);
+  assert.ok(!env.local.purpose && !env.local.paths?.length && !env.local.sync && env.local.schemaVersion >= 1, "erased: a fresh start, sync off here");
 });
 
 test("guess first, explain after: a question before a part's video, the guess kept, the close leaves an open question for next time", async () => {
