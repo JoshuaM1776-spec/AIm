@@ -657,6 +657,14 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("no AI, no API key anywhere in settings", !/API key|Claude|AI check/i.test(optText));
   step("no Aim Plus section while config.js is empty", plusHidden);
   step("no Aim Plus link in the popup when this copy has no Plus server", await pop.$eval("#plusPage", n => n.hidden));
+  // Hidden means not shown: the popup doesn't load aim.css, so it must enforce [hidden] itself.
+  step("popup: no What's new line unless Aim was just updated", !(await pop.isVisible("#whatsNew")));
+  await sw.evaluate(() => chrome.storage.local.set({ whatsNew: "1.0.0" }));
+  await pop.reload(); await pop.waitForTimeout(400);
+  step("…and after an update, one line says so, with a way to see what's new", await pop.isVisible("#whatsNew") &&
+    (await pop.textContent("#whatsNew")).includes("was updated to 1.0.0") && (await pop.textContent("#whatsNew")).includes("See what's new"));
+  await sw.evaluate(() => chrome.storage.local.remove("whatsNew"));
+  await pop.reload(); await pop.waitForTimeout(400);
   step("popup leads with the aim: Resume, Take a Break, Done; activity folded below",
     ["Your aim", "learn to sharpen a chisel", "so far", "Resume", "Take a Break", "Done", "Change", "Your activity", "This week", "aims complete", "On your aims", "Breaks", "Found it", "Daily limits"].every(t => popText.includes(t)) &&
     !popText.includes("Change my aim") &&
