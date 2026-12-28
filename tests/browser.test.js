@@ -818,7 +818,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("the same bar on every page (0.73): Home, Break and Library, then you; the learning record is a tab of the Library",
     (await places(rec)).join() === "Home,Break,*Library" && (await places(all)).join() === "Home,Break,*Library" && !!(await all.$(".page-head .me")) &&
     (await all.getAttribute(".page-head .places a:text-is('Break')", "href")) === "https://www.youtube.com/#aim-break" &&
-    (await rec.$$eval(".lib-tabs a", as => as.map(a => (a.getAttribute("aria-current") ? "*" : "") + a.textContent))).join() === "Your aims,*Learning record" &&
+    (await rec.$$eval(".lib-tabs a", as => as.map(a => (a.getAttribute("aria-current") ? "*" : "") + a.textContent))).join() === "Your library,*Learning record" &&
     !!(await all.$(".lib-tabs a[href='record.html']")) && !!(await rec.$(".page-sub #print")));
   const optPage = await ctx.newPage();
   await optPage.goto(`chrome-extension://${extId}/options.html`);

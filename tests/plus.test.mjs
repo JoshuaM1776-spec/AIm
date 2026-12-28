@@ -255,8 +255,8 @@ await opt.waitForSelector("button:text-is(\"What's in Plus\"):not([disabled])", 
 const [front] = await Promise.all([ctx.waitForEvent("page"), opt.click("button:text-is(\"What's in Plus\")")]);
 await front.waitForSelector(".feature");
 const frontText = await front.textContent("main");
-step("the Plus page, before Plus: what it does and the way to upgrade", frontText.includes("helps you actually learn") && !!(await front.$("button:text-is('Upgrade to Plus')")) &&
-  (await front.$$(".feature")).length === 8 && !(await front.$(".feature .row")));
+step("the Plus page, before Plus: what it does and the way to upgrade", frontText.includes("Plus helps you learn from it") && !!(await front.$("button:text-is('Upgrade to Plus')")) &&
+  (await front.$$(".feature")).length === 7 && !(await front.$(".feature .row")) && !/study session/i.test(frontText));
 await front.close();
 
 const local = await sw.evaluate(() => chrome.storage.local.get(null));
@@ -1050,6 +1050,22 @@ step("Challenge complete: restrained, what you demonstrated, kept with your answ
 if (process.env.SHOTS) await yt.screenshot({ path: `${process.env.SHOTS}/challenge-complete.png` });
 await yt.click(".wp-talk button:text-is('Call it done')");
 await yt.waitForTimeout(600);
+// The learning record (0.87): the lesson with its steps and the Final Challenge's outcome, as evidence.
+{
+  const rec = await ctx.newPage();
+  await rec.goto(`chrome-extension://${extId}/record.html`);
+  await rec.waitForSelector("#record .entry .lesson");
+  const recText = (await rec.textContent("#record")).replace(/\s+/g, " ");
+  step("the learning record shows the lesson: its steps, and the Final Challenge demonstrated with your answer",
+    recText.includes("How can an airplane fly upside down?") && recText.includes("Show it") && recText.includes("Demonstrated") &&
+    recText.includes("Final Challenge") && recText.includes("Upside down the pilot pushes") && recText.includes("lessons demonstrated") && !/undefined|NaN|score/i.test(recText), recText.slice(0, 240));
+  if (process.env.SHOTS) {
+    await rec.setViewportSize({ width: 1100, height: 900 }); await rec.screenshot({ path: `${process.env.SHOTS}/record.png`, fullPage: true });
+    await rec.emulateMedia({ media: "print" }); await rec.screenshot({ path: `${process.env.SHOTS}/record-print.png`, fullPage: true });
+  }
+  await rec.close();
+  await yt.bringToFront();
+}
 
 // ---------- Paths (0.72): an interest and its goal, an ordered plan, lessons picked up in order ----------
 await yt.goto("https://www.youtube.com/");
@@ -1168,7 +1184,7 @@ await pathPage.goto(`chrome-extension://${extId}/path.html?id=${encodeURICompone
 await pathPage.waitForSelector(".units .unit");
 const planText = (await pathPage.textContent("main")).replace(/\s+/g, " ");
 step("the path page: the goal, progress, the units in order, the lesson in progress, and the step outside Aim with who to confirm with",
-  planText.includes("Earn a private pilot's license") && planText.includes("20% of the path · Ground knowledge") && planText.includes("1 lesson to the end of: How a plane flies") &&
+  planText.includes("Earn a private pilot's license") && planText.includes("20% of the plan · Ground knowledge") && planText.includes("1 lesson to the end of: How a plane flies") &&
   planText.includes("How a plane flies") && planText.includes("Weather") && planText.includes("Outside Aim") && planText.includes("Get an FAA medical certificate") &&
   planText.includes("confirm them with your flight instructor and the FAA") && !!(await pathPage.$("button:text-is('Continue on YouTube')")) && !/\bnull\b/.test(planText), planText.slice(0, 300));
 step("the path page: your week, and the next steps laid on your days from today", planText.includes("Your week") && planText.includes("5 hours a week · Mon, Tue, Wed, Thu, Fri, Sat, Sun") &&

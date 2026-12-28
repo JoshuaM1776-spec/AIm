@@ -574,6 +574,15 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] Old links to the Library's Collections (targets.html#collections) land on Saved.
 - [ ] (0.86) Each card shows how far along it is and what's up next. A plan: a bar with "20% · 1 of about 5 lessons", and Up next today's piece or the next lesson. An aim with a map: "1 of 3 explained" and Up next "Explain: …" (something watched) or "Watch: …" (something new), then Put it together. A study session: "0 of 2 topics checked" and its next topic. Up next also brings back a question left open last time, a gap to revisit, or the thing to try. A bar only ever measures what you've shown (lessons, parts explained, topics checked); an aim without one says how many videos you've watched, in words.
 
+### 77. Polish for launch (0.87)
+- [ ] Titles and headings are the bold sans everywhere (Home, the Library, a plan, an aim, Settings, the popup, scenarios, references). The serif is only Aim's voice and its questions to you: the welcome conversation, TeachBack's question, Guess first, an open question.
+- [ ] Plans are "learning plans" everywhere: the plan page ("20% of the plan", Library · Learning plans, All your learning plans), the welcome ("I'll lay out a plan for it"). Pathways saves a career with **Save this career**, listed under **Careers you're exploring**.
+- [ ] The welcome: an interest it has no example for ("Medieval castles") asks for the goal "in your own words", never "like “Something you want to be able to do”".
+- [ ] The learning record lists each lesson of a plan: the plan above it, every step (Watch, Read, Try, Explain, Show it) done, skipped or not yet, how a Try went in your own words, what you explained, and the Final Challenge's outcome with your answer. Totals: lessons demonstrated, ideas explained, things tried. **Lessons** filters to them. Print it: dark ink on white, labels readable, no scene or bar.
+- [ ] The Aim Plus page describes what Plus adds today (learning plans with more room, Explain it back, In this video, the librarian, Go deeper and scenarios, Pathways, sync), with no study sessions.
+- [ ] Settings → Your YouTube: the With Aim preview of Home is today's Home (What are you here for?, the search, Learning plans and this week's challenge).
+- [ ] The Weekly Challenge's picture, if it can't load, leaves a dusk sky, not an empty box. An aim named from a search starts with a capital in the Library and the popup.
+
 ## Known issues (not regressions)
 
 - In this test environment, "opening a video in YouTube's one page plays that video" (tests/browser.test.js) sometimes fails on timing alone; it passes on a rerun and fails the same way on 0.71.

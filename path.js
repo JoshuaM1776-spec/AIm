@@ -1,7 +1,7 @@
-// Aim — a path (0.72): an interest and the goal behind it, laid out in order. Progress is lessons
-// demonstrated (a percent of the whole path, and what's left to the next checkpoint). The unit you're
+// Aim — a learning plan (0.72; a "path" in the code): an interest and the goal behind it, laid out in
+// order. Progress is lessons demonstrated (a percent of the whole plan, and what's left to the next checkpoint). The unit you're
 // on shows its detailed lessons; steps outside Aim (a medical, a written test) sit where they fall,
-// marked done by you. Without ?id: every path you have.
+// marked done by you. Without ?id: every plan you have.
 
 const BRAND = chrome.runtime.getManifest().name;
 for (const n of document.querySelectorAll("[data-brand]")) n.textContent = BRAND;
@@ -18,7 +18,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.style.display = "none"), 3000);
 }
 const btn = (label, cls, onclick) => node("button", { className: `btn ${cls}`.trim(), type: "button", textContent: label, onclick });
-const progressLine = pr => !pr ? "No plan yet" : [`${pr.percent}% of the path${pr.measure ? ` · ${pr.measure}` : ""}`,
+const progressLine = pr => !pr ? "No plan yet" : [`${pr.percent}% of the plan${pr.measure ? ` · ${pr.measure}` : ""}`,
   pr.next ? (pr.next.outside ? `Next checkpoint: ${pr.next.title} (outside Aim)` : `${pr.next.left} lesson${pr.next.left === 1 ? "" : "s"} to the end of: ${pr.next.title}`) : "Every unit done"];
 
 // Your week (0.80): how much time, which days, and the next steps laid on them from today. A day
@@ -94,7 +94,7 @@ async function render() {
   const page = $("page");
   if (!id) return renderList(page);
   const r = await send({ type: "path-get", id });
-  if (!r || r.result !== "applied") return page.replaceChildren(node("p", { className: "error", textContent: r?.message || "Couldn't load this path." }), node("a", { href: "path.html", textContent: "Your paths" }));
+  if (!r || r.result !== "applied") return page.replaceChildren(node("p", { className: "error", textContent: r?.message || "Couldn't load this plan." }), node("a", { href: "path.html", textContent: "Learning plans" }));
   const { path, progress: pr, week: wk } = r;
   document.title = `${path.plan?.title || path.goal} · ${BRAND}`;
   const head = node("section", { className: "path-head" },
@@ -104,7 +104,7 @@ async function render() {
     node("div", { className: "progress" }, node("div", { className: "bar", ariaHidden: "true" }, node("i", { style: `width:${pr?.percent || 0}%` })),
       node("div", { className: "line" }, ...[].concat(progressLine(pr)).map(t => node("span", { textContent: t })))),
     path.plan?.confirm ? node("p", { className: "confirm", textContent: path.plan.confirm }) : null);
-  if (!path.plan) return page.replaceChildren(...[head, node("p", { className: "muted", textContent: "Aim hasn't drafted this path yet." }), btn("Draft my path", "", () => draft("Drafting your path…"))].filter(Boolean));
+  if (!path.plan) return page.replaceChildren(...[head, node("p", { className: "muted", textContent: "Aim hasn't drafted this plan yet." }), btn("Draft my plan", "", () => draft("Drafting your plan…"))].filter(Boolean));
   const next = (await send({ type: "path-next", id })) || {};
   const done = l => l.status === "completed";
   const unitDone = (u, i) => path.lessons.filter(l => l.unit === i + 1 && done(l)).length >= u.lessons;
@@ -134,8 +134,8 @@ async function render() {
     next.needs === "lessons" ? node("p", {}, btn("Write my next lessons", "", () => draft("Writing your next lessons…"))) : null,
     weekSection(path, wk),
     node("ol", { className: "units" }, ...items),
-    node("div", { className: "foot" }, node("a", { href: "path.html", textContent: "All your paths" }),
-      btn("Remove this interest", "text", async () => { if (!confirm(`Remove ${path.interest} and its path? The aims and evidence in your library stay.`)) return; await send({ type: "path-remove", id }); location.href = "path.html"; }))].filter(Boolean));
+    node("div", { className: "foot" }, node("a", { href: "path.html", textContent: "All your learning plans" }),
+      btn("Remove this interest", "text", async () => { if (!confirm(`Remove ${path.interest} and its plan? The aims and evidence in your library stay.`)) return; await send({ type: "path-remove", id }); location.href = "path.html"; }))].filter(Boolean));
 }
 
 // A lesson's steps by kind (0.79): "Watch · Read · Try · Explain · Show it".
@@ -148,10 +148,10 @@ function lessonKinds(l) {
 
 async function renderList(page) {
   const list = (await send({ type: "paths" })) || [];
-  page.replaceChildren(...[node("section", { className: "path-head" }, node("div", { className: "eyebrow", textContent: "Your paths" }), node("h1", { textContent: "What you're working toward" }),
-    node("p", { className: "lede", textContent: "Each interest, the goal behind it, and how far along its path you are. Add one from Learning plans on YouTube's homepage." })),
+  page.replaceChildren(...[node("section", { className: "path-head" }, node("div", { className: "eyebrow", textContent: "Learning plans" }), node("h1", { textContent: "What you're working toward" }),
+    node("p", { className: "lede", textContent: "Each interest, the goal behind it, and how far along its plan you are. Add one from Learning plans on YouTube's homepage." })),
     list.length ? node("div", { className: "list" }, ...list.map(x => node("a", { className: "card", href: `path.html?id=${encodeURIComponent(x.id)}` },
-      node("div", { className: "eyebrow", textContent: x.interest }), node("h2", { textContent: x.title, style: "font: 500 22px/28px var(--font-serif); margin: 4px 0" }),
+      node("div", { className: "eyebrow", textContent: x.interest }), node("h2", { textContent: x.title, style: "font: 700 21px/27px var(--font-display); letter-spacing: -.3px; margin: 4px 0" }),
       node("div", { className: "progress" }, node("div", { className: "bar" }, node("i", { style: `width:${x.progress?.percent || 0}%` })),
         node("div", { className: "line" }, ...[].concat(progressLine(x.progress)).map(t => node("span", { textContent: t }))))))) : node("p", { className: "muted", textContent: "No interests yet." })].filter(Boolean));
 }

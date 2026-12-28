@@ -24,6 +24,9 @@ const WK_ICON = { people: "users", calendar: "calendarDots", mountain: "mountain
   tool: "tool", chart: "chart2", globe: "globe", book: "book" };
 const wkIcon = name => icon(WK_ICON[name] || "compass");
 const wkImage = src => (String(src || "").startsWith("bundled:") ? chrome.runtime.getURL(`scenes/${src.slice(8)}`) : src || "");
+// The story's picture over a dusk gradient (0.87), so a picture that doesn't load leaves a sky, not a hole.
+const WK_SKY = "linear-gradient(160deg, #3b3f63 0%, #6b5672 48%, #d08a5c 100%)";
+const wkPicture = src => `background-image: url("${String(wkImage(src)).replace(/["\\\n]/g, "")}"), ${WK_SKY}`;
 const wkMoney = n => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
 
 // What's on screen: this week's story and your playthrough (or an editor's playtest of a draft), and
@@ -84,7 +87,7 @@ function weeklyChip() {
   const sub = !s ? "On its way" : !p ? s.title : p.done ? `${s.title} · See how it ended` : `${s.title} · Chapter ${at.n} of ${at.of}`;
   const fresh = !!s && !p && wk.seenWeek !== wk.week && !wk.playtest;
   return el("button", { class: "wp-home-chip wp-home-weekly", onclick: openWeeklyPage, title: s ? `Weekly Challenge: ${s.title}` : "Weekly Challenge" },
-    s?.image ? el("span", { class: "wp-home-weekly-pic", style: `background-image: url("${wkImage(s.image)}")`, "aria-hidden": "true" }) : icon("sprout"),
+    s?.image ? el("span", { class: "wp-home-weekly-pic", style: wkPicture(s.image), "aria-hidden": "true" }) : icon("sprout"),
     el("span", { class: "wp-home-weekly-text" }, el("b", {}, "Weekly Challenge"), el("small", {}, sub)),
     fresh ? el("i", { class: "wp-home-weekly-new", role: "img", "aria-label": "New this week" }) : null,
     icon("right"));
@@ -118,7 +121,7 @@ function weeklyCard() {
     wk.playtest ? el("div", { class: "wp-wk-banner" }, "Playtest of a draft. Only you see it, and it's kept apart from the real challenge.",
       el("button", { class: "wp-link", onclick: () => { wk = { ...wk, playtest: false, story: null, state: null, hintsWeek: "" }; renderHome(); } }, "End playtest")) : null,
     el("div", { class: "wp-wk-top" },
-      s.image ? el("div", { class: "wp-wk-pic", style: `background-image: url("${wkImage(s.image)}")`, role: "img", "aria-label": s.title }) : null,
+      s.image ? el("div", { class: "wp-wk-pic", style: wkPicture(s.image), role: "img", "aria-label": s.title }) : null,
       el("div", { class: "wp-wk-body" },
         el("span", { class: "wp-wk-pill" }, icon("sprout"), "Weekly Challenge", s.minutes ? el("span", { class: "wp-wk-pill-time" }, ` · ${s.minutes}`) : null),
         el("h1", { class: "wp-wk-title" }, s.title),

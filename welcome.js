@@ -269,14 +269,14 @@ async function interests() {
     const a = await ask({ chips: [...chips, ...(n ? [{ value: "__done", label: "That's it" }] : [])], text: "Or type an interest…" });
     if (a.value === "__done") break;
     const interest = (a.text || a.value).slice(0, 60);
-    const example = GOAL_EXAMPLES[interest.toLowerCase()] || "Something you want to be able to do";
-    await say(`What's the goal behind ${interest}? Something you want to be able to do, like “${example}”.`);
+    const example = GOAL_EXAMPLES[interest.toLowerCase()];
+    await say(`What's the goal behind ${interest}? Something you want to be able to do${example ? `, like “${example}”` : ", in your own words"}.`);
     const g = await ask({ chips: [{ value: "__curious", label: "Just curious" }], text: "Your goal…" });
     if (g.value === "__curious") {
       await say(`Then Explore is for ${interest}: good channels and one-off challenges, no plan needed.`);
     } else {
       const r = await send({ type: "path-add", interest, goal: g.text });
-      if (r?.result === "applied") { S.added.push(r.path); await say(`Got it: ${interest}, toward “${r.path.goal}”. I'll lay out a path for it, in order, and you pick it up from Learning plans.`); }
+      if (r?.result === "applied") { S.added.push(r.path); await say(`Got it: ${interest}, toward “${r.path.goal}”. I'll lay out a plan for it, in order, and you pick it up from Learning plans.`); }
       else await say(r?.message || "I couldn't keep that one. You can add it later from Learning plans.");
     }
     await say("Anything else you're curious about?");
@@ -288,8 +288,8 @@ async function firstPath() {
   const path = S.added[0];
   if (!path) return;
   const st = await send({ type: "plus-status" });
-  if (!st?.signedIn) return say(`When you've signed in, open Learning plans on YouTube's homepage and pick ${path.interest}: I'll draft the path then.`);
-  await say(`Let's lay out your path toward “${path.goal}”. This takes a moment.`);
+  if (!st?.signedIn) return say(`When you've signed in, open Learning plans on YouTube's homepage and pick ${path.interest}: I'll draft the plan then.`);
+  await say(`Let's lay out your plan toward “${path.goal}”. This takes a moment.`);
   const ctx = await send({ type: "path-context", id: path.id });
   let r;
   try { r = await chrome.runtime.sendMessage({ type: "plus-call", task: "path-plan", input: ctx }); } catch { r = null; }
@@ -305,7 +305,7 @@ async function firstPath() {
 }
 
 async function account() {
-  await say(`To draft your path, I need a free ${BRAND} account. It also lets me find good videos and talk things through with you after. Optional; the rest works without one.`);
+  await say(`To draft your plan, I need a free ${BRAND} account. It also lets me find good videos and talk things through with you after. Optional; the rest works without one.`);
   const a = await ask({ chips: [{ value: "yes", label: "Create a free account", primary: true }, { value: "no", label: "Maybe later" }], text: false });
   if (a.value === "yes") { send({ type: "open-options", section: "account" }); await say("I've opened it in a new tab. Come back here when you're done."); }
 }

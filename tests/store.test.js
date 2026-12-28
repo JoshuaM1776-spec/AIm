@@ -724,7 +724,7 @@ test("the learning record: Aims with something to show, study sessions kept afte
   assert.strictEqual(e.state, "completed");
   assert.strictEqual(e.study.topics[0].check.objectives[1].status, "partial", "the study session is kept after the aim ends");
   assert.strictEqual(e.study.apply.note, "drew it");
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(r.totals)), { targets: 1, learningSec: e.usedSec, topicsChecked: 1, demonstrated: 1, projects: 1 });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r.totals)), { targets: 1, learningSec: e.usedSec, topicsChecked: 1, lessonsDemonstrated: 0, demonstrated: 1, projects: 1 });
 });
 
 test("Learn something: topics and taken-out channels are validated", async () => {
@@ -1080,6 +1080,30 @@ test("lessons as steps (0.79): watch and read are the map, try and explain are m
   // An older lesson: searches are videos, and the last step is the challenge.
   const old = await env.run(`tidyChallengeIn(${JSON.stringify({ ...ch, plan: [{ title: "Lift", search: "how wings make lift" }, { title: "Attempt", search: "" }] })})`);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(old.plan.map(x => x.do))), ["watch", "show"]);
+});
+
+test("the learning record (0.87): a lesson's steps, how a Try went, what was explained and the Final Challenge, as evidence", async () => {
+  const env = fresh();
+  const ch = { title: "Why can a plane stall at any speed?", kind: "understand", minutes: 25, success: "Explain why a stall depends on angle of attack.",
+    plan: [{ do: "watch", title: "Angle of attack", look: "", minutes: 8, search: "angle of attack explained" },
+      { do: "try", title: "Paper wing", look: "Tilt a paper wing in front of a fan", minutes: 5 },
+      { do: "explain", title: "Why angle", look: "Why is a stall about angle, not speed?", minutes: 2 },
+      { do: "show", title: "Attempt", look: "", minutes: 3 }] };
+  await env.run(`challengeStart(${JSON.stringify(ch)})`);
+  const id = env.local.purpose.id;
+  await env.run(`lessonStep(${JSON.stringify(id)}, 1, { note: "It dropped when I tilted it past about 15 degrees." })`);
+  await env.run(`lessonStep(${JSON.stringify(id)}, 2, { skip: true })`);
+  let rec = await env.run(`(async () => learningRecord({ ...(await readAll()), paths: [] }))()`);
+  let l = rec.entries[0].lesson;
+  assert.ok(rec.entries.length === 1 && l.title === ch.title, "a lesson with a step done is in the record, even before a minute of watching");
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(l.steps.map(s => [s.do, s.done, s.skipped]))), [["watch", false, false], ["try", true, false], ["explain", false, true], ["show", false, false]]);
+  assert.strictEqual(l.steps[1].note, "It dropped when I tilted it past about 15 degrees.", "how the try went, in their words");
+  await env.run(`challengeResult(${JSON.stringify(id)}, { outcome: "demonstrated", answer: "Past a critical angle the air separates, whatever the speed.", shown: ["angle, not speed"] })`);
+  rec = await env.run(`(async () => learningRecord({ ...(await readAll()), paths: [] }))()`);
+  l = rec.entries[0].lesson;
+  assert.ok(l.result.outcome === "demonstrated" && l.result.shown[0] === "angle, not speed" && l.steps[3].done, "the Final Challenge's outcome, with what it showed");
+  assert.ok(rec.totals.lessonsDemonstrated === 1 && rec.totals.projects === 1, "totals count lessons demonstrated and things tried");
+  assert.ok(!/score|points|streak/i.test(JSON.stringify(rec)), "evidence only");
 });
 
 test("guess first, explain after: a question before a part's video, the guess kept, the close leaves an open question for next time", async () => {

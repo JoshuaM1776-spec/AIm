@@ -373,20 +373,43 @@ function learningRecord(s) {
     return { id: p.id, text: p.text, state, kind: p.kind || p.librarian?.kind || null, outcome: p.outcome || null,
       startedAt: p.startedAt, endedAt: p.endedAt || null, lastAt: p.endedAt || p.lastActiveAt || p.pausedAt || p.startedAt,
       usedSec: Math.round(p.usedSec || 0), videoCount: videos.length, videos: videos.slice(0, 5).map(v => ({ id: v.id, title: v.title, channel: v.channel })),
-      study, notes: p.notes || "" };
+      study, lesson: lessonRecord(p, s.paths || []), notes: p.notes || "" };
   };
   const all = [
     ...(s.purpose ? [entry(s.purpose, "active")] : []),
     ...s.paused.map(p => entry(p, "paused")),
     ...s.history.filter(h => h.type === "purpose" && h.text).map(h => entry(h, "completed"))
-  ].filter(e => e.usedSec >= 60 || e.videoCount || e.study).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
+  ].filter(e => e.usedSec >= 60 || e.videoCount || e.study || e.lesson?.steps.some(x => x.done)).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
   const checks = all.flatMap(e => e.study?.topics || []).filter(t => t.check);
+  const lessons = all.map(e => e.lesson).filter(Boolean);
   return {
     entries: all.slice(0, 300),
     totals: { targets: all.filter(e => e.state === "completed").length, learningSec: all.reduce((n, e) => n + e.usedSec, 0),
-      topicsChecked: checks.length, demonstrated: checks.reduce((n, t) => n + t.check.objectives.filter(o => o.status === "demonstrated").length, 0),
-      projects: all.filter(e => e.study?.apply?.doneAt).length }
+      topicsChecked: checks.length, lessonsDemonstrated: lessons.filter(l => l.result?.outcome === "demonstrated").length,
+      demonstrated: checks.reduce((n, t) => n + t.check.objectives.filter(o => o.status === "demonstrated").length, 0) + lessons.reduce((n, l) => n + l.explained.length, 0),
+      projects: all.filter(e => e.study?.apply?.doneAt).length + lessons.reduce((n, l) => n + l.steps.filter(x => x.do === "try" && x.done).length, 0) }
   };
+}
+// A plan's lesson in the learning record (0.87): which plan it belongs to, each step and whether it was
+// done (Watch by watching something on it, Show it by the Final Challenge), how a Try went in your own
+// words, what you explained, and the Final Challenge's outcome with what it showed. Evidence, no score.
+function lessonRecord(p, paths = []) {
+  const c = p.challenge;
+  if (!c?.plan?.length) return null;
+  const path = p.pathRef ? paths.find(x => x.id === p.pathRef.id) : null;
+  const parts = p.map?.parts || [];
+  const last = c.plan.length - 1;
+  const steps = c.plan.map((x, i) => {
+    const kind = ["watch", "read", "try", "explain", "show"].includes(x.do) ? x.do : x.search ? "watch" : i === last ? "show" : "try";
+    const part = x.search ? parts.find(m => m.search === x.search) : null;
+    const done = kind === "show" ? c.status === "completed" : !!x.doneAt || (kind === "watch" && !!part && part.status !== "new");
+    return { do: kind, title: kind === "show" ? "The Final Challenge" : x.title || "", done, skipped: !done && !!x.skippedAt, note: x.note || "" };
+  });
+  if (!steps.some(x => x.do === "show")) steps.push({ do: "show", title: "The Final Challenge", done: c.status === "completed", skipped: false, note: "" });
+  const tried = (c.attempts || []).at(-1);
+  return { title: c.title, plan: path ? path.plan?.title || path.goal : null, interest: path?.interest || c.interest || null,
+    steps, explained: parts.filter(m => m.status === "explained").map(m => m.title),
+    result: tried ? { outcome: tried.outcome, at: tried.at, shown: tried.shown || [], answer: clip(tried.answer, 400) } : null };
 }
 function breakRecord(b) {
   return { type: "break", id: b.id, startedAt: b.startedAt, endedAt: Date.now(), usedSec: Math.round(b.usedSec),

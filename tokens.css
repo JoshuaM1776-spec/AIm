@@ -1,8 +1,8 @@
 /* Aim's fonts and colors: Modern Explorer (docs/SPEC.md §21). A warm light canvas, navy ink and
    buttons, copper for accents and the way back to your challenge; dark mode is deep navy with cream.
    Shared by aim.css (Aim's pages), the popup, the parent website and the public site.
-   Type: Newsreader, an editorial serif, for questions, challenges and headings; Inter for text and
-   controls; Inter Display for the name (fonts/, Latin subsets, OFL). */
+   Type: Inter Display for titles, headings and the name; Inter for text and controls; Newsreader, an
+   editorial serif, only for Aim's voice and the questions it asks you (fonts/, Latin subsets, OFL). */
 
 @font-face { font-family: "Aim Inter"; font-weight: 400; font-display: swap; src: url("fonts/Inter-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Aim Inter"; font-weight: 500; font-display: swap; src: url("fonts/Inter-Medium.woff2") format("woff2"); }
@@ -15,7 +15,7 @@
 :root {
   --font: "Aim Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: "Aim Inter Display", "Aim Inter", system-ui, sans-serif;
-  /* Questions, challenges, subjects and headings: the editorial serif. */
+  /* Aim's voice and its questions to you: the editorial serif. */
   --font-serif: "Aim Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --bg: #f6f0e7; --surface: #fffbf5; --text: #1a2433; --muted: #535c6b;
   /* Discovery details (the library and challenge pages): a paper page and copper rules. */

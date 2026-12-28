@@ -97,7 +97,7 @@ function intro() {
       node("p", { className: "muted small", textContent: "Middle school shows kinds of work to discover. From high school on, you'll also see specific careers and how to get there." }),
       node("h3", { textContent: "What Pathways uses" }),
       node("ul", { className: "clean" },
-        node("li", { textContent: "Your answers to “Want more of this?” after lessons, study sessions and TeachBack, and what you say in reflections." }),
+        node("li", { textContent: "Your answers to “Want more of this?” after lessons and conversations, and what you say in reflections." }),
         node("li", { textContent: "The topics you studied. Never your watch history." }),
         node("li", { textContent: "Nothing about who you are: not your gender, background, family or where you live. No scores." })),
       node("p", { className: "muted small", textContent: "It's kept in this browser. Turning Pathways off deletes all of it." }),
@@ -148,10 +148,10 @@ function home() {
           node("div", { className: "row" }, btn(younger() ? "See the work" : "See careers", "tonal", () => go({ theme: t.name })),
             btn("Don't suggest this", "text", async () => { await send({ type: "pathways-theme-seen", name: t.name, dismiss: true }); await load(); home(); })))))
           : node("p", { className: "muted", textContent: state.interests.filter(x => x.answer !== "no").length < 2
-            ? "As you finish lessons, study sessions and TeachBack checks, tap “Want more of this?”. Themes show up here once there's something to go on."
+            ? "As you finish lessons and explain what you learned, tap “Want more of this?”. Themes show up here once there's something to go on."
             : "No clear themes yet. Keep exploring, or try “Look again”." })),
 
-      active.length ? node("section", { className: "stack" }, node("h2", { textContent: "My paths" }),
+      active.length ? node("section", { className: "stack" }, node("h2", { textContent: "Careers you're exploring" }),
         node("div", { className: "grid" }, active.map(pathCard))) : null,
 
       learned.length ? node("section", { className: "stack" }, node("h2", { textContent: "What you've found out" }),
@@ -260,9 +260,9 @@ async function pathView(id, tab) {
   const side = node("aside", { className: "stack" });
   const tagline = node("p", { textContent: x.what || "" });
   const overviewBtn = node("a", { className: "btn", target: "_blank", href: yt(`${x.career} explained`), textContent: "▶ Watch an overview" });
-  const save = btn(x.saved ? "Saved to My Paths" : "Save to My Paths", "ghost", async () => {
+  const save = btn(x.saved ? "Saved" : "Save this career", "ghost", async () => {
     const r = await send({ type: "exploration-update", id: x.id, saved: !x.saved });
-    if (r?.exploration) { x.saved = r.exploration.saved; save.textContent = x.saved ? "Saved to My Paths" : "Save to My Paths"; }
+    if (r?.exploration) { x.saved = r.exploration.saved; save.textContent = x.saved ? "Saved" : "Save this career"; }
   });
   render(
     node("section", { className: "hero" },

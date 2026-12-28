@@ -41,9 +41,10 @@ ul, ol { margin: 0 0 12px; padding-left: 20px; } li { margin: 4px 0; }
 .lib-tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--primary); }
 @media (max-width: 600px) { .places { margin-left: 0; width: 100%; } .places a { padding: 6px 10px; } }
 @media print { .no-print { display: none !important; } }
-/* Titles are set in the serif, like the books on the library's shelf; labels and controls stay in the sans. */
-h1 { font: 500 34px/40px var(--font-serif); margin: 0 0 6px; letter-spacing: -.4px; text-wrap: balance; }
-h2 { font: 500 20px/26px var(--font-serif); margin: 0 0 4px; letter-spacing: -.1px; }
+/* Titles are bold sans (Inter Display), as on YouTube's homepage under Aim. The serif is kept for Aim's
+   voice and the questions it asks you (.serif, the welcome, TeachBack, Guess first). */
+h1 { font: 700 34px/40px var(--font-display); margin: 0 0 6px; letter-spacing: -.6px; text-wrap: balance; }
+h2 { font: 700 20px/26px var(--font-display); margin: 0 0 4px; letter-spacing: -.3px; }
 h3 { font-size: 15px; line-height: 22px; font-weight: 500; margin: 0 0 4px; }
 .lede { color: var(--muted); font-size: 15px; line-height: 22px; margin: 0 0 20px; }
 .muted { color: var(--muted); }
@@ -192,7 +193,7 @@ details.videos > summary { cursor: pointer; color: var(--link); font-size: 12px;
    Aim's pages take the look of YouTube's homepage under Aim (content/scene.css): navy dusk glass with
    soft light edges, bold sans titles, cream for the main button and copper for accents, over a
    landscape (scenes/library.jpg: a cabin window on the mountains), and the same bar along the top
-   (nav.js). Always dark, whatever Chrome's theme. Book covers keep their serif. */
+   (nav.js). Always dark, whatever Chrome's theme. */
 :root {
   color-scheme: dark;
   --bg: #1a1c2b; --surface: rgba(30, 32, 50, .72); --text: #f8f1e7; --muted: rgba(248, 241, 231, .72);
@@ -246,4 +247,17 @@ option { background: #222436; color: #f8f1e7; }
   .page-head.scene-top { grid-template-columns: 1fr auto; }
   .scene-top .places { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .scene-top .places a { padding: 0 16px; height: 38px; font-size: 16px; }
+}
+
+/* Printing (the learning record, an aim, a plan): dark ink on white paper, whatever the screen's look,
+   without the scene, the glass or the bar along the top. */
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #fff; --paper: #fff; --text: #16181f; --muted: #555a66; --divider: #d8d8de;
+    --card-border: #cfd0d6; --tonal: #f2f2f4; --link: #1d4f91; --brass: #8a4b14; --gold: #8a4b14; --primary: #193d31; --accent: #b4532a;
+    --learn: #2f6b4b; --ok: #2f6b4b; --ok-soft: #e4f2ea; --line: #d8d8de; --on-primary: #fff; --on-accent: #fff; }
+  body { background: #fff !important; color: #16181f; }
+  body::before { display: none !important; }
+  h1, h2, h3 { color: #16181f !important; }
+  .card { background: #fff !important; backdrop-filter: none !important; box-shadow: none !important; }
+  .page-head.scene-top, .page-sub, .lib-tabs { display: none !important; }
 }

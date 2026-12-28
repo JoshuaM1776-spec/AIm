@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your path</title>
+<title>Learning plans</title>
 <link rel="stylesheet" href="aim.css">
 <style>
   /* A path (0.72): the goal, progress, and the big picture in order, with the next lessons in detail
      under the unit you're on, and any steps outside Aim where they fall. */
-  .path-head h1 { font: 500 38px/44px var(--font-serif); letter-spacing: -.4px; margin: 4px 0 6px; }
+  .path-head h1 { font: 700 38px/44px var(--font-display); letter-spacing: -.8px; margin: 4px 0 6px; }
   .eyebrow { font: 600 12px/16px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
   .progress { margin: 18px 0 6px; }
   .progress .bar { height: 8px; border-radius: 4px; background: var(--tonal); overflow: hidden; }
@@ -21,12 +21,12 @@
   .unit .dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--card-border); display: grid; place-items: center; font: 500 12px/1 var(--font); color: var(--muted); margin-top: 2px; }
   .unit.done .dot { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
   .unit.current .dot { border-color: var(--accent); color: var(--accent); }
-  .unit h2 { font: 500 20px/26px var(--font-serif); margin: 0; }
+  .unit h2 { font: 700 19px/25px var(--font-display); letter-spacing: -.2px; margin: 0; }
   .unit .about { color: var(--muted); font-size: 14px; line-height: 20px; margin: 2px 0 0; }
   .unit .count { color: var(--muted); font-size: 13px; }
   .lessons { grid-column: 2; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .lesson { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--card-border); }
-  .lesson b { display: block; font: 500 16px/22px var(--font-serif); }
+  .lesson b { display: block; font: 600 15px/21px var(--font-display); }
   .lesson small { color: var(--muted); font-size: 13px; }
   .lesson small.steps { display: block; margin-top: 2px; font-size: 12px; letter-spacing: .02em; color: var(--learn, var(--muted)); }
   .lesson.completed { opacity: .75; }
@@ -38,7 +38,7 @@
   .foot { display: flex; justify-content: space-between; margin-top: 30px; }
   /* Your week (0.80) */
   .week { margin: 24px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--card-border); }
-  .week h2 { font: 500 20px/26px var(--font-serif); margin: 0; }
+  .week h2 { font: 700 19px/25px var(--font-display); letter-spacing: -.2px; margin: 0; }
   .week-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .week .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .week .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--card-border); background: transparent; color: var(--text); font: 500 14px/20px var(--font); cursor: pointer; }
@@ -56,7 +56,7 @@
 <main class="page">
   <header class="page-head">
     <img class="for-light" src="icons/48.png" alt=""><img class="for-dark" src="icons/light/48.png" alt="">
-    <span class="brand" data-brand>Aim</span><span class="crumb"><a href="targets.html">Library</a> · Your paths</span>
+    <span class="brand" data-brand>Aim</span><span class="crumb"><a href="targets.html">Library</a> · Learning plans</span>
   </header>
   <div id="page" aria-live="polite"></div>
 </main>

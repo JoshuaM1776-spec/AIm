@@ -40,27 +40,24 @@ function lineIcon(name) {
 }
 
 function features(ctx) {
-  const st = ctx.study;
+  const plan = ctx.plan;
   return [
-    { icon: "study", title: "Plans from your syllabus", text: "Turn a class into a learning plan: add your syllabus or study guide, and its units follow your class, as short lessons in order to watch, read, try and explain.",
-      how: "On YouTube: a learning aim offers Make a plan for this above the results. Or Add an interest in Continue Learning, then From a syllabus or study guide.",
-      live: st ? `Now: ${st.title}, ${st.done} of ${st.of} topics checked` : null,
-      action: st ? ["Open your session", () => open("study.html")] : ["Go to YouTube", youtube] },
-    { icon: "teach", title: "TeachBack", text: "Check your understanding by explaining it, the way you'd teach a friend. You get what you've shown, what to review, and a search for each gap. Not a grade.",
-      how: "On YouTube: Explain in the aim panel, Test me after a video, or Check yourself on a study topic.",
+    { icon: "study", title: "Learning plans, from your syllabus", text: "Say what you want to learn, or add your syllabus or study guide. Aim lays out the big picture in order and writes short lessons as you go: watch, read, try, explain, then show it in a Final Challenge.",
+      how: "On YouTube's homepage: Learning plans, then Add an interest. Free accounts can draft plans within a small daily allowance; Plus has room for every lesson.",
+      live: plan ? `Now: ${plan.title}, ${plan.progress?.percent || 0}% of the way` : null,
+      action: plan ? ["Open your plans", () => open("path.html")] : ["Go to YouTube", youtube] },
+    { icon: "teach", title: "Explain it back", text: "A practice student asks about what you just learned, one question at a time, and you explain it aloud or in writing. You see what you showed and where to look next. Not a grade.",
+      how: "On YouTube: a lesson's Explain step, or Explain in the panel beside a video. Free accounts get one conversation a day; Plus, whenever you want.",
       action: ["Go to YouTube", youtube] },
-    { icon: "practice", title: "Put it into practice", text: "At the end of a study session, one small project that uses what you learned, aimed at what your checks say to practice.",
-      how: "In a study session's summary, once a topic is checked." },
     { icon: "video", title: "In this video", text: "Beside a video you're watching to learn: the ideas it covers, a jump to each chapter, the same idea in another context, and a test on the video when it ends.",
       how: "Appears on its own for learning aims." },
-    { icon: "librarian", title: "The librarian", text: "Ask YouTube's home box in a sentence (\"help me prepare for my flight review\"). The librarian turns it into better searches, picks the best results with a reason for each, and remembers your aim.",
-      how: "Type a request instead of a search on YouTube's home page. Free accounts get a small daily allowance; Plus gets more." },
+    { icon: "librarian", title: "The librarian", text: "Ask in a sentence (\"help me prepare for my flight review\"). The librarian turns it into better searches, picks the best results with a reason for each, and remembers your aim.",
+      how: "Type a request instead of a search on YouTube's homepage. Free accounts get a small daily allowance; Plus gets more." },
+    { icon: "practice", title: "Go deeper and scenarios", text: "The why beneath the why, one level at a time. And for medicine, flying and emergencies, a situation that unfolds from your own protocols and course texts, with a debrief.",
+      how: "Go deeper sits under each part of an aim. Add your protocols in Settings → Your references, then Run a scenario on an aim." },
     { icon: "path", title: "Pathways", text: "What interests you, what you could do with it, and what it would take: careers connected to what you've been learning, with real ways to try them.",
       action: ["Open Pathways", () => open("pathways.html")] },
-    { icon: "record", title: "Learning record", text: "Everything you've worked on, with what your checks showed and what you made. Print it or save it as a PDF.",
-      live: ctx.record ? `${ctx.record.targets} aims completed · ${ctx.record.topicsChecked} topics checked · ${ctx.record.projects} projects` : null,
-      action: ["Open your record", () => open("record.html")] },
-    { icon: "sync", title: "Sync across devices", text: "Your aims, study sessions and learning record, saved videos and settings, on every computer where you sign in. Start at school, pick it up at home.",
+    { icon: "sync", title: "Sync across computers", text: "Your aims, plans, learning record, saved videos and settings, on every computer where you sign in. Start at school, pick it up at home.",
       how: "Off until you turn it on in Settings → Aim Plus.",
       live: ctx.sync?.on ? (ctx.sync.lastAt ? "On" : "On, syncing") : null,
       action: ["Open Settings", () => open("options.html#plus")] }
@@ -77,7 +74,7 @@ function featureCard(f, plus) {
 }
 
 async function render() {
-  const [acct, s, rec] = await Promise.all([send({ type: "plus-status" }), send({ type: "status" }), send({ type: "record" })]);
+  const [acct, plans] = await Promise.all([send({ type: "plus-status" }), send({ type: "paths" })]);
   const screen = document.getElementById("screen");
   if (!acct?.configured) {
     screen.replaceChildren(node("div", { className: "card" }, node("h1", { textContent: "Aim Plus" }),
@@ -85,9 +82,8 @@ async function render() {
     return;
   }
   const plus = acct.signedIn && (acct.plan === "plus" || acct.plan === "homeschool");
-  const study = s?.purpose?.study && !s.purpose.study.endedAt
-    ? { title: s.purpose.study.title, of: s.purpose.study.topics.length, done: s.purpose.study.topics.filter(t => t.check).length } : null;
-  const ctx = { study, record: rec?.totals || null, sync: acct?.sync || null };
+  const plan = (plans || []).find(x => x.progress && x.progress.percent < 100) || null;
+  const ctx = { plan, sync: acct?.sync || null };
   const head = plus
     ? node("section", { className: `card${welcome ? " welcome" : ""}` },
         node("h1", { textContent: welcome ? `Welcome to ${BRAND} Plus` : `Your ${BRAND} Plus` }),
@@ -95,7 +91,7 @@ async function render() {
           : "Everything in Plus, and where each one starts." }))
     : node("section", { className: "card" },
         node("h1", { textContent: `${BRAND} Plus` }),
-        node("p", { className: "lede", textContent: `${BRAND} Free keeps YouTube on purpose. Plus helps you actually learn from it: plan, find the best videos, check yourself, use it, and keep a record.` }),
+        node("p", { className: "lede", textContent: `${BRAND} keeps YouTube on purpose, free. Plus helps you learn from it: a plan for anything, lessons as you go, someone to explain it to, and the best videos for each step.` }),
         node("div", { className: "row" },
           !acct.signedIn ? btn("Sign in to get started", "", () => chrome.tabs.create({ url: chrome.runtime.getURL("options.html#plus") }))
             : acct.billing?.available ? btn("Upgrade to Plus", "", async () => {

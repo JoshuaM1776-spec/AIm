@@ -4,7 +4,7 @@
    copy its logo), filled with your own topics' videos. Everything is scoped to .cfg. */
 .cfg { max-width: 1040px; margin: 0 auto; padding: 28px 24px 80px; }
   .cfg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-  .cfg-head h1 { font: 500 34px/1.15 var(--font-serif); letter-spacing: -.4px; margin: 0; }
+  .cfg-head h1 { font: 700 34px/1.15 var(--font-display); letter-spacing: -.6px; margin: 0; }
   .cfg-head p { color: var(--muted); font-size: 17px; margin: 6px 0 0; }
   .cfg-pills { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .cfg .live { height: 34px; padding: 0 16px; border-radius: 17px; background: var(--tonal); font: 500 14px var(--font); display: inline-flex; align-items: center; gap: 8px; }
@@ -58,12 +58,15 @@
   .cfg .yt-gone { color: var(--yt-muted); font-size: 15px; padding: 18px; border: 1px dashed var(--yt-line); border-radius: 16px; text-align: center; }
   .cfg .yt-status { display: flex; align-items: center; gap: 10px; color: var(--yt-fg); font-size: 15px; margin: 22px 0 0; }
   .cfg .yt-status svg { width: 22px; height: 22px; color: var(--learn); flex: none; }
-  .cfg .aim-explore { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: -4px; }
-  .cfg .aim-explore b { color: var(--text); font-weight: 500; padding: 4px 12px; border-radius: 14px; background: var(--tonal); }
-  .cfg .aim-ask { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--surface); color: var(--text); border: 1px solid var(--card-border); }
-  .cfg .aim-ask img { width: 26px; height: 26px; }
-  .cfg .aim-ask b { font: 700 18px var(--font-display); }
-  .cfg .aim-ask span { color: var(--muted); font-size: 14px; margin-left: auto; border: 1px solid var(--field-border); border-radius: 18px; padding: 6px 14px; }
+  .cfg .aim-home { display: grid; justify-items: center; gap: 9px; padding: 22px 18px 14px; border-radius: 16px; color: #f8f1e7;
+    background: linear-gradient(170deg, #262a44 0%, #4a4566 55%, #b9785a 100%); }
+  .cfg .aim-home b { font: 700 19px/1.2 var(--font-display); letter-spacing: -.3px; }
+  .cfg .aim-home-q { width: min(100%, 420px); box-sizing: border-box; padding: 7px 14px; border-radius: 999px; font-size: 12px; color: rgba(248, 241, 231, .7);
+    background: rgba(20, 22, 36, .45); border: 1px solid rgba(255, 255, 255, .2); }
+  .cfg .aim-home-ways { display: flex; gap: 8px; width: min(100%, 420px); }
+  .cfg .aim-home-ways span { flex: 1; padding: 6px 12px; border-radius: 999px; font-size: 12px; background: rgba(20, 22, 36, .4); border: 1px solid rgba(255, 255, 255, .18); }
+  .cfg .aim-home-ways span:first-child { border-color: rgba(243, 191, 138, .7); }
+  .cfg .aim-home small { font-size: 11px; color: rgba(248, 241, 231, .62); }
   /* The watch page. */
   .cfg .yt-player { aspect-ratio: 16 / 9; border-radius: 18px; background: #111 center / cover no-repeat; position: relative; overflow: hidden; }
   .cfg .yt-player .play { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -94,7 +97,7 @@
   /* The question. */
   .cfg .panel { margin-top: 28px; }
   .cfg .panel .count { font: 500 13px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .cfg .panel h2 { font: 500 28px/1.2 var(--font-serif); margin: 8px 0 8px; letter-spacing: -.3px; }
+  .cfg .panel h2 { font: 700 26px/1.2 var(--font-display); margin: 8px 0 8px; letter-spacing: -.5px; }
   .cfg .panel .q { color: var(--muted); font-size: 17px; margin: 0 0 14px; }
   .cfg .group-label { font: 600 15px var(--font); margin: 20px 0 4px; }
   .cfg .opt { display: flex; gap: 16px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; padding: 12px 4px; color: var(--text); cursor: pointer; font: 19px/1.3 var(--font); border-radius: 12px; }
@@ -124,6 +127,6 @@
   @media (max-width: 760px) { .cfg .yt-cards, .cfg .split { grid-template-columns: 1fr; } .cfg .yt-body { grid-template-columns: 52px minmax(0, 1fr); } .cfg-head h1 { font-size: 28px; } }
 /* Inside Settings: the card is the frame. */
 .card .cfg { max-width: none; margin: 0; padding: 0; }
-.card .cfg .cfg-head h2 { font: 500 22px/1.2 var(--font-serif); margin: 0; }
+.card .cfg .cfg-head h2 { font: 700 22px/1.2 var(--font-display); letter-spacing: -.3px; margin: 0; }
 .card .cfg .cfg-head p { font-size: 15px; }
 .card .cfg .steps { margin: 18px 0 12px; }

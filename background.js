@@ -185,7 +185,7 @@ const reads = {
   "ref-match": m => refMatches(String(m.about || "").slice(0, 600)),
   "ref-excerpts": m => refExcerpts(Array.isArray(m.ids) ? m.ids.map(String) : [], String(m.about || ""), Math.min(20000, Number(m.maxChars) || 12000)),
   "targets": () => readAll().then(resumable),
-  "record": () => readAll().then(learningRecord),
+  "record": async () => learningRecord({ ...(await readAll()), paths: await pathsAll() }),
   "channels-page": () => channelsPage(),
   "open-design": m => chrome.tabs.create({ url: chrome.runtime.getURL("options.html" + (/^(home|shorts|watching)$/.test(m.stage || "") ? `#${m.stage}` : "#design")) }).then(() => ({ result: "applied" })),
   "open-path": m => chrome.tabs.create({ url: chrome.runtime.getURL(`path.html?id=${encodeURIComponent(String(m.id || ""))}`) }).then(() => ({ result: "applied" })),

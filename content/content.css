@@ -750,7 +750,7 @@ html[dark] .wp-coach { background: var(--wp-menu); }
 /* TeachBack, one student (0.66): the medallion and role, the question as the focus, Answer aloud. */
 .wp-medal { flex: none; color: #9a7638; }
 html[dark] .wp-medal { color: #d2b277; }
-.wp-talk-name { font: 500 15px/20px var(--font-serif); }
+.wp-talk-name { font: 600 14px/20px var(--font); }
 .wp-talk-progress { padding: 8px 14px 0; font-size: 12px; line-height: 16px; color: var(--wp-muted); letter-spacing: .02em; }
 .wp-talk-question { font: 400 19px/27px var(--font-serif); color: var(--wp-text); padding: 4px 2px 8px; overflow-wrap: anywhere; }
 .wp-talk-closing { font-size: 16px; line-height: 24px; }
@@ -769,7 +769,7 @@ html[dark] .wp-medal { color: #d2b277; }
 .wp-fb ul { margin: 4px 0 0; padding-left: 18px; }
 .wp-fb li + li { margin-top: 2px; }
 .wp-fb-warn .wp-label { color: var(--wp-accent, #b3261e); }
-.wp-talk-recalled { font: 500 14px/20px var(--font-serif); }
+.wp-talk-recalled { font: 600 14px/20px var(--font); }
 .wp-talk-invite-who { display: flex; align-items: center; gap: 8px; }
 .wp-review-offer { flex-direction: column; gap: 8px; }
 
@@ -840,7 +840,7 @@ html[dark] .wp-medal { color: #d2b277; }
 .wp-dd-book .cover { width: 56px; }
 .wp-dd-aimlink { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; padding: 0; text-align: left; color: var(--wp-text); cursor: pointer; font: inherit; }
 .wp-dd-aimlink:hover .wp-dd-title { text-decoration: underline; }
-.wp-dd-title { font: 500 16px/21px var(--font-serif); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.wp-dd-title { font: 500 15px/21px var(--font); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .wp-dd-change { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 8px 0 12px; border-radius: 16px; border: 1px solid var(--wp-card-border);
   background: var(--wp-raised); color: var(--wp-text); font: 500 13px "Roboto", "Arial", sans-serif; cursor: pointer; flex: none; }
 .wp-dd-change:hover { background: var(--wp-tonal); }
@@ -974,7 +974,7 @@ html[dark] .wp-ap-row.wp-ap-next { border-color: var(--wp-text); box-shadow: ins
 
 /* When a session becomes an aim (0.67): the offer in the panel, the menu link, the dialog. */
 .wp-goal { display: flex; flex-direction: column; gap: 8px; }
-.wp-goal-lead { font: 500 15px/21px var(--font-serif); color: var(--wp-text); }
+.wp-goal-lead { font: 500 15px/21px var(--font); color: var(--wp-text); }
 .wp-goal .wp-label { display: flex; flex-direction: column; gap: 6px; }
 .wp-goal-input { width: 100%; box-sizing: border-box; }
 .wp-goal-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -984,7 +984,7 @@ html[dark] .wp-ap-row.wp-ap-next { border-color: var(--wp-text); box-shadow: ins
 
 /* A lesson's Final Challenge: its outcome, in the conversation. */
 .wp-ch-outcome { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--wp-card-border); }
-.wp-ch-outcome b { font: 500 20px/26px var(--font-serif); }
+.wp-ch-outcome b { font: 700 19px/25px var(--font); }
 .wp-ch-outcome.won { border-color: var(--wp-accent); background: var(--wp-accent-soft); }
 .wp-ch-outcome span { font-size: 13px; line-height: 19px; color: var(--wp-muted); }
 
@@ -1009,7 +1009,7 @@ html[dark] .wp-ap-row.wp-ap-next { border-color: var(--wp-text); box-shadow: ins
 .wp .wp-pw-pick { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--wp-card-border); background: var(--wp-base);
   text-align: left; cursor: pointer; font: inherit; color: var(--wp-text); }
 .wp .wp-pw-pick:hover { border-color: var(--wp-accent); }
-.wp-pw-interest { font: 500 16px/20px var(--font-serif); }
+.wp-pw-interest { font: 600 15px/20px var(--font); }
 .wp-pw-goal { font-size: 13px; line-height: 18px; color: var(--wp-muted); }
 .wp-pw-bar { display: block; height: 5px; border-radius: 3px; background: var(--wp-tonal); overflow: hidden; margin-top: 4px; }
 .wp-pw-bar i { display: block; height: 100%; background: var(--wp-accent); border-radius: 3px; min-width: 2px; }

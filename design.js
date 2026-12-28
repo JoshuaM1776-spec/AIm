@@ -119,8 +119,12 @@ function rail(d, after) {
 function homeView(d, after) {
   const main = node("div", { class: "yt-main" });
   if (after && d.homeCard) {
-    main.append(node("div", { class: "aim-ask", "data-go": "home" }, node("img", { src: MARK, alt: "" }), node("b", {}, "This week's challenge"), node("span", {}, "Search for videos, topics, or anything you want to learn…")));
-    main.append(node("div", { class: "aim-explore", "data-go": "home" }, node("span", {}, "Accept Challenge · Continue Learning"), node("b", {}, "Explore, under Break")));
+    // Home under Aim (0.83): the question, the search, and two ways in. Explore is under Break.
+    main.append(node("div", { class: "aim-home", "data-go": "home" },
+      node("b", {}, "What are you here for?"),
+      node("span", { class: "aim-home-q" }, "Search for videos, topics, or anything you want to learn…"),
+      node("span", { class: "aim-home-ways" }, node("span", {}, "Learning plans"), node("span", {}, "This week's challenge")),
+      node("small", {}, "Explore is under Break")));
   } else {
     main.append(node("div", { "data-go": "home" }, node("div", { class: "yt-head" }, node("h3", {}, "Recommended for you")),
       node("div", { class: "yt-cards" }, [0, 1].map(loudCard))));
@@ -204,7 +208,7 @@ function stagePanel(id) {
   if (id === "home") {
     const g = greeting(d);
     return [
-      opt("A clean page with my aim", "This week's challenge, the search, and where you left off. Explore is under Break.", g === "clean", () => { S.d = { ...S.d, homeCard: true }; draw(); }),
+      opt("A clean page with my aim", "What you're here for, the search, your learning plans and this week's challenge. Explore is under Break.", g === "clean", () => { S.d = { ...S.d, homeCard: true }; draw(); }),
       opt("The regular YouTube feed", "Recommendations, as YouTube chooses them.", g === "feed", () => { S.d = { ...S.d, homeCard: false }; draw(); })].flat();
   }
   if (id === "shorts") {
@@ -230,7 +234,7 @@ function stagePanel(id) {
 }
 
 const LABELS = {
-  homeCard: d => ({ clean: "A clean page with your aim, and Explore", feed: "The regular feed" }[greeting(d)]),
+  homeCard: d => ({ clean: "A clean page: what you're here for, your plans and the challenge", feed: "The regular feed" }[greeting(d)]),
   learnTopics: d => ((d.learnTopics || []).length ? LEARN_TOPICS.filter(t => d.learnTopics.includes(t.id)).map(t => t.name).join(", ") : "No topics"),
   shorts: d => ({ off: "Hidden", topics: "Only from selected channels", all: "All Shorts" }[shortsMode(d)]),
   watching: d => [d.strict ? "Strictly on my aim" : "Asks once", d.hideRecs ? "only your search's videos" : "recommendations", d.noAutoplay ? "autoplay off" : "autoplay on"].join(", "),

@@ -103,7 +103,8 @@
   .aimrow .grow { flex: 1; min-width: 0; }
   .aimlink { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
   .aimlink:hover .title { text-decoration: underline; }
-  .title { font-family: var(--font-serif) !important; font-weight: 500 !important; }
+  .title { font-family: var(--font-display) !important; font-weight: 700 !important; letter-spacing: -.2px; }
+  .title::first-letter { text-transform: uppercase; }
   .aimrow .title { font: 600 16px/21px var(--font-display); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .change { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 10px 0 12px; border-radius: 16px; border: 1px solid var(--card-border);
     background: var(--surface); color: var(--text); font: 500 13px var(--font); cursor: pointer; flex: none; }

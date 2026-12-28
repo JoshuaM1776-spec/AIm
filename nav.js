@@ -63,7 +63,7 @@
   if (file === "targets.html" || file === "record.html") {
     const tabs = node("nav", { className: "lib-tabs no-print" });
     tabs.setAttribute("aria-label", "Library");
-    tabs.append(link("targets.html", "Your aims", file === "targets.html"), link("record.html", "Learning record", file === "record.html"));
+    tabs.append(link("targets.html", "Your library", file === "targets.html"), link("record.html", "Learning record", file === "record.html"));
     (document.querySelector(".lib-tabs-slot") || document.querySelector(".page-sub") || head).after(tabs);
   }
 })();
