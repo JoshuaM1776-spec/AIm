@@ -109,7 +109,8 @@ for (const [name, a] of SUITES) {
   const r = spawnSync(process.execPath, a, { cwd: root, encoding: "utf8", env: process.env, maxBuffer: 64 << 20, timeout: 20 * 60e3 });
   const out = (r.stdout || "") + (r.stderr || "");
   if (r.status !== 0) {
-    console.log("failed.\n" + out.split("\n").filter(l => /FAIL|Error|failed/i.test(l)).slice(0, 20).join("\n"));
+    const lines = out.split("\n").filter(l => l.trim() && !/^\[agent-proxy\]|^- [\w.-]+:\d+ —|^If a host|^Use the Read/.test(l));
+    console.log("failed.\n" + [...new Set([...lines.filter(l => /FAIL/.test(l)).slice(0, 15), ...lines.slice(-15)])].join("\n"));
     console.log(`\nFix the ${name} tests, then run this again. Nothing was written.`);
     process.exit(1);
   }

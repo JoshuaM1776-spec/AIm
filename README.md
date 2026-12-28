@@ -165,4 +165,5 @@ See [TESTING.md](TESTING.md).
 - `site/`: the public website (home, privacy, terms, the preview install guide, and the goodbye page Chrome opens when Aim is removed). [site/README.md](site/README.md).
 - `node tools/screenshots.mjs`: the store screenshots and promo tiles, into `site/assets/shots/`.
 - `node tools/build-release.mjs`: checks the package, runs every suite, and writes `dist/aim-<version>.zip` to upload (no development key, tests or server code).
+- `node tools/server-page.mjs "what changed"`: after a server change (and `node tools/bundle-ai.mjs`), writes `dist/server-page.html`, the whole `ai` function behind one Copy button, for pasting into Supabase's editor.
 - [docs/ROADMAP.md](docs/ROADMAP.md): status, the Aim Plus plan and the decisions behind it. [docs/HOMESCHOOL.md](docs/HOMESCHOOL.md): the future homeschool product (not in scope yet).
