@@ -972,6 +972,11 @@ test("sync: Plus only; changes go between browsers, newest wins; erase removes t
   await call(d, { task: "sync", input: { device: "device-bbbb", since: b.body.cursor, items: [{ ...t1, rev: now, data: null }] } });
   a = await call(d, { task: "sync", input: { device: "device-aaaa", since: a.body.cursor } });
   assert.deepStrictEqual(a.body.items, [{ ...t1, rev: now, data: null }], "deletions sync too");
+  // Learning plans (0.88) sync like aims.
+  const plan = { kind: "path", id: "pathabc123", rev: now, data: { id: "pathabc123", interest: "Aviation", goal: "Earn a private pilot's license", lessons: [] } };
+  assert.strictEqual((await call(d, { task: "sync", input: { device: "device-aaaa", since: a.body.cursor, items: [plan] } })).status, 200);
+  b = await call(d, { task: "sync", input: { device: "device-bbbb", since: b.body.cursor } });
+  assert.ok(b.body.items.some(x => x.kind === "path" && x.data.interest === "Aviation"), "a plan reaches the other browser");
   // Bad input is refused.
   for (const input of [{ since: 0 }, { device: "device-aaaa", items: [{ kind: "history", id: "x", rev: 1, data: {} }] },
     { device: "device-aaaa", items: [{ kind: "target", id: "../x", rev: 1, data: {} }] },

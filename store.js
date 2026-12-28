@@ -484,6 +484,7 @@ async function pathAdd({ interest, goal = "", why = "", syllabus = "" } = {}) {
 }
 async function pathRemove(id) {
   await pathsSave((await pathsAll()).filter(x => x.id !== id));
+  await noteDeleted("path", [id]);
   return { result: "applied" };
 }
 // The server's plan (path-plan), saved: the big picture the first time, then the next lessons.
@@ -1953,8 +1954,8 @@ async function clearHistory() {
 
 // ---------- sync across devices (Aim Plus, sync.js) ----------
 // What sync carries, as items: each aim (current, set aside or finished, with its study session),
-// each Saved for later video, settings, and channel rules. Usage, breaks, reasons and Pathways stay
-// in this browser. Something you delete on purpose (Clear history, removing a saved video) is noted,
+// each learning plan (0.88), each Saved for later video, settings, and channel rules. Usage, breaks,
+// reasons and Pathways stay in this browser. Something you delete on purpose (Clear history, removing a saved video) is noted,
 // so it's deleted in your other browsers too; things that only age out of the lists aren't.
 async function noteDeleted(kind, ids) {
   const { sync } = await chrome.storage.local.get("sync");
@@ -1971,10 +1972,18 @@ function syncTarget(p, state) {
   if (JSON.stringify(rec).length > 60_000) { rec.videos = (rec.videos || []).slice(-80); rec.searches = (rec.searches || []).slice(-40); rec.allowed = []; }
   return { state, record: rec };
 }
+// A learning plan as synced (0.88): all of it, unless it's very large; then the syllabus text stays
+// in this browser and only the latest lessons go (merging keeps every lesson either browser has).
+function syncPath(x) {
+  let rec = { ...x };
+  if (JSON.stringify(rec).length > 60_000) { const { syllabus, ...rest } = rec; rec = { ...rest, ...(syllabus ? { syllabusHere: true } : {}) }; }
+  while (JSON.stringify(rec).length > 60_000 && rec.lessons?.length > 5) rec = { ...rec, lessons: rec.lessons.slice(Math.ceil(rec.lessons.length / 4)) };
+  return rec;
+}
 
-// Every item, keyed "kind:id".
-async function syncSnapshot() {
-  const d = await chrome.storage.local.get(["purpose", "paused", "history", "saved", "avoid"]);
+// Every item, keyed "kind:id". kinds: what this browser's server takes (an older server takes no plans).
+async function syncSnapshot(skip = []) {
+  const d = await chrome.storage.local.get(["purpose", "paused", "history", "saved", "avoid", "paths"]);
   const items = new Map(), put = (kind, id, data) => { if (/^[\w-]{1,64}$/.test(String(id))) items.set(`${kind}:${id}`, { kind, id: String(id), data }); };
   for (const h of d.history || []) if (h.type === "purpose" && h.id) put("target", h.id, syncTarget(h, "completed"));
   for (const p of d.paused || []) put("target", p.id, syncTarget(p, "paused"));
@@ -1982,15 +1991,16 @@ async function syncSnapshot() {
   for (const v of d.saved || []) put("saved", v.id, v);
   put("settings", "all", await getSettings());
   put("avoid", "all", { rules: d.avoid || {} });
+  if (!skip.includes("path")) for (const x of d.paths || []) put("path", x.id, syncPath(x));
   return items;
 }
 
 // Applies other browsers' changes. first: this browser's first sync, where channel rules from both
 // sides are kept (afterwards the newest set wins, so removing a rule syncs too).
 async function syncMerge(items, first = false) {
-  const d = await chrome.storage.local.get(["purpose", "paused", "history", "saved", "avoid", "stop"]);
+  const d = await chrome.storage.local.get(["purpose", "paused", "history", "saved", "avoid", "stop", "paths"]);
   let purpose = d.purpose || null, paused = d.paused || [], history = d.history || [], saved = d.saved || [], avoid = d.avoid || {};
-  let stop = d.stop || null, settings = null;
+  let stop = d.stop || null, settings = null, paths = d.paths || [], pathsChanged = false;
   const byTime = h => h.endedAt || h.startedAt || 0;
   for (const it of items || []) {
     const data = it.data && typeof it.data === "object" ? it.data : null;
@@ -2038,13 +2048,26 @@ async function syncMerge(items, first = false) {
       for (const [k, c] of Object.entries(data.rules))
         if (CHANNEL_ACTIONS.includes(c?.action)) rules[channelPath(k)] = { name: clip(c.name, 200) || k, action: c.action, ...(c.action === "prefer" && c.topic ? { topic: clip(c.topic, 40) } : {}) };
       avoid = first ? { ...rules, ...avoid } : rules;
+    } else if (it.kind === "path") {
+      // A learning plan: the newest version wins, but no lesson is lost, and a syllabus that stayed in
+      // one browser stays there.
+      pathsChanged = true;
+      const here = paths.find(x => x.id === it.id);
+      if (!data || typeof data.interest !== "string" || data.id !== it.id) { paths = paths.filter(x => x.id !== it.id); continue; }
+      const { syllabusHere, ...rec } = data;
+      const lessons = [...(Array.isArray(rec.lessons) ? rec.lessons : [])];
+      for (const l of here?.lessons || []) if (!lessons.some(x => x.id === l.id)) lessons.push(l);
+      lessons.sort((a, b) => Number(String(a.id).slice(1)) - Number(String(b.id).slice(1)));
+      const merged = { ...rec, lessons: lessons.slice(-60), ...(!rec.syllabus && here?.syllabus ? { syllabus: here.syllabus } : {}) };
+      paths = here ? paths.map(x => (x.id === it.id ? merged : x)) : [...paths, merged];
     }
   }
   paused.sort((a, b) => (b.lastActiveAt || b.pausedAt || 0) - (a.lastActiveAt || a.pausedAt || 0));
   for (const old of paused.splice(MAX_PAUSED)) history.push(purposeRecord(old, null));
   history.sort((a, b) => byTime(a) - byTime(b));
   saved.sort((a, b) => (a.at || 0) - (b.at || 0));
-  await chrome.storage.local.set({ purpose, paused, history: history.slice(-200), saved: saved.slice(-200), avoid, stop, ...(settings ? { settings } : {}) });
+  await chrome.storage.local.set({ purpose, paused, history: history.slice(-200), saved: saved.slice(-200), avoid, stop, ...(settings ? { settings } : {}),
+    ...(pathsChanged ? { paths: paths.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).slice(0, PATHS_MAX) } : {}) });
   return { result: "applied" };
 }
 
@@ -2375,7 +2398,7 @@ async function scenarioSave(aimId, s = {}) {
 // learning topic's channels it was watched from, else words in its name, searches and video titles.
 const SUBJECTS = [
   ["history", "History", /\b(history|historical|rome|roman|empire|war\b|ancient|medieval|revolution|dynasty|civili[sz]ation|republic|pharaoh|viking)/],
-  ["science", "Science", /\b(science|physics|chemistry|biology|cells?\b|cellular|photosynthesis|atom|molecule|evolution|respiration|genetics|quantum|climate|weather)/],
+  ["science", "Science", /\b(science|physics|chemistry|biology|cells?\b|cellular|photosynthesis|atom|molecule|evolution|respiration|genetics|quantum|climate|weather|vaccin|immun|virus|bacteri)/],
   ["math", "Math", /\b(math|algebra|calculus|geometry|statistics|equation|derivative|integral|probability|trigonometry|fraction)/],
   ["space", "Space", /\b(space|planet|nasa|rocket|astronomy|galaxy|orbit|stars?\b|moon\b|mars|telescope)/],
   ["aviation", "Aviation", /\b(aviation|pilot|(air|aero)?planes?|aircraft|flight|airline|checkride|faa\b|helicopter|glider|cessna|cockpit|aerodynamic)/],

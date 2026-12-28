@@ -1,5 +1,6 @@
 // Aim Plus sync across devices, in the service worker: your aims (with study sessions, so the
-// learning record), Saved for later, settings and channel rules, in every browser you sign in to.
+// learning record), learning plans (0.88), Saved for later, settings and channel rules, in every
+// browser you sign in to.
 // Off until you turn it on in Settings. Loaded after store.js and plus.js.
 //
 // Each round sends what changed here since the last round (found by comparing each item with what
@@ -29,16 +30,27 @@ const saveSyncState = st => chrome.storage.local.set({ sync: st });
 async function syncTake(st, items, first) {
   if (!items.length) return;
   await serial(() => syncMerge(items, first));
-  const now = await serial(syncSnapshot);
+  const now = await serial(() => syncSnapshot(syncSkip(st)));
   for (const it of items) {
     const key = `${it.kind}:${it.id}`, here = now.get(key);
     if (here) st.hashes[key] = itemHash(here); else delete st.hashes[key];
   }
 }
 
+// Kinds of item the account's server doesn't take yet (a server from before 0.88 takes no learning
+// plans). Asked again a day later, so plans start syncing once the server is updated.
+const syncSkip = st => Object.entries(st.skip || {}).filter(([, at]) => Date.now() - at < 864e5).map(([k]) => k);
+const NEWER_KINDS = ["path"];
+
 let syncRunning = null;
 function syncNow() {
-  syncRunning ||= syncRound().finally(() => { syncRunning = null; });
+  syncRunning ||= syncRound().then(async r => {
+    if (r.result !== "error" || !/unknown item kind/i.test(r.message || "")) return r;
+    const st = await syncState();
+    if (NEWER_KINDS.every(k => syncSkip(st).includes(k))) return r;
+    await saveSyncState({ ...st, error: "", skip: { ...(st.skip || {}), ...Object.fromEntries(NEWER_KINDS.map(k => [k, Date.now()])) } });
+    return syncRound();
+  }).finally(() => { syncRunning = null; });
   return syncRunning;
 }
 
@@ -58,12 +70,13 @@ async function syncRound() {
       do { r = await call(); await syncTake(st, r.items, true); st.cursor = r.cursor; } while (r.more);
     }
     // What changed here.
-    const snap = await serial(syncSnapshot);
+    const skip = syncSkip(st);
+    const snap = await serial(() => syncSnapshot(skip));
     const { syncDeleted = [] } = await chrome.storage.local.get("syncDeleted");
     const rev = Date.now(), out = [];
     for (const [key, it] of snap) if (st.hashes[key] !== itemHash(it)) out.push({ key, hash: itemHash(it), item: { kind: it.kind, id: it.id, rev, data: it.data } });
-    for (const d of syncDeleted) if (!snap.has(`${d.kind}:${d.id}`)) out.push({ key: `${d.kind}:${d.id}`, hash: null, item: { kind: d.kind, id: d.id, rev, data: null } });
-    for (const key of Object.keys(st.hashes)) if (!snap.has(key)) delete st.hashes[key];
+    for (const d of syncDeleted) if (!snap.has(`${d.kind}:${d.id}`) && !skip.includes(d.kind)) out.push({ key: `${d.kind}:${d.id}`, hash: null, item: { kind: d.kind, id: d.id, rev, data: null } });
+    for (const key of Object.keys(st.hashes)) if (!snap.has(key) && !skip.includes(key.split(":")[0])) delete st.hashes[key];
     // Sent in batches of up to 100 items or about 600 KB, each round also bringing back others' changes.
     const batches = [[]];
     let size = 0;
@@ -101,7 +114,8 @@ function syncSoon() {
   syncTimer = setTimeout(async () => { if ((await syncState()).on) syncNow(); }, SYNC_SOON_MS);
 }
 const SYNC_AFTER = new Set(["purpose-start", "purpose-done", "purpose-pause", "purpose-resume", "paused-drop", "purpose-rate",
-  "study-start", "study-update", "target-notes", "save", "saved-remove", "setting", "avoid", "history-clear", "purpose-pivot", "purpose-refine"]);
+  "study-start", "study-update", "target-notes", "save", "saved-remove", "setting", "avoid", "history-clear", "purpose-pivot", "purpose-refine",
+  "path-add", "path-remove", "path-plan-save", "path-lesson-begin", "path-outside", "path-week"]);
 
 // Turning it on starts from nothing, so everything here is sent and everything synced arrives.
 async function syncSet(on) {

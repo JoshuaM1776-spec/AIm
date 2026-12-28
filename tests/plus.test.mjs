@@ -160,6 +160,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/functions/v1/ai") {
     // A server that's down, or answers with an error (0.82.1): the box still shows a story.
+    // A server from before 0.88, which takes no learning plans.
+    if (srv.oldSync && body.includes('"task":"sync"') && body.includes('"kind":"path"')) { res.writeHead(400, { "Content-Type": "application/json", "Access-Control-Allow-Origin": req.headers.origin || "*" }); return res.end(JSON.stringify({ ok: false, error: { code: "sync", message: "Unknown item kind." } })); }
     if (srv.weeklyDown && body.includes('"weekly-current"')) { res.writeHead(500, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ ok: false, error: { code: "server", message: "boom" } })); }
     const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }), deps);
     res.writeHead(r.status, Object.fromEntries(r.headers));
@@ -1394,10 +1396,15 @@ await signInHere(opt2);
 await opt2.waitForSelector("#plusSync");
 await opt2.click("#plusSync");
 await opt2.waitForFunction(() => /Synced/.test(document.getElementById("plusMsg").textContent));
-const b1 = await sw2.evaluate(() => chrome.storage.local.get(["paused", "history", "saved", "settings", "avoid"]));
+const b1 = await sw2.evaluate(() => chrome.storage.local.get(["paused", "history", "saved", "settings", "avoid", "paths"]));
+const a1paths = (await sw.evaluate(() => chrome.storage.local.get("paths"))).paths || [];
 step("the second browser gets the set-aside aim, ready to resume", b1.paused.some(p => p.id === sinkId && p.text === "Fix the kitchen sink drain" && p.searches?.[0]?.q === "sink drain clog"));
 step("…the finished one, with its study session, for the learning record", b1.history.some(h => h.text === "Understand derivatives" && h.outcome === "yes" && h.study?.title === "Derivatives"));
 step("…saved videos, settings and channel rules", b1.saved.some(v => v.id === "vidSaved01") && b1.settings.strict === true && b1.avoid["/@noisy"]?.action === "hide");
+step("…and the learning plans (0.88), each with its lessons and where it stands", a1paths.length > 0 && a1paths.every(x => {
+  const y = (b1.paths || []).find(z => z.id === x.id);
+  return y && y.interest === x.interest && y.lessons.length === x.lessons.length && JSON.stringify(y.lessons.map(l => l.status)) === JSON.stringify(x.lessons.map(l => l.status));
+}), `${a1paths.length} here, ${(b1.paths || []).length} there`);
 const rec2 = await sw2.evaluate(() => readAll().then(learningRecord));
 step("the learning record in the second browser includes the first browser's study", rec2.entries.some(e => e.study?.title === "Derivatives"));
 
@@ -1408,6 +1415,26 @@ await opt.waitForFunction(() => /Synced/.test(document.getElementById("plusMsg")
 const a2 = await sw.evaluate(() => chrome.storage.local.get(["paused", "history", "saved"]));
 step("finishing an aim in one browser finishes it in the other", !a2.paused.some(p => p.id === sinkId) && a2.history.some(h => h.id === sinkId && h.outcome === "partly"));
 step("removing a saved video removes it everywhere", !a2.saved.some(v => v.id === "vidSaved01"));
+// A plan added in B shows up in A; removed in B, it's removed in A.
+const woodId = await sw2.evaluate(async () => { const r = await serial(() => pathAdd({ interest: "Woodworking", goal: "Build a small hardwood box" })); await syncNow(); return r.path.id; });
+await sw.evaluate(() => syncNow());
+const a3 = (await sw.evaluate(() => chrome.storage.local.get("paths"))).paths || [];
+await sw2.evaluate(async id => { await serial(() => pathRemove(id)); return syncNow(); }, woodId);
+await sw.evaluate(() => syncNow());
+const a4 = (await sw.evaluate(() => chrome.storage.local.get("paths"))).paths || [];
+step("a plan added in one browser shows up in the other, and removing it removes it there too", a3.some(x => x.id === woodId && x.goal === "Build a small hardwood box") && !a4.some(x => x.id === woodId));
+// A server from before 0.88 says no to plans: everything else still syncs, and plans wait.
+srv.oldSync = true;
+await sw.evaluate(async () => { await serial(() => pathAdd({ interest: "Astronomy", goal: "Find five constellations" })); await serial(() => saveForLater({ id: "vidSaved02", title: "Stars", channel: "Sky" })); });
+const old = await sw.evaluate(() => syncNow());
+const oldSt = await sw.evaluate(() => syncState());
+step("with a server from before plans synced, the rest still syncs and plans wait for a day", old.result === "synced" && !oldSt.error && oldSt.skip?.path > 0 &&
+  [...deps.sync.rows.values()].some(r => r.id === "vidSaved02") && ![...deps.sync.rows.values()].some(r => r.data?.interest === "Astronomy"), JSON.stringify(old));
+srv.oldSync = false;
+await sw.evaluate(async () => { const st = await syncState(); await saveSyncState({ ...st, skip: { path: Date.now() - 2 * 864e5 } }); return syncNow(); });
+step("…and once the server takes them, a day later, the plans go too", [...deps.sync.rows.values()].some(r => r.data?.interest === "Astronomy"));
+await sw.evaluate(() => serial(async () => { const { paths } = await chrome.storage.local.get("paths"); await pathRemove(paths.find(x => x.interest === "Astronomy").id); }));
+await sw.evaluate(() => syncNow()); await sw2.evaluate(() => syncNow());
 step("nothing is sent back and forth once both agree", (await sw.evaluate(() => syncNow())).sent === 0 && (await sw2.evaluate(() => syncNow())).sent === 0);
 // An aim in progress in one browser shows up in the other as one to pick up.
 await sw.evaluate(async () => { await serial(() => startPurpose({ text: "Wire a three-way switch" })); return syncNow(); });
