@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Aim Daily</title>
+<meta name="description" content="One challenge a day, in a mountain valley that remembers what you decide. Play it here, or in a small Chrome extension that keeps YouTube quiet until you've done it.">
+<meta property="og:title" content="Aim Daily">
+<meta property="og:description" content="One challenge a day, in a mountain valley that remembers what you decide.">
+<link rel="icon" href="play/icons/48.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="sky" id="hero" aria-hidden="true"></div>
+  <div class="words">
+    <p class="name"><img src="play/icons/48.png" alt="" width="32" height="32">Aim Daily</p>
+    <h1>One challenge a day, in a valley that remembers</h1>
+    <p class="lede">Learn a little, then decide something. What you decide stays decided.</p>
+    <p class="cta"><a class="button main" href="play/" id="play">Play today's challenge</a><a class="button" href="#get">Get the extension</a></p>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <h2>How a day goes</h2>
+    <ol class="steps">
+      <li><h3>Somebody has a problem</h3><p>The spring might not be enough. Five houses are ill. There's a crack in the hill. 212 people live here, and you're the one they ask.</p></li>
+      <li><h3>Study up, or go in blind</h3><p>You're given three things worth knowing first, each with a short answer and a search for more. Or skip all that and trust yourself.</p></li>
+      <li><h3>Work it out, then decide</h3><p>One question with a right answer, then one decision without. It takes a few minutes, and there's one a day.</p></li>
+    </ol>
+  </section>
+
+  <section class="band tint">
+    <h2>Same river, three different valleys</h2>
+    <p class="intro">On day one you choose a bridge. On day seven the river floods.</p>
+    <div class="three" id="bridges"></div>
+  </section>
+
+  <section class="band split">
+    <div>
+      <h2>YouTube, minus the pull</h2>
+      <p>The extension keeps YouTube on your side. Until today's challenge is done, the homepage shows the valley where the feed would be, and Shorts, recommendations and autoplay are gone. Search still works.</p>
+      <p>While you're studying a topic, results and videos that aren't about it are held back too. If it guesses wrong, one click lets a video through. When you're done for the day, YouTube goes back to normal.</p>
+    </div>
+    <div class="demo">
+      <p class="search">why triangles are strong structures</p>
+      <label class="switch"><input type="checkbox" id="filter" checked><span>Studying: triangles</span></label>
+      <ul id="results" aria-live="polite"></ul>
+      <p class="fine">An example of a results page. The titles are made up.</p>
+    </div>
+  </section>
+
+  <section class="band tint">
+    <h2>A year is 28 days</h2>
+    <p class="intro">Bridges, germs, soil, stars, floods, bees, logic, ice. The seasons turn as you go, and every choice shows. This is one way the year can look.</p>
+    <div class="four" id="seasons"></div>
+  </section>
+
+  <section class="band" id="get">
+    <h2>Get the extension</h2>
+    <p class="intro">For Chrome, Edge, Brave and other Chromium browsers on a computer. It's free, and there's no account.</p>
+    <p class="cta"><a class="button main" href="download/aim-daily.zip" download>Download Aim Daily</a></p>
+    <ol class="install">
+      <li>Unzip the download. You'll get a folder called <b>aim-daily</b>. Keep it somewhere it can stay.</li>
+      <li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>, top right.</li>
+      <li>Choose <b>Load unpacked</b> and pick the <b>aim-daily</b> folder.</li>
+      <li>Click the puzzle piece in the toolbar and pin Aim Daily.</li>
+    </ol>
+    <p id="carry">Already playing here? Copy your valley's code from Settings here, and paste it into Settings in the extension.</p>
+  </section>
+</main>
+
+<footer class="band">
+  <p>No account, no ads, no tracking. Your valley stays in your browser. <a href="privacy.html">Privacy</a></p>
+  <p>Not affiliated with YouTube or Google.</p>
+</footer>
+<script src="play/core/days-1.js"></script>
+<script src="play/core/days-2.js"></script>
+<script src="play/core/engine.js"></script>
+<script src="play/core/valley.js"></script>
+<script src="site-config.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

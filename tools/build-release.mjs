@@ -23,7 +23,7 @@ const git = (...a) => execFileSync("git", a, { cwd: root, maxBuffer: 64 << 20 })
 const problems = [], notes = [];
 
 // What goes in: committed files, minus these.
-const LEAVE_OUT_DIRS = ["tests", "supabase", "docs", "tools", "web", "site", "real-youtube-report", "dist", "node_modules"];
+const LEAVE_OUT_DIRS = ["tests", "supabase", "docs", "tools", "web", "site", "daily", "real-youtube-report", "dist", "node_modules"];
 const leaveOut = f => LEAVE_OUT_DIRS.includes(f.split("/")[0]) || /\.md$/i.test(f) || path.basename(f).startsWith(".");
 export function packageFiles(all) { return all.filter(f => !leaveOut(f)); }
 

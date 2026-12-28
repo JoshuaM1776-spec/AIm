@@ -101,6 +101,7 @@ On the server, `supabase/functions/ai/homeschool.ts` holds every rule (approval,
 | `pathways-ui.js` | "Want more of this?" and "Where could this take me?" for Aim's own pages (study sessions, Pathways) |
 | `welcome.html/js` | Getting started, as one conversation: why you use YouTube, distractions, your subscriptions in groups, your first aims, an optional account (also the library's Personalize, `?again=1`) |
 | `site/` | The public website people download Aim from: home page, privacy policy (from PRIVACY.md) and preview install guide. `node tools/build-site.mjs`; see site/README.md |
+| `daily/` | **Aim Daily**, a separate, simpler extension and its website: one challenge a day in a valley that remembers. Shares no code with Aim, and isn't in Aim's package. See [daily/README.md](daily/README.md) |
 | `nav.js` | The bar along the top of every Aim page (0.73): the mark, Home · Break · Library, and you (Settings, your paths, the learning record, Pathways); and the Library's tabs (Your library, Learning record) |
 | `supabase/` | The Aim Plus server: database tables and the AI endpoint. Not part of the extension package. |
 | `tests/` | Automated tests (see TESTING.md) |

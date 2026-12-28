@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Aim Daily</title>
+<meta name="description" content="One challenge a day, in a mountain valley that remembers what you decide.">
+<link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<section class="scene" id="scene" aria-label="The valley">
+  <div class="picture" id="picture" role="img" aria-label="The valley"></div>
+  <dl class="meters" id="meters"></dl>
+</section>
+<div class="side" id="side">
+  <header class="top">
+    <a class="brand" id="brand" href="#today"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 26 12.5 9l5 8.2L20.6 12 29 26Z" fill="currentColor"/><circle cx="24" cy="7" r="3.4" class="dot"/></svg><span>Aim Daily</span></a>
+    <nav aria-label="Main"><a href="#today">Today</a><a href="#valley">Your valley</a><a href="#settings">Settings</a></nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">Aim Daily needs JavaScript to draw the valley and keep your progress.</p></noscript>
+<script src="core/days-1.js"></script>
+<script src="core/days-2.js"></script>
+<script src="core/engine.js"></script>
+<script src="core/store.js"></script>
+<script src="core/valley.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
