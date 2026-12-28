@@ -1078,7 +1078,8 @@ await yt.click("#wp-home .wp-pw-plus");
 await yt.fill("#wp-home .wp-pw-add input >> nth=0", "Aviation");
 await yt.fill("#wp-home .wp-pw-add input >> nth=1", "Earn a private pilot's license");
 await yt.click("#wp-home .wp-pw-add button:text-is('Add')");
-await yt.waitForFunction(() => document.querySelector("#wp-home .wp-pw")?.textContent.includes("lessons to: How a plane flies"), null, { timeout: 20000 });
+await yt.waitForFunction(() => document.querySelector("#wp-home .wp-pw")?.textContent.includes("lessons to: How a plane flies"), null, { timeout: 20000 })
+  .catch(async e => { console.log("  (the plans window said: " + ((await yt.textContent("#wp-home .wp-pw").catch(() => "")) || "nothing").replace(/\s+/g, " ").slice(0, 400) + ")"); throw e; });
 const pwText = (await yt.textContent("#wp-home .wp-pw")).replace(/\s+/g, " ");
 step("+ adds an interest with its goal; Aim drafts its path, and the window shows progress to the next checkpoint",
   pwText.includes("Aviation") && pwText.includes("Earn a private pilot's license") && pwText.includes("0%") && pwText.includes("Lesson 1 · How does a wing make lift?") && pwText.includes("2 lessons to: How a plane flies") &&

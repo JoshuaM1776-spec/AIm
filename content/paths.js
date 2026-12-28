@@ -20,7 +20,8 @@ async function pwLoad() {
 
 // Draft (or continue) a path's plan on Aim's server, then save it here.
 async function draftPath(id, label) {
-  if (!account.on) { pw.error = "Sign in to Aim, and it drafts a path for your goal."; return false; }
+  // Asked, not assumed: on a page that just loaded, whether you're signed in may not be known yet.
+  if (!(await librarianOn())) { pw.error = `Sign in to ${BRAND}, and it drafts a plan for your goal.`; pwRedraw(); return false; }
   pw.busy = label; pwRedraw();
   const ctx = await send({ type: "path-context", id });
   const known = ctx ? await send({ type: "challenge-known", interest: ctx.interest }) : null;
@@ -35,7 +36,7 @@ async function pickPath(id) {
   pw.error = "";
   let r = await send({ type: "path-next", id });
   const name = pw.list?.find(x => x.id === id)?.interest || "this";
-  if (r?.needs === "plan" && await draftPath(id, `Drafting your path for ${name}…`)) r = await send({ type: "path-next", id });
+  if (r?.needs === "plan" && await draftPath(id, `Drafting your plan for ${name}…`)) r = await send({ type: "path-next", id });
   else if (r?.needs === "lessons" && await draftPath(id, `Writing your next lessons for ${name}…`)) r = await send({ type: "path-next", id });
   if (!r || r.result !== "applied" || r.needs) { if (!pw.error) pw.error = r?.message || "Couldn't pick that up. Try again."; return pwRedraw(); }
   if (r.resume) return resumeTarget(r.resume); // the lesson in progress, where you left off
@@ -55,7 +56,7 @@ async function addInterest(interest, goal) {
   if (!r || r.result !== "applied") { pw.error = r?.message || "Couldn't add that. Try again."; return pwRedraw(); }
   pw.adding = false;
   await pwLoad();
-  if (account.on && !r.existed && await draftPath(r.path.id, `Drafting your path for ${interest}…`)) await pwLoad();
+  if (!r.existed && await librarianOn() && await draftPath(r.path.id, `Drafting your plan for ${interest}…`)) await pwLoad();
 }
 
 // Your week for a plan (0.80): how much time, and which days. Aim lays the next steps on them, from
@@ -124,7 +125,7 @@ function openPlanDialog({ interest = "", goal = "" } = {}) {
   const start = el("button", { class: "wp-btn wp-btn-primary" }, "Make my plan");
   const fail = msg => { err.textContent = msg; start.disabled = false; start.textContent = "Make my plan"; };
   start.onclick = async () => {
-    if (!account.on) return fail(`Sign in to ${BRAND}, and it drafts a plan for your goal.`);
+    if (!(await librarianOn())) return fail(`Sign in to ${BRAND}, and it drafts a plan for your goal.`);
     if (i.value.trim().length < 2) return fail("What's it about? A word or two, like biology.");
     if (g.value.trim().length < 3) return fail("And the goal behind it? Something you want to be able to do.");
     start.disabled = true; start.textContent = "Drafting your plan…"; err.textContent = "";

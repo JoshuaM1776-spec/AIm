@@ -234,6 +234,8 @@ function wkContinue() {
 
 // The narrator's feedback on a choice or a budget, signed in: asked once, kept with the playthrough.
 function wkFeedback(ch, choice, explanation) {
+  // Not known yet on a page that just loaded: find out, then ask.
+  if (!account.checkedAt) { librarianOn().then(on => on && wkFeedback(ch, choice, explanation)); return; }
   if (!account.on) return;
   wkUi.waiting = ch.id;
   send({ type: "librarian", task: "weekly-turn", input: { week: wk.week, mode: "feedback", chapter: ch.id, choice, explanation, draft: wk.playtest } }).then(r => {

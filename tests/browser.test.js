@@ -350,7 +350,7 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   step("+ adds an interest with its goal (signed out: the path is drafted once you sign in)", (await store()).paths.some(x => x.interest === "Woodworking"));
   await p.click("#wp-home .wp-pw-row:has-text('Woodworking') .wp-pw-pick");
   await p.waitForFunction(() => document.querySelector("#wp-home .wp-pw")?.textContent.includes("Sign in to Aim"));
-  step("picking one without an account says to sign in for the path", (await text("#wp-home .wp-pw")).includes("Sign in to Aim, and it drafts a path"));
+  step("picking one without an account says to sign in for the plan", (await text("#wp-home .wp-pw")).includes("Sign in to Aim, and it drafts a plan"));
   await sw.evaluate(() => serial(async () => { const { paths } = await chrome.storage.local.get("paths"); await chrome.storage.local.set({ paths: paths.filter(x => x.interest !== "Woodworking") }); }));
   await p.click("#wp-home .wp-scene-x");
   await p.waitForFunction(() => !document.querySelector("#wp-home .wp-scene-panel"));
