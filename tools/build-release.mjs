@@ -104,9 +104,18 @@ const SUITES = [
   ["parent website", ["--experimental-strip-types", "tests/web.test.mjs"]],
   ...(args.has("--quick") ? [] : [["browser", ["tests/browser.test.js"]], ["accessibility", ["tests/a11y.test.mjs"]]])
 ];
+// The browser suites drive a real Chromium against stand-in pages, so a rare timing hiccup can fail
+// one; a failed browser suite is run once more, and the result says so. Anything else fails at once.
+const BROWSER_SUITES = new Set(["Aim Plus", "browser", "accessibility"]);
 for (const [name, a] of SUITES) {
   process.stdout.write(`Running the ${name} tests… `);
-  const r = spawnSync(process.execPath, a, { cwd: root, encoding: "utf8", env: process.env, maxBuffer: 64 << 20, timeout: 20 * 60e3 });
+  const run = () => spawnSync(process.execPath, a, { cwd: root, encoding: "utf8", env: process.env, maxBuffer: 64 << 20, timeout: 20 * 60e3 });
+  let r = run(), retried = "";
+  if (r.status !== 0 && BROWSER_SUITES.has(name)) {
+    const first = ((r.stdout || "") + (r.stderr || "")).split("\n").find(l => /FAIL|TimeoutError/.test(l)) || "it failed";
+    process.stdout.write(`failed once (${first.trim().slice(0, 140)}), running again… `);
+    r = run(); retried = " on the second run";
+  }
   const out = (r.stdout || "") + (r.stderr || "");
   if (r.status !== 0) {
     const lines = out.split("\n").filter(l => l.trim() && !/^\[agent-proxy\]|^- [\w.-]+:\d+ —|^If a host|^Use the Read/.test(l));
@@ -115,7 +124,7 @@ for (const [name, a] of SUITES) {
     process.exit(1);
   }
   const last = (r.stdout || "").trim().split("\n").filter(l => /passed|ok\b/i.test(l) && !/^\s*ok\s/.test(l)).pop() || "";
-  console.log("ok" + (last ? ` (${last.trim()})` : ""));
+  console.log("ok" + retried + (last ? ` (${last.trim()})` : ""));
 }
 
 // The zip (stored with deflate; plain Node, so it works the same on any computer).

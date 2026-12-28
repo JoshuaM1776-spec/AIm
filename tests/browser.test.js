@@ -346,7 +346,9 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
   await p.fill("#wp-home .wp-pw-add input >> nth=0", "Woodworking");
   await p.fill("#wp-home .wp-pw-add input >> nth=1", "Build a small hardwood box");
   await p.click("#wp-home .wp-pw-add button:text-is('Add')");
-  await p.waitForFunction(() => document.querySelector("#wp-home .wp-pw")?.textContent.includes("Build a small hardwood box"));
+  await p.waitForFunction(() => document.querySelector("#wp-home .wp-pw")?.textContent.includes("Build a small hardwood box"), null, { timeout: 15000 })
+    .catch(async e => { console.log("  (after Add, the plans window said: " + (await text("#wp-home .wp-pw").catch(() => "nothing")).replace(/\s+/g, " ").slice(0, 400) +
+      "; inputs " + JSON.stringify(await p.$$eval("#wp-home .wp-pw-add input", l => l.map(x => x.value)).catch(() => null)) + "; stored " + JSON.stringify((await store()).paths?.map(x => x.interest)) + ")"); throw e; });
   step("+ adds an interest with its goal (signed out: the path is drafted once you sign in)", (await store()).paths.some(x => x.interest === "Woodworking"));
   await p.click("#wp-home .wp-pw-row:has-text('Woodworking') .wp-pw-pick");
   await p.waitForFunction(() => document.querySelector("#wp-home .wp-pw")?.textContent.includes("Sign in to Aim"));
@@ -436,7 +438,9 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
     const { purpose } = await chrome.storage.local.get("purpose");
     await gapsUpdate(purpose.id, { add: [{ title: "Feeding schedules", what: "You explained the starter, not how often to feed it", search: "sourdough starter feeding schedule" }] });
   }));
-  await p.waitForFunction(() => /Feeding schedules|sourdough starter feeding schedule/.test(document.querySelector("#wp-aimpanel .wp-ap-next")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => /Feeding schedules|sourdough starter feeding schedule/.test(document.querySelector("#wp-aimpanel .wp-ap-next")?.textContent || ""), null, { timeout: 8000 })
+    .catch(async () => console.log("  (gap check: stored gaps " + JSON.stringify((await store()).purpose?.gaps || null) + "; panel " + JSON.stringify(await p.evaluate(() => {
+      const panel = document.querySelector("#wp-aimpanel"); return panel ? { key: panel.firstElementChild?.dataset.key?.slice(0, 300), text: panel.textContent.replace(/\s+/g, " ").slice(0, 300) } : null; })) + ")"));
   step("a gap from a conversation becomes what's next: Aim looks for a video on exactly that", /Feeding schedules|sourdough starter feeding schedule/.test(await text("#wp-aimpanel .wp-ap-next")),
     await text("#wp-aimpanel .wp-ap-next"));
   step("More: Learn, Explain, Apply, and explored / explained / applied as counts (no progress bar)", ["Learn", "Explain", "Apply", "explored", "explained", "applied", "Library"].every(t => morePanel.includes(t)) &&

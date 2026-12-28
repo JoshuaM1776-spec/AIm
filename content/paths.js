@@ -6,7 +6,8 @@
 
 let pw = { open: false, list: null, adding: false, busy: "", error: "", weekFor: null };
 let pwHost = null;
-function pwRedraw() { if (pwHost?.isConnected) pwHost.replaceWith(pathsWindow()); }
+// Whichever plans window is on the page: Home may have drawn a newer one since this one was made.
+function pwRedraw() { const host = pwHost?.isConnected ? pwHost : document.querySelector("#wp-home .wp-pw"); if (host) host.replaceWith(pathsWindow()); }
 // The list of plans, loaded and drawn. A newer load always wins: a slow first load landing after you've
 // added an interest mustn't put the old list back.
 let pwSeq = 0;
