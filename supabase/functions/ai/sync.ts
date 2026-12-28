@@ -2,7 +2,7 @@
 // browsers changed (see sync.js in the extension, and migration 0004). No AI. The newest change to
 // an item wins; the database decides that, so two browsers syncing at once can't undo each other.
 
-// "path": a learning plan (0.88). An older extension never sends one; a newer one asks again a day
+// "path": a learning plan (1.0). An older extension never sends one; a newer one asks again a day
 // after a server without it says no (sync.js → syncSkip).
 export const SYNC_KINDS = ["target", "saved", "settings", "avoid", "path"] as const;
 export interface SyncItem { kind: string; id: string; rev: number; data: unknown }

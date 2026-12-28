@@ -160,7 +160,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/functions/v1/ai") {
     // A server that's down, or answers with an error (0.82.1): the box still shows a story.
-    // A server from before 0.88, which takes no learning plans.
+    // A server from before 1.0, which takes no learning plans.
     if (srv.oldSync && body.includes('"task":"sync"') && body.includes('"kind":"path"')) { res.writeHead(400, { "Content-Type": "application/json", "Access-Control-Allow-Origin": req.headers.origin || "*" }); return res.end(JSON.stringify({ ok: false, error: { code: "sync", message: "Unknown item kind." } })); }
     if (srv.weeklyDown && body.includes('"weekly-current"')) { res.writeHead(500, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ ok: false, error: { code: "server", message: "boom" } })); }
     const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }), deps);
@@ -1401,7 +1401,7 @@ const a1paths = (await sw.evaluate(() => chrome.storage.local.get("paths"))).pat
 step("the second browser gets the set-aside aim, ready to resume", b1.paused.some(p => p.id === sinkId && p.text === "Fix the kitchen sink drain" && p.searches?.[0]?.q === "sink drain clog"));
 step("…the finished one, with its study session, for the learning record", b1.history.some(h => h.text === "Understand derivatives" && h.outcome === "yes" && h.study?.title === "Derivatives"));
 step("…saved videos, settings and channel rules", b1.saved.some(v => v.id === "vidSaved01") && b1.settings.strict === true && b1.avoid["/@noisy"]?.action === "hide");
-step("…and the learning plans (0.88), each with its lessons and where it stands", a1paths.length > 0 && a1paths.every(x => {
+step("…and the learning plans (1.0), each with its lessons and where it stands", a1paths.length > 0 && a1paths.every(x => {
   const y = (b1.paths || []).find(z => z.id === x.id);
   return y && y.interest === x.interest && y.lessons.length === x.lessons.length && JSON.stringify(y.lessons.map(l => l.status)) === JSON.stringify(x.lessons.map(l => l.status));
 }), `${a1paths.length} here, ${(b1.paths || []).length} there`);
@@ -1423,7 +1423,7 @@ await sw2.evaluate(async id => { await serial(() => pathRemove(id)); return sync
 await sw.evaluate(() => syncNow());
 const a4 = (await sw.evaluate(() => chrome.storage.local.get("paths"))).paths || [];
 step("a plan added in one browser shows up in the other, and removing it removes it there too", a3.some(x => x.id === woodId && x.goal === "Build a small hardwood box") && !a4.some(x => x.id === woodId));
-// A server from before 0.88 says no to plans: everything else still syncs, and plans wait.
+// A server from before 1.0 says no to plans: everything else still syncs, and plans wait.
 srv.oldSync = true;
 await sw.evaluate(async () => { await serial(() => pathAdd({ interest: "Astronomy", goal: "Find five constellations" })); await serial(() => saveForLater({ id: "vidSaved02", title: "Stars", channel: "Sky" })); });
 const old = await sw.evaluate(() => syncNow());

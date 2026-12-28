@@ -1954,7 +1954,7 @@ async function clearHistory() {
 
 // ---------- sync across devices (Aim Plus, sync.js) ----------
 // What sync carries, as items: each aim (current, set aside or finished, with its study session),
-// each learning plan (0.88), each Saved for later video, settings, and channel rules. Usage, breaks,
+// each learning plan (1.0), each Saved for later video, settings, and channel rules. Usage, breaks,
 // reasons and Pathways stay in this browser. Something you delete on purpose (Clear history, removing a saved video) is noted,
 // so it's deleted in your other browsers too; things that only age out of the lists aren't.
 async function noteDeleted(kind, ids) {
@@ -1972,7 +1972,7 @@ function syncTarget(p, state) {
   if (JSON.stringify(rec).length > 60_000) { rec.videos = (rec.videos || []).slice(-80); rec.searches = (rec.searches || []).slice(-40); rec.allowed = []; }
   return { state, record: rec };
 }
-// A learning plan as synced (0.88): all of it, unless it's very large; then the syllabus text stays
+// A learning plan as synced (1.0): all of it, unless it's very large; then the syllabus text stays
 // in this browser and only the latest lessons go (merging keeps every lesson either browser has).
 function syncPath(x) {
   let rec = { ...x };

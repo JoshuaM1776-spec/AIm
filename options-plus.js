@@ -42,7 +42,7 @@ function emailForm() {
     plus.step = "code";
     renderPlus();
   };
-  return [node("p", { className: "note", textContent: "Sign in to get AI-guided learning paths when Aim Plus launches. Aim Free stays free and keeps working the same, with or without an account." }), form, HOMESCHOOL ? familyForm() : null];
+  return [node("p", { className: "note", textContent: "Sign in with your email for the librarian, learning plans and Explain it back, free within a small daily allowance. Aim Plus has room for every lesson. Everything else in Aim works the same without an account." }), form, HOMESCHOOL ? familyForm() : null];
 }
 
 // A student in a family using Aim Homeschool: connect this browser with the code from the parent's

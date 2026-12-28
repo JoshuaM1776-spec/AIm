@@ -1,5 +1,5 @@
 // Aim Plus sync across devices, in the service worker: your aims (with study sessions, so the
-// learning record), learning plans (0.88), Saved for later, settings and channel rules, in every
+// learning record), learning plans (1.0), Saved for later, settings and channel rules, in every
 // browser you sign in to.
 // Off until you turn it on in Settings. Loaded after store.js and plus.js.
 //
@@ -37,7 +37,7 @@ async function syncTake(st, items, first) {
   }
 }
 
-// Kinds of item the account's server doesn't take yet (a server from before 0.88 takes no learning
+// Kinds of item the account's server doesn't take yet (a server from before 1.0 takes no learning
 // plans). Asked again a day later, so plans start syncing once the server is updated.
 const syncSkip = st => Object.entries(st.skip || {}).filter(([, at]) => Date.now() - at < 864e5).map(([k]) => k);
 const NEWER_KINDS = ["path"];

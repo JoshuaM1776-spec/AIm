@@ -1,14 +1,14 @@
 # Aim
 
-Use YouTube on purpose without blocking what's useful. Your search becomes your purpose, Aim keeps you on it, and breaks are a deliberate choice with a daily allowance, all styled to feel like part of YouTube.
+Learn on YouTube on purpose. Say what you're here for and Aim keeps YouTube on it; follow a learning plan in short lessons beside the video (Watch, Read, Try, Explain, Show it); take on the Weekly Challenge; and take breaks you choose from a daily allowance. Everything you did is in your Library and learning record, as evidence, never a score.
 
 Chrome extension, Manifest V3, no build step.
 
 ## Load it
 
-`chrome://extensions` → Developer mode → **Load unpacked** → this folder. Nothing to set up: Aim Free uses no AI, needs no account or key, and talks to no server. Everything stays in your browser.
+`chrome://extensions` → Developer mode → **Load unpacked** → this folder. Without an account Aim needs no setup and talks to no server but YouTube; everything stays in your browser.
 
-**Aim Plus** (in progress) adds an optional account and AI through Aim's own server. It stays switched off until `config.js` names that server; see [supabase/README.md](supabase/README.md).
+**Accounts, the AI features and Aim Plus** go through Aim's own server (a Supabase edge function, `supabase/functions/ai`). They're on because `config.js` names that server; with both of its values empty, Aim is Free only. Server setup: [supabase/README.md](supabase/README.md).
 
 ## The parent website (Aim Homeschool, parked)
 
@@ -152,7 +152,7 @@ The name is Aim. It lives in one place, so it's easy to change if it ever has to
 
 `manifest.json` has a `"key"` so Aim's development ID stays `fdebaflkeabmcggljcjmchnepgddbplp` wherever it's loaded from; Supabase's sign-in redirect depends on it. Remove it from the copy you upload to the Chrome Web Store.
 
-Everything lives in `chrome.storage.local` (with Aim Plus sync on, a copy of aims, saved videos, settings and channel rules is also on Aim's server; see `sync.js`), except the Aim Plus sign-in session, which `plus.js` keeps in the service worker's IndexedDB so YouTube tabs can't read it. `schemaVersion` records the data format. When it changes, bump `SCHEMA_VERSION` in `store.js`, add a step to `migrateStorage()`, and add a test to `tests/store.test.js`.
+Everything lives in `chrome.storage.local` (with Aim Plus sync on, a copy of aims, learning plans, saved videos, settings and channel rules is also on Aim's server; see `sync.js`), except the Aim Plus sign-in session, which `plus.js` keeps in the service worker's IndexedDB so YouTube tabs can't read it. `schemaVersion` records the data format. When it changes, bump `SCHEMA_VERSION` in `store.js`, add a step to `migrateStorage()`, and add a test to `tests/store.test.js`.
 
 ## Testing
 
@@ -160,6 +160,9 @@ See [TESTING.md](TESTING.md).
 
 ## Privacy and release
 
-- [PRIVACY.md](PRIVACY.md): what Aim stores (all of it locally) and why, plus the optional Aim Plus account.
-- [STORE_LISTING.md](STORE_LISTING.md): the Chrome Web Store listing, ready to paste, and what's still needed before submitting.
+- [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md): the privacy policy and terms of service, published on the website as `privacy.html` and `terms.html`.
+- [STORE_LISTING.md](STORE_LISTING.md): the Chrome Web Store listing, ready to paste, its privacy answers, and the launch steps only the owner can do.
+- `site/`: the public website (home, privacy, terms, the preview install guide, and the goodbye page Chrome opens when Aim is removed). [site/README.md](site/README.md).
+- `node tools/screenshots.mjs`: the store screenshots and promo tiles, into `site/assets/shots/`.
+- `node tools/build-release.mjs`: checks the package, runs every suite, and writes `dist/aim-<version>.zip` to upload (no development key, tests or server code).
 - [docs/ROADMAP.md](docs/ROADMAP.md): status, the Aim Plus plan and the decisions behind it. [docs/HOMESCHOOL.md](docs/HOMESCHOOL.md): the future homeschool product (not in scope yet).

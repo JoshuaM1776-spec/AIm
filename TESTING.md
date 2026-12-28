@@ -11,7 +11,11 @@ node tests/browser.test.js    # loads the extension in Chromium on a fake youtub
 node --experimental-strip-types tests/ai.test.mjs     # Aim Plus AI endpoint logic (no dependencies)
 node --experimental-strip-types tests/plus.test.mjs   # Aim Plus sign-in in Chromium against a local stand-in server (needs Playwright)
 node tests/a11y.test.mjs      # accessibility: axe-core's WCAG 2.1 AA rules on Aim's pages and what Aim adds to YouTube, plus keyboard focus in menus and dialogs (needs Playwright and axe-core: npm i -g playwright axe-core)
+node tests/site.test.mjs      # the website: links, the privacy and terms pages current, nothing loaded from elsewhere, phone layout
+node --experimental-strip-types tests/web.test.mjs   # the parent website (Homeschool, parked)
 ```
+
+`node tools/build-release.mjs` runs all of them (`--quick`: the ones without a browser, plus the website), after checking the package, and only then writes the store zip.
 
 The database tests need a throwaway Postgres; see [supabase/README.md](supabase/README.md#tests).
 
@@ -594,6 +598,14 @@ Needs the server redeployed and `0007_weekly.sql` run (it makes the `weekly_chal
 - [ ] Keyboard only on YouTube's homepage: Tab reaches the scene's search, chips and You; Tab never lands on YouTube's hidden page under the scene. Enter on You opens Aim's menu with focus in it; Escape closes it and focus is back on You.
 - [ ] Any Aim dialog (Take a Break, part of your aim?): focus starts inside it, Tab stays inside it, Escape (where it's dismissible) closes it and focus returns to where it was.
 - [ ] With a screen reader (VoiceOver, NVDA): the menu reads as "Aim's menu", dialogs by their titles, the popup's heading as "Aim".
+
+### 79. 1.0: the release zip, plans sync and the website
+
+1. `node tools/build-release.mjs`: package checks pass, every suite passes, and `dist/aim-1.0.0.zip` is written. Unzip it, **Load unpacked** the folder (remove the development copy first): Aim says hello, and there's no `key` in its manifest.
+2. Aim Plus on two computers (or two Chrome profiles), signed in to the same account: make a learning plan on A and do a lesson's first step. **Sync now** on A, then on B: the plan is on B with the step done. Remove it on B, sync both: it's gone on A.
+3. Help → What's new lists 1.0. Help has a Privacy policy link only once `AIM_ABOUT.siteUrl` is set.
+4. With `siteUrl` set: remove Aim, and the website's goodbye page opens.
+5. The website (`site/index.html`), on a computer and a phone: real screenshots, three pricing tiers, Privacy and Terms in the footer, no Homeschool.
 
 ## Known issues (not regressions)
 
