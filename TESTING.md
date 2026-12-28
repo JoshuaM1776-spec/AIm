@@ -23,13 +23,13 @@ The browser test checks Aim's own wiring: the top-bar button, prompts, pause and
 
 ## Real-YouTube check (automated)
 
-`tools/real-youtube-check.mjs` loads Aim on the real youtube.com and checks what breaks when YouTube changes its pages: the home card replacing the feed, results (links, titles, channels, lengths), the watch page (video id, title, channel, sidebar, Up next), every selector in `content/youtube.js` on its page, and every channel in Learn something's list (found, with videos, and its Shorts list). It writes `report.json` and screenshots.
+`tools/real-youtube-check.mjs` loads Aim on the real youtube.com and checks what breaks when YouTube changes its pages: the home card replacing the feed, results (links, titles, channels, lengths), the watch page (video id, title, channel, sidebar, Up next), every selector in `content/youtube.js` on its page, Explore under Break, and every channel in its list (found, with videos, and its Shorts list). Ads are left out of the results it counts, as Aim leaves them out. A page this network can't reach is tried once more, then skipped and named in the report, rather than ending the run. It writes `report.json` and screenshots.
 
 ```sh
 PLAYWRIGHT=… CHROMIUM_PATH=… node tools/real-youtube-check.mjs ./real-youtube-report
 ```
 
-Last full run: October 19, 2026, all checks passing (after the fixes in 0.45.1: channel pages when YouTube's feeds fail, lengths from the title's spoken label, three corrected handles). Swiping to another Short can't be tried from a cloud server, where YouTube won't play video; check it by hand.
+Last full run: December 28, 2026 (1.0), all 81 checks passing, every one of the 36 channels found. That run found the panel beside the video drawn twice when Up next came straight from your own search (fixed in 1.0; the browser suite now checks there is one). Earlier, October 19, 2026: the fixes in 0.45.1 (channel pages when YouTube's feeds fail, lengths from the title's spoken label, three corrected handles). Swiping to another Short can't be tried from a cloud server, where YouTube won't play video; check it by hand.
 
 From a cloud session, the environment must allow `*.youtube.com`, `*.ytimg.com`, `*.googlevideo.com`, `*.ggpht.com`, `*.gstatic.com`, `*.googleapis.com` and `accounts.google.com`. YouTube may challenge cloud servers ("confirm you're not a bot") and refuse playback there; the page-structure checks still mean something, but the manual checklist on a real computer is the final word.
 

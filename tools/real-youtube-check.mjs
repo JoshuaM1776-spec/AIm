@@ -38,6 +38,21 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
   args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, "--disable-blink-features=AutomationControlled"]
 });
 const page = await context.newPage();
+// A load that drops on the network (a proxy hiccup, not YouTube's answer) is tried once more.
+// If it fails again, that page's checks are skipped (and the report says so) rather than ending the run:
+// the network this runs on, not Aim, decided it.
+const skipped = [];
+const go = (url, opts) => page.goto(url, opts).catch(async e => {
+  if (!/ERR_(TUNNEL|CONNECTION|NETWORK|TIMED_OUT)/.test(e.message)) throw e;
+  await page.waitForTimeout(3000);
+  return page.goto(url, opts).then(() => true, e2 => {
+    if (!/ERR_(TUNNEL|CONNECTION|NETWORK|TIMED_OUT)/.test(e2.message)) throw e2;
+    const why = e2.message.split("\n")[0].replace(/^page\.goto: /, "");
+    console.log(`  skip ${new URL(url).pathname}: this network couldn't reach it (${why})`);
+    skipped.push({ url, why });
+    return false;
+  });
+});
 let sw = context.serviceWorkers()[0];
 const worker = async () => (sw ||= await context.waitForEvent("serviceworker"));
 const errors = [];
@@ -63,7 +78,7 @@ try {
   }
 
   // ---------- home ----------
-  await page.goto("https://www.youtube.com/", { waitUntil: "domcontentloaded" });
+  await go("https://www.youtube.com/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(4000);
   await page.screenshot({ path: join(out, "home.png") });
   check("home: Aim's card replaces the feed", await page.$("#wp-home"));
@@ -72,7 +87,7 @@ try {
   await selectorsOn("home", ["mastheadCenter", "mastheadEnd", "homeBrowse", "searchBox"]);
 
   // ---------- results ----------
-  await page.goto("https://www.youtube.com/results?search_query=how+do+jet+engines+work", { waitUntil: "domcontentloaded" });
+  await go("https://www.youtube.com/results?search_query=how+do+jet+engines+work", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(5000);
   await page.screenshot({ path: join(out, "results.png") });
   // Lengths are drawn as rows scroll into view.
@@ -80,11 +95,12 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await selectorsOn("results", ["results", "resultsList", "resultVideos", "resultTitleLabel", "resultMeta", "resultChannel", "itemWatchLink", "itemTitle"]);
   report.selectors.results.ads = await page.evaluate(sel => document.querySelectorAll(sel).length, YT.ads); // often none; recorded only
-  const results = await page.evaluate(([vids, link, title, chan, len, label]) => [...document.querySelectorAll(vids)].slice(0, 20).map(n => ({
+  // Ads are left out, as Aim leaves them out (youtube.js → searchResults).
+  const results = await page.evaluate(([vids, link, title, chan, len, label, ads]) => [...document.querySelectorAll(vids)].filter(n => !n.closest(ads)).slice(0, 20).map(n => ({
     link: !!n.querySelector(link), title: !!(n.querySelector(title[0]) || n.querySelector(title[1]))?.textContent?.trim(),
     channel: chan.some(s => n.querySelector(s)),
     length: len.some(s => /\d:\d\d/.test(n.querySelector(s)?.textContent || "")) || / (hours?|minutes?|seconds?)$/.test(n.querySelector(label)?.getAttribute("aria-label") || "") })),
-    [YT.resultVideos, YT.itemWatchLink, sels(YT.itemTitle), sels(YT.resultChannel), sels(YT.resultLength), YT.resultTitleLabel]);
+    [YT.resultVideos, YT.itemWatchLink, sels(YT.itemTitle), sels(YT.resultChannel), sels(YT.resultLength), YT.resultTitleLabel, YT.ads]);
   const share = k => (results.length ? results.filter(r => r[k]).length / results.length : 0);
   check("results: at least 5 videos found", results.length >= 5, `${results.length}`);
   check("results: each has a watch link", share("link") >= 0.9, share("link").toFixed(2));
@@ -97,10 +113,10 @@ try {
     `${kept.filter(v => v.length).length} of ${kept.length}: ${kept.slice(0, 4).map(v => v.length).join(" ")}`);
 
   // ---------- watch ----------
-  const firstId = await page.evaluate(sel => { const a = document.querySelector(`ytd-search ${sel}`); return a ? new URL(a.href).searchParams.get("v") : null; }, YT.itemWatchLink);
+  // The first real result, not an ad.
+  const firstId = await page.evaluate(([sel, ads]) => { const a = [...document.querySelectorAll(`ytd-search ${sel}`)].find(x => !x.closest(ads)); return a ? new URL(a.href).searchParams.get("v") : null; }, [YT.itemWatchLink, YT.ads]);
   check("results: a video to open", firstId, firstId);
-  if (firstId) {
-    await page.goto(`https://www.youtube.com/watch?v=${firstId}`, { waitUntil: "domcontentloaded" });
+  if (firstId && await go(`https://www.youtube.com/watch?v=${firstId}`, { waitUntil: "domcontentloaded" }) !== false) {
     await page.waitForTimeout(6000);
     await page.screenshot({ path: join(out, "watch.png") });
     await selectorsOn("watch", ["watchFlexy", "watchTitle", "watchDescription", "videoChannelLink", "sidebarHost", "mainVideo", "player", "autoplayToggle", "watchActionButtons"]);
@@ -111,7 +127,7 @@ try {
 
   // ---------- channel rows ----------
   // Your subscriptions page needs a signed-in account; channel search results use the same rows.
-  await page.goto("https://www.youtube.com/results?search_query=science&sp=EgIQAg%253D%253D", { waitUntil: "domcontentloaded" });
+  await go("https://www.youtube.com/results?search_query=science&sp=EgIQAg%253D%253D", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(4000);
   await selectorsOn("channel rows", ["channelRow", "channelLink", "channelName"]);
   const rows = await page.evaluate(([row, link, names]) => [...document.querySelectorAll(row)].slice(0, 5).map(n => ({
@@ -126,10 +142,12 @@ try {
   // The search above started an aim; end it first.
   await sw.evaluate(async ids => { await serial(() => finishPurpose("yes")); await serial(() => setOnboarding({ seenAll: true }));
     await serial(() => setSetting("learnTopics", ids)); await serial(() => setSetting("learnShorts", true)); }, TOPICS.map(t => t.id));
-  await page.goto("https://www.youtube.com/", { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#wp-home .wp-explore-open", { timeout: 20000 }).catch(() => {});
-  check("home: one Explore line under the box", await page.$("#wp-home .wp-explore-open"));
-  await page.click("#wp-home .wp-explore-open").catch(() => {});
+  await go("https://www.youtube.com/", { waitUntil: "domcontentloaded" });
+  // Explore is under Break (0.74 on): the Break tab, then "Or explore something new" further down.
+  await page.waitForSelector("#wp-home .wp-scene-tab", { timeout: 20000 }).catch(() => {});
+  await page.click("#wp-home .wp-scene-tab:has-text('Break')").catch(() => {});
+  await page.waitForSelector("#wp-home .wp-explore-head", { timeout: 20000 }).catch(() => {});
+  check("home: Explore under Break", await page.$("#wp-home .wp-explore-head"));
   const until = Date.now() + 240_000;
   let cache = {};
   while (Date.now() < until) {
@@ -169,9 +187,11 @@ try {
   }
   check("no page errors from Aim", !errors.some(e => /wp-|Aim/.test(e)), errors.join(" | "));
 } finally {
+  if (skipped.length) report.skipped = skipped;
   writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
   await context.close();
 }
 const failed = report.checks.filter(c => !c.ok).length;
-console.log(failed ? `${failed} of ${report.checks.length} checks failed (see ${out}/report.json)` : `all ${report.checks.length} checks passed`);
+console.log((failed ? `${failed} of ${report.checks.length} checks failed (see ${out}/report.json)` : `all ${report.checks.length} checks passed`) +
+  (skipped.length ? `; ${skipped.length} page${skipped.length > 1 ? "s" : ""} couldn't be reached from this network, so ${skipped.length > 1 ? "their" : "its"} checks didn't run` : ""));
 process.exit(failed ? 1 : 0);

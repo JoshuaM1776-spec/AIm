@@ -1267,6 +1267,19 @@ const RESULTS = page(`<ytd-search><div><ytd-section-list-renderer>
     made.text === "Understand why the Roman Empire fell" && made.goal === true && !(await p.$("#wp-aimpanel .wp-ap-goal")) &&
     (await text("#wp-aimpanel")).includes("You're learning"), JSON.stringify({ t: made.text, g: made.goal, offer: !!(await p.$("#wp-aimpanel .wp-ap-goal")), panel: (await text("#wp-aimpanel")).slice(0, 120) }));
 
+  // Up next found at once, from your own search: it fills the one panel, never a second (found on the
+  // real YouTube, where a search keeps many videos).
+  await sw.evaluate(() => serial(async () => {
+    const { purpose } = await chrome.storage.local.get("purpose");
+    allow(purpose, [{ id: "romaaaaaaa5", title: "Video romaaaaaaa5", channel: "Chan romaaaaaaa5" }, { id: "romaaaaaaa6", title: "Video romaaaaaaa6", channel: "Chan romaaaaaaa6" }], [], "roman empire");
+    await chrome.storage.local.set({ purpose });
+  }));
+  await p.goto("https://www.youtube.com/watch?v=romaaaaaaa4");
+  await p.waitForFunction(() => /romaaaaaaa[56]/.test(document.querySelector("#wp-aimpanel .wp-ap-next")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  step("Up next from your own search fills the one panel beside the video, never a second", (await p.$$(".wp-aimpanel")).length === 1 &&
+    /romaaaaaaa[56]/.test(await text("#wp-aimpanel .wp-ap-next")), `${(await p.$$(".wp-aimpanel")).length} panels; ${(await text("#wp-aimpanel .wp-ap-next")).slice(0, 120)}`);
+
   // Erase everything (0.88), last: it asks, then Aim is as if just installed, and the welcome opens.
   {
     const o = await ctx.newPage();

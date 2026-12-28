@@ -64,6 +64,9 @@ async function searchCandidates(query) {
 async function findNext(p, step) {
   if (panelNext.has(step.search)) return;
   panelNext.set(step.search, { status: "loading" });
+  // Called while the panel is being drawn: let that draw finish before this one redraws it, or a video
+  // found at once (from your own search) would redraw mid-draw and leave two panels.
+  await null;
   const watched = new Set([...(p.videos || []).map(v => v.id), currentId]);
   let video = null, source = "";
   // From your own search: what Aim already found for it, nothing to fetch.
@@ -162,7 +165,7 @@ function renderAimPanel() {
   const existing = $("#wp-aimpanel");
   const p = activePurpose();
   const host = p && !brk && location.pathname === "/watch" && !(p.plan && planOn()) ? sidebarHost() : null;
-  if (!host) return existing?.remove();
+  if (!host) return $$("#wp-aimpanel").forEach(n => n.remove());
   if (panelEnded && panelEnded !== currentId) panelEnded = null;
   const kind = p.librarian?.kind || (p.learn ? "explore" : "");
   const quick = kind === "lookup";
@@ -190,8 +193,8 @@ function renderAimPanel() {
     ended, panelOpen, account.on, account.plus, currentId, c.explored, c.explained, c.applied, !!currentInfo,
     JSON.stringify(place), panelStepOpen?.aim === p.id ? panelStepOpen.i : "", st ? JSON.stringify([st.id, st.current, st.topics.map(x => [x.videos.length, x.watched.length, !!x.check])]) : "",
     lastQ || "", items.map(v => v.id).join(","), covers ? `${covers.id}:${covers.state}` : "", p.learn || ""].join("|");
-  if (existing && existing.parentElement === host && host.firstElementChild === existing && existing.dataset.key === key) return;
-  existing?.remove();
+  if (existing && existing.parentElement === host && host.firstElementChild === existing && existing.dataset.key === key) return void $$("#wp-aimpanel").forEach(n => n !== existing && n.remove());
+  $$("#wp-aimpanel").forEach(n => n.remove()); // never more than one, whatever drew before
 
   // A challenge (0.70): its last step is the Final Challenge, judged against its success condition.
   const ch = p.challenge?.status === "active" ? p.challenge : null;
