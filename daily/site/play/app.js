@@ -57,9 +57,9 @@
   let svg = null, drawn = "";
   function paint({ world, season, slot, slow }) {
     root.dataset.season = season;
-    const key = JSON.stringify([world, season, night()]);
+    const key = JSON.stringify([world, season, night(), state.settings.still]);
     if (key !== drawn) {
-      const old = svg, next = V.draw(world, { season, night: night() });
+      const old = svg, next = V.draw(world, { season, night: night(), still: state.settings.still });
       $("picture").prepend(next);
       if (old) { next.aimBox = old.aimBox; if (slow) { V.look(next, old.aimSlot); old.classList.add("leaving"); setTimeout(() => old.remove(), 950); } else old.remove(); }
       $("picture").querySelectorAll("svg.leaving").forEach(o => { if (o !== old) o.remove(); });
@@ -280,6 +280,8 @@
           h("fieldset", { class: "choices" }, h("legend", { class: "vh" }, "Keep YouTube quiet"), E.FILTERS.map(f => h("label", { class: "choice" }, h("input", { type: "radio", name: "filter", id: "f-" + f, value: f, checked: state.settings.filter === f, onchange: async () => { await send({ do: "filter", value: f }, { focus: false }); $("f-" + f)?.focus(); } }), h("span", {}, h("b", {}, FILTERS[f][0]), h("small", {}, FILTERS[f][1]))))),
           paused && h("div", { class: "row" }, h("span", {}, `Paused until ${new Date(state.pausedUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`), h("button", { onclick: () => send({ do: "resume" }, { focus: false }) }, "Resume now"))]
           : h("p", {}, "This needs the extension. It hides feeds, Shorts and recommendations until today's challenge is done, and keeps YouTube on the topic while you study. ", getIt())),
+      h("section", {}, h("h2", {}, "Movement"),
+        h("fieldset", { class: "choices" }, h("legend", { class: "vh" }, "Movement in the valley"), [[false, "Let the valley move", "People walk about, smoke drifts and the trees sway."], [true, "Keep it still", "A painting, and nothing else."]].map(([v, name, text]) => h("label", { class: "choice" }, h("input", { type: "radio", name: "still", id: "still-" + v, checked: state.settings.still === v, onchange: async () => { await send({ do: "still", value: v }, { focus: false }); $("still-" + v)?.focus(); } }), h("span", {}, h("b", {}, name), h("small", {}, text)))))),
       h("section", {}, h("h2", {}, "Take your valley with you"),
         h("p", { class: "soft" }, bridged ? "This page and the extension are sharing one valley. To use it in another browser, copy its code there." : "Your valley lives in this browser. To carry on in another one, or to move between the website and the extension, copy its code there."),
         h("label", { class: "above", htmlFor: "mine" }, "Your valley's code"), box,

@@ -155,6 +155,10 @@ async function site() {
   await playDay(p, { choose: 2 });
   step("today's challenge can be played on the website", await p.getByText("By the next evening you can walk across").isVisible());
   await p.reload(); step("  and is kept there", await until(async () => (await p.textContent("h1")) === "A rope footbridge"));
+  // Movement: people walk about, unless the setting or the computer says not to.
+  const moves = async q => { const at = () => q.evaluate(() => [...document.querySelectorAll("#picture svg:last-of-type .aimv-a")].map(n => getComputedStyle(n).transform).join()); await until(async () => (await q.locator("#picture svg").count()) === 1); await wait(1700); const one = await at(); await wait(900); return one !== await at(); };
+  const alive = await moves(p); await p.goto(w.url + "play/#settings"); await p.locator("#still-true").check(); const kept = !(await moves(p)); await p.reload(); step("the valley moves, until you ask it to keep still", alive && kept && !(await moves(p)) && await p.locator("#still-true").isChecked());
+  await p.locator("#still-false").check(); const again = await moves(p); await p.emulateMedia({ reducedMotion: "reduce" }); step("  and it keeps still for reduced motion", again && !(await moves(p))); await p.emulateMedia({ reducedMotion: "no-preference" });
   await p.goto(w.url); step("  and the front page shows it", (await p.textContent("#play")) === "Carry on in your valley");
   step("the filter example hides what's off topic", await p.locator("#results li:not(.hidden)").count() === 3); await p.locator("#filter").uncheck(); step("  and shows it when it's off", await p.locator("#results li").count() === 5);
   for (const h of await p.locator("a[href]").evaluateAll(l => [...new Set(l.map(a => a.href.split("#")[0]))])) { const r = await p.request.get(h); if (!r.ok()) step("link: " + h, false); }

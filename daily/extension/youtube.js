@@ -79,7 +79,7 @@
     if (!on() || !page || location.pathname !== "/") return clear("home");
     const d = view.day, st = view.study;
     place("home", $(YT.homeInside, page) || page, ["home"], "home", () => {
-      const svg = AimValley.draw(view.world, { season: view.season, night: isDark() }), pic = h("div", { className: "pic" }, svg);
+      const svg = AimValley.draw(view.world, { season: view.season, night: isDark(), still: view.still }), pic = h("div", { className: "pic" }, svg);
       requestAnimationFrame(() => AimValley.look(svg));
       return [pic, h("div", { className: "in" }, ...(st ? [h("p", { className: "soft", textContent: "Studying for" }), h("h2", { textContent: st.title }), topicLinks(), h("div", { className: "row" }, h("button", { className: "main", textContent: st.locked ? "Back to your valley" : "I'm ready for the challenge", onclick: () => openApp("today") }), pause(15, "Show YouTube for 15 minutes"))]
         : d ? [h("p", { className: "soft", textContent: `Today's challenge · Day ${d.n} of ${d.of}` }), h("h2", { textContent: d.title }), h("p", { textContent: d.teaser + " Search still works if you came for something else." }),

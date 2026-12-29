@@ -5,7 +5,7 @@
 //   { v, seed, telling (0 = the first year), world: { water, food, power, people, built: { slot: option } },
 //     last (local date of the last day finished, or null), now (the day being played, or null), log[], past[],
 //     session (studying: { date, id, topic }, topic null until one is followed to YouTube; or null), allowed[] (videos you let through while studying),
-//     settings: { filter }, pausedUntil, updated }
+//     settings: { filter, still }, pausedUntil, updated }
 // A log entry: { t (telling), id, date, mode: "study" | "blind", right, tries, opt, why, before, after, lines[] }
 self.AimEngine = (() => {
   const METERS = ["water", "food", "power", "people"];
@@ -43,7 +43,7 @@ self.AimEngine = (() => {
 
   // ---------------- the state ----------------
   const fresh = seed => ({ v: 1, seed: String(seed), telling: 0, world: { ...START, built: {} }, last: null, now: null, log: [], past: [],
-    session: null, allowed: [], settings: { filter: "until" }, pausedUntil: 0, updated: 0 });
+    session: null, allowed: [], settings: { filter: "until", still: false }, pausedUntil: 0, updated: 0 });
 
   const thisYear = s => s.log.filter(e => e.t === s.telling);
   // The next day to play: the first one this year hasn't had. Null when the year is over.
@@ -192,6 +192,7 @@ self.AimEngine = (() => {
       case "session-end": s.session = null; s.allowed = []; return done();
       case "allow": if (/^[\w-]{6,20}$/.test(m.video || "") && !s.allowed.includes(m.video)) s.allowed = [...s.allowed, m.video].slice(-50); return done();
       case "filter": if (!FILTERS.includes(m.value)) return fail("No such setting."); s.settings.filter = m.value; s.pausedUntil = 0; return done();
+      case "still": s.settings.still = m.value === true; return done();
       case "pause": { // minutes, or "today"
         if (m.minutes === "today") { const d = new Date(now); d.setHours(24, 0, 0, 0); s.pausedUntil = d.getTime(); }
         else s.pausedUntil = now + Math.max(1, Math.min(240, Number(m.minutes) || 15)) * 6e4;
@@ -230,7 +231,7 @@ self.AimEngine = (() => {
     const sd = f.mode === "strict" ? dayById(s.session.id) : null;
     return { ...f, day: d && !lock ? { n: number(d.id), of: days().length, title: d.title, teaser: d.teaser, slot: d.slot, topics: d.topics.map(t => t.name), started: s.now?.id === d.id && s.now.phase !== "brief" } : null,
       study: sd ? { title: sd.title, topic: s.session.topic, topics: sd.topics.map(t => ({ name: t.name, q: t.q, search: t.search })), seen: s.now?.seen || [], words: [...dayWords(sd)], allowed: s.allowed, locked: lock } : null,
-      world: s.world, season: (d || days().at(-1)).season };
+      world: s.world, still: s.settings.still, season: (d || days().at(-1)).season };
   }
 
   // ---------------- how the year ends ----------------
@@ -280,6 +281,7 @@ self.AimEngine = (() => {
     if (x.session && dayById(x.session.id) && date(x.session.date)) s.session = { date: x.session.date, id: x.session.id, topic: x.session.topic == null ? null : int(x.session.topic, 0, 2, 0) };
     s.allowed = (Array.isArray(x.allowed) ? x.allowed : []).filter(v => /^[\w-]{6,20}$/.test(v)).slice(-50);
     if (FILTERS.includes(x.settings?.filter)) s.settings.filter = x.settings.filter;
+    s.settings.still = x.settings?.still === true;
     s.pausedUntil = Number.isFinite(x.pausedUntil) ? x.pausedUntil : 0;
     s.updated = Number.isFinite(x.updated) ? x.updated : 0;
     return s;

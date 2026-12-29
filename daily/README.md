@@ -28,6 +28,8 @@ A new day opens on the next calendar date. A missed day waits. After 28 days (fo
 
 In Settings: this (the default), always, only while studying, or off. "Show YouTube for 15 minutes" pauses it from any page. If it guesses wrong about a video, "Yes, watch it" is remembered.
 
+The valley moves a little: people walk about, smoke drifts, sheep graze. Settings can keep it still, and it follows the computer's reduced motion setting.
+
 ## Files
 
 | | |

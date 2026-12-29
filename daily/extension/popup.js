@@ -11,7 +11,7 @@
     const at = { now: Date.now(), today: E.dateOf(Date.now()) }, d = E.nextDay(state), lock = E.locked(state, at.today), last = E.thisYear(state).at(-1);
     const today = lock && last ? E.dayById(last.id) : d, season = (today || E.days().at(-1)).season;
     document.documentElement.dataset.season = season;
-    const svg = AimValley.draw(state.world, { season, night });
+    const svg = AimValley.draw(state.world, { season, night, still: state.settings.still });
     $("picture").replaceChildren(svg);
     AimValley.look(svg, lock ? today?.slot : null);
 

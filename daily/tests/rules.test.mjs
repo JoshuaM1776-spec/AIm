@@ -142,6 +142,11 @@ test("the filter: quiet until the day is done, strict while studying, off after,
   const p = must(E.act(s, { do: "pause", minutes: 15 }, at)); assert.equal(mode(p), "off"); assert.equal(mode(p, { ...at, now: at.now + 16 * 6e4 }), "quiet");
   const all = must(E.act(s, { do: "pause", minutes: "today" }, at)); assert.equal(mode(all, { ...at, now: at.now + 11 * 36e5 }), "off"); assert.equal(mode(all, noon(1)), "quiet");
 });
+test("the valley moves unless it's asked to keep still, and that's remembered", () => {
+  const s = E.fresh("a"), on = must(E.act(s, { do: "still", value: true }, noon(0)));
+  assert.equal(s.settings.still, false); assert.equal(E.youtube(on, noon(0)).still, true); assert.equal(E.decode(E.encode(on)).settings.still, true);
+  assert.equal(must(E.act(on, { do: "still", value: false }, noon(0))).settings.still, false); assert.equal(E.tidy({ v: 1, log: [], settings: { still: "yes" } }).settings.still, false);
+});
 test("every topic's own search and name count as on topic; everyday distractions almost never do", () => {
   for (const d of days) for (const t of d.topics) assert.ok(E.onTopic(t.search, d), d.id + " " + t.search);
   const noise = ["Funny Cats Compilation", "I Beat the Hardest Level in Minecraft", "Celebrity gossip roundup", "My morning routine 2026", "Unboxing the new phone", "Football highlights: City 3-2 United", "He said WHAT?? Drama channel", "Lo-fi beats to relax to"];

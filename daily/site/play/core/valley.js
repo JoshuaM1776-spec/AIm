@@ -18,6 +18,8 @@ self.AimValley = (() => {
   const line = (d, stroke, width = 2, more) => path(d, "none", { stroke, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", ...more });
   const dot = (x, y, r, fill, more) => el("circle", { cx: x, cy: y, r, fill, ...more });
   const oval = (x, y, rx, ry, fill, more) => el("ellipse", { cx: x, cy: y, rx, ry, fill, ...more });
+  // Something that moves a little, forever: which way, how slowly, and how far into it to begin.
+  const alive = (how, secs, from, kids, vars = {}) => { const n = el("g", { class: "aimv-a aimv-" + how }, kids); n.style.animationDuration = secs + "s"; n.style.animationDelay = -from + "s"; for (const k in vars) n.style.setProperty("--" + k, vars[k]); return n; };
   const times = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   // A little irregularity that's the same every time.
   const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -110,6 +112,36 @@ self.AimValley = (() => {
     [905, 622, 0.95], [962, 630, 0.95], [1018, 640, 0.95], [952, 686, 1.05], [1014, 698, 1.1], [1076, 704, 1.1], [832, 756, 1.15], [935, 760, 1.2], [1012, 770, 1.25], [790, 806, 1.2], [950, 836, 1.35]
   ];
 
+  // The valley's small movements. They're slow, so one clock moves them all, 20 times a second, which is far less work
+  // than every frame. It rests while the camera slides, when the picture's out of sight, and for anyone who'd rather
+  // things kept still.
+  function live(svg) {
+    let last = performance.now(), seen = true, met = false;
+    const eye = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }); eye.observe(svg);
+    const beat = setInterval(() => {
+      const now = performance.now(), gone = Math.min(100, now - last); last = now;
+      if (!svg.isConnected) { if (met || now - born > 5000) { clearInterval(beat); eye.disconnect(); } return; }
+      met = true;
+      if (seen && !document.hidden && !svg.style.transform) for (const a of svg.getAnimations({ subtree: true })) a.currentTime += gone;
+    }, 50), born = last;
+  }
+  const MOTION = `.aimv-a,.aimv-wheel,.aimv-cloud,.aimv-shimmer,.aimv-fall{animation:0s ease-in-out infinite;transform-box:fill-box}.aim-valley *{animation-play-state:paused!important}
+.aimv-wheel{animation:aimv-t 14s linear infinite;transform-origin:center}@keyframes aimv-t{to{transform:rotate(-360deg)}}
+.aimv-cloud{animation:aimv-c 90s ease-in-out infinite alternate}@keyframes aimv-c{to{transform:translateX(60px)}}
+.aimv-shimmer{animation:aimv-s 4s ease-in-out infinite alternate}@keyframes aimv-s{to{transform:translate(5px,3px)}}
+.aimv-fall{animation:aimv-f 16s linear infinite}@keyframes aimv-f{to{transform:translateY(900px)}}
+.aimv-walk{animation-name:aimv-w}@keyframes aimv-w{0%,14%{transform:none}46%,60%{transform:translate(var(--x),var(--y))}92%,to{transform:none}}
+.aimv-cross{animation-name:aimv-x;animation-timing-function:linear}@keyframes aimv-x{0%,8%,92%,to{transform:none}19%,81%{transform:translate(-34px,calc(var(--rise)*.75))}30%,70%{transform:translate(-69px,var(--rise))}41%,59%{transform:translate(-104px,calc(var(--rise)*.75))}50%{transform:translate(-138px,0)}}
+.aimv-chat{animation-name:aimv-h}@keyframes aimv-h{0%,40%,70%,to{transform:none}50%{transform:translateX(1.4px)}85%{transform:translateX(-1px)}}
+.aimv-sway{animation-name:aimv-y;transform-origin:50% 100%}@keyframes aimv-y{0%,to{transform:rotate(-.9deg)}50%{transform:rotate(1.3deg)}}
+.aimv-smoke{animation-name:aimv-m;transform-origin:50% 100%}@keyframes aimv-m{0%,to{transform:skewX(-5deg);opacity:.6}50%{transform:translateY(-3px) skewX(7deg) scaleY(1.12);opacity:1}}
+.aimv-graze{animation-name:aimv-g}@keyframes aimv-g{0%,30%,85%,to{transform:none}40%,75%{transform:translate(1px,4px)}}
+.aimv-swim{animation-name:aimv-d}@keyframes aimv-d{0%,to{transform:none}50%{transform:translate(9px,2px)}}
+.aimv-glide{animation-name:aimv-b}@keyframes aimv-b{0%,to{transform:none}30%{transform:translate(70px,-16px)}65%{transform:translate(120px,10px)}}
+.aimv-flag{animation-name:aimv-l;transform-origin:0 50%}@keyframes aimv-l{0%,to{transform:skewY(-3deg)}50%{transform:skewY(5deg) scaleX(.93)}}
+.aimv-bee{animation-name:aimv-e}@keyframes aimv-e{0%,to{transform:none}25%{transform:translate(9px,-6px)}50%{transform:translate(2px,-11px)}75%{transform:translate(-8px,-3px)}}
+.still *{animation:none!important}@media(prefers-reduced-motion:reduce){.aim-valley *{animation:none!important}}`;
+
   function draw(world, { season = "spring", night = false, crowd = true, still = false } = {}) {
     const c = night ? dusk(C[season]) : C[season], b = world.built || {}, winter = season === "winter";
     const ink = night ? "#0a1330" : "#34403d", wood = night ? "#4a3f4d" : "#80634d", woodL = night ? "#6b5a5f" : "#ae8a69", white = night ? "#8f9cc0" : "#fdfaf2", red = night ? "#7d3550" : "#ad5644", glow = "#fbd074", snowC = night ? "#8292ba" : "#fffefb";
@@ -118,12 +150,12 @@ self.AimValley = (() => {
 
     // ---------------- things ----------------
     const conifer = (x, y, s, tone = c.conifer, tall) => { const k = Math.abs(Math.round(x * 7 + y)), [dark, light] = tall ? TALL[k % 3] : FIRS[k % 6]; return at(x, y, s, poly("-.5,-45 .5,-45 1.4,2 -1.4,2", mix(wood, c.coniferS, .5)), path(dark, tone), path(light, mix(tone, c.tip, winter ? .85 : .62), { opacity: winter ? .95 : .8 })); };
-    const tree = (x, y, s, fruit) => { const k = Math.round(x + y); return at(x, y, s, oval(3, 1, 15, 3.5, ink, { opacity: .13 }), line("M0,0 Q-1,-9 .5,-18 M.2,-13 L-7,-24 M.2,-12 L7,-23", mix(wood, ink, .25), 2.4),
+    const tree = (x, y, s, fruit) => { const k = Math.round(x + y); return at(x, y, s, oval(3, 1, 15, 3.5, ink, { opacity: .13 }), line("M0,0 Q-1,-9 .5,-18 M.2,-13 L-7,-24 M.2,-12 L7,-23", mix(wood, ink, .25), 2.4), alive("sway", 5 + rnd(k) * 3, rnd(k + 1) * 8, [
       winter ? line("M0,-16 L0,-34 M0,-22 L-9,-32 M0,-20 L9,-31 M-5,-27 L-6,-36 M5,-26 L6,-35 M-7,-30 L-12,-32 M7,-29 L12,-30", mix(wood, ink, .2), 1.4) : g(blob(-7, -22, 9.5, c.leafS, { opacity: .85 }, k), blob(8, -21, 9, c.leafS, { opacity: .75 }, k + 1), blob(0, -29, 12, c.leaf, { opacity: .92, ...edge(c.leafS, .7, .55) }, k + 2), blob(5, -32, 6, mix(c.leaf, c.paper, .4), { opacity: .7 }, k + 3), blob(-4, -19, 5, mix(c.leafS, ink, .3), { opacity: .35 }, k + 4), times(7, i => blob(-15 + rnd(i + k) * 31, -38 + rnd(i + k + 9) * 24, 1.6 + rnd(i) * 1.4, i % 2 ? c.leaf : c.leafS, { opacity: .8 }, i))),
-      !winter && fruit && times(8, i => blob(-11 + rnd(i) * 22, -37 + rnd(i + 9) * 20, season === "spring" ? 2.7 : 1.9, c.blossom, { opacity: .9 }, i))); };
+      !winter && fruit && times(8, i => blob(-11 + rnd(i) * 22, -37 + rnd(i + 9) * 20, season === "spring" ? 2.7 : 1.9, c.blossom, { opacity: .9 }, i))])); };
     const person = (x, y, s = 1, coat = 0) => at(x, y, s, oval(1, .5, 4, 1.2, ink, { opacity: .15 }), path("M-3,0 L-2.6,-8 Q0,-11 2.6,-8 L3,0 Z", night ? "#5a628c" : ["#b5523f", "#4f7791", "#cf9f4c", "#5b6876", "#7f5f7c", "#55785f"][coat % 6]), dot(0, -11.5, 2.3, night ? "#b49a98" : ["#e8b996", "#9c6644", "#f0cba8", "#6f4630"][coat % 4]));
-    const sheep = (x, y, s = 1) => at(x, y, s, oval(0, -5, 6, 4, white), dot(6, -6.5, 2.2, ink), line("M-3,-2 V0 M3,-2 V0", ink, 1.2));
-    const smoke = (x, y) => (season === "autumn" || winter) && el("g", { class: "aimv-smoke" }, path(`M${x},${y} q-5,-9 1,-17 q6,-8 0,-18`, "none", { stroke: white, "stroke-width": 5, "stroke-linecap": "round", opacity: .55 }));
+    const sheep = (x, y, s = 1) => at(x, y, s, oval(0, -5, 6, 4, white), alive("graze", 9 + rnd(x) * 6, rnd(y) * 15, dot(6, -6.5, 2.2, ink)), line("M-3,-2 V0 M3,-2 V0", ink, 1.2));
+    const smoke = (x, y, i) => (season === "autumn" || winter || i % 4 === 1) && alive("smoke", 6 + rnd(i) * 3, rnd(i + 5) * 9, path(`M${x},${y} q-5,-9 1,-17 q6,-8 0,-18`, "none", { stroke: white, "stroke-width": 5, "stroke-linecap": "round", opacity: .55 }));
     // How many homes have light: the valley's power, with last night's lamps still remembered.
     const lit = i => i < Math.round(HOUSES.length * Math.min(1, world.power / 9));
     const windowAt = (x, y, on, w = 5, h = 6) => g(on && night && dot(x + w / 2, y + h / 2, 11, glow, { opacity: .22 }), rect(x, y, w, h, on ? glow : night ? "#1a2447" : "#66757a"));
@@ -132,7 +164,7 @@ self.AimValley = (() => {
       const rt = winter ? snowC : r;
       return at(x, y, s, poly(`-22,1 34,1 44,5 -14,5`, ink, { opacity: .12 }), poly(`-22,0 -22,${-h} 8,${-h} 8,0`, mix(f, "#46536a", .22)), poly(`8,0 8,${-h} 19,${-h - 13} 30,${-h} 30,0`, f),
         poly(`-25,${-h + 1} -14,${-h - 14} 19.5,${-h - 14} 8,${-h + 1}`, rt), poly(`19,${-h - 15} 33,${-h + 2} 30,${-h + 3} 19,${-h - 10} 8,${-h + 3} 6,${-h + 1}`, mix(rt, "#3f4a5c", .18)),
-        rect(-14, -h - 20, 6, 11, c.stoneS), smoke(-11, -h - 22), rect(16, -11, 6, 11, wood), windowAt(-16, -h + 7, lit(i)), windowAt(-5, -h + 7, lit(i)), tall && windowAt(16.5, -h + 3, lit(i)), bell && at(-3, -h - 14, 1, rect(-6, -14, 12, 14, white), rect(-3.5, -11, 7, 8, ink), poly("-8,-14 0,-24 8,-14", rt), dot(0, -6, 3, night ? "#a98b4a" : "#e0a53a")));
+        rect(-14, -h - 20, 6, 11, c.stoneS), smoke(-11, -h - 22, i), rect(16, -11, 6, 11, wood), windowAt(-16, -h + 7, lit(i)), windowAt(-5, -h + 7, lit(i)), tall && windowAt(16.5, -h + 3, lit(i)), bell && at(-3, -h - 14, 1, rect(-6, -14, 12, 14, white), rect(-3.5, -11, 7, 8, ink), poly("-8,-14 0,-24 8,-14", rt), dot(0, -6, 3, night ? "#a98b4a" : "#e0a53a")));
     };
 
     // ---------------- far away: sky, mountains, the pass ----------------
@@ -165,7 +197,7 @@ self.AimValley = (() => {
       peak(1010, 226, 300, 16, .35), peak(770, 168, 330, 5, .28), peak(286, 122, 390, 14, .04), mist(330, 428, 460, 62), mist(900, 424, 480, 56, .95),
       treeline(330, 640, x => 424 + Math.sin(x / 47) * 7 - (x - 330) * .03, 34, mix(c.mid, c.paper, .35), 3, .85), treeline(680, 1200, x => 418 + Math.sin(x / 60) * 9 - Math.max(0, x - 900) * .1, 38, mix(c.mid, c.paper, .25), 4, .9),
       wash("M0,402 Q120,366 260,388 T520,432 L625,410 L740,430 Q900,392 1040,404 T1200,380 V560 H0 Z", [[0, c.mid], [.45, mix(c.mid, c.paper, .45)], [1, mix(c.mid, c.paper, .2)]], { amp: 4, line: .6 }),
-      !night && [[452, 176, .9], [492, 204, .7], [420, 214, .5]].map(q => bird(...q))
+      !night && [[452, 176, .9], [492, 204, .7], [420, 214, .5]].map((q, i) => alive("glide", 46 + i * 9, i * 13, bird(...q)))
     );
 
     // The road over the pass, once it's open.
@@ -205,7 +237,7 @@ self.AimValley = (() => {
     // The spring, on the slope.
     const spring = g(line("M1062,508 Q1046,526 1030,540 T990,600", c.water, 4), at(1064, 506, 1, oval(0, 0, 10, 5, c.stoneS), oval(0, -1, 6, 3, c.waterL)));
     const water = { tank: () => at(1032, 536, 1.05, oval(4, 2, 30, 6, ink, { opacity: .14 }), path("M-26,0 V-20 A26,8 0 0 1 26,-20 V0 A26,8 0 0 1 -26,0 Z", c.stone), path("M-26,0 V-20 A26,8 0 0 1 -6,-28 V7 A26,8 0 0 1 -26,0 Z", c.stoneS), path("M-29,-20 Q0,-42 29,-20 A29,9 0 0 1 -29,-20 Z", winter ? snowC : red)),
-      pond: () => at(1026, 538, 1, oval(0, 0, 44, 13, c.soil), oval(0, -1.5, 40, 10.5, winter ? c.waterL : c.water), line("M-18,-2 h16 M6,2 h14", c.waterL, 2), oval(-8, -5, 5, 2.6, white), dot(-3, -8, 2, white), oval(14, -3, 4, 2.2, white), dot(18, -6, 1.8, white)),
+      pond: () => at(1026, 538, 1, oval(0, 0, 44, 13, c.soil), oval(0, -1.5, 40, 10.5, winter ? c.waterL : c.water), line("M-18,-2 h16 M6,2 h14", c.waterL, 2), alive("swim", 17, 0, [oval(-8, -5, 5, 2.6, white), dot(-3, -8, 2, white)]), alive("swim", 23, 9, [oval(14, -3, 4, 2.2, white), dot(18, -6, 1.8, white)])),
       taps: () => g(line("M1052,516 Q1010,560 990,600 T880,716", c.stoneS, 4), [[990, 604], [958, 662], [886, 716]].map(([x, y]) => at(x, y, 1, line("M0,0 V-14 H8 V-9", ink, 3), oval(8, 1, 5, 2, c.waterL)))) }[b.water]?.();
 
     const slope = { drains: () => times(3, i => line(`M${880 + i * 14},${566 + i * 15} q46,-14 104,${-4 + i}`, c.stone, 5, { "stroke-dasharray": "2 7" })),
@@ -278,7 +310,7 @@ self.AimValley = (() => {
       dried: () => g(line("M960,748 Q985,760 1012,746 M1040,756 Q1062,768 1084,752", wood, 1.6), times(5, i => oval(966 + i * 10, 754 + Math.sin(i / 1.3) * 4, 3, 5, c.leaf)), times(4, i => oval(1048 + i * 10, 763 - i, 3, 5, c.leaf))) }[b.larder]?.());
     // The orchard.
     for (const [i, [x, y]] of [[1108, 792], [1160, 800], [1062, 868], [1118, 860], [1174, 872], [1010, 884]].entries()) put(y, tree(x, y, 1.25, true), i === 0 && null);
-    put(886, { hives: () => times(5, i => at(1052 + i * 24, 890 - (i % 2) * 6, 1.1, rect(-7, -14, 14, 14, [white, night ? "#a58d5b" : "#dfb95c", night ? "#5a78a8" : "#7fb6cf"][i % 3]), line("M-7,-7 h14", ink, 1), rect(-9, -17, 18, 3.4, winter ? snowC : wood), rect(-3, -3, 6, 1.8, ink))),
+    put(886, { hives: () => times(5, i => at(1052 + i * 24, 890 - (i % 2) * 6, 1.1, rect(-7, -14, 14, 14, [white, night ? "#a58d5b" : "#dfb95c", night ? "#5a78a8" : "#7fb6cf"][i % 3]), line("M-7,-7 h14", ink, 1), rect(-9, -17, 18, 3.4, winter ? snowC : wood), rect(-3, -3, 6, 1.8, ink))).concat(winter || night ? [] : times(6, i => alive("bee", 3 + rnd(i) * 3, rnd(i + 3) * 6, dot(1050 + i * 21, 868 + rnd(i + 8) * 12, 1.3, ink)))),
       flowers: () => !winter && times(46, i => dot(1000 + rnd(i) * 196, 838 + rnd(i + 50) * 56, 2.2 + rnd(i + 9) * 1.2, night ? "#8c7fb5" : ["#3f6fc4", "#dfb95c", "#d8432f", "#ffffff"][i % 4])),
       brushes: () => at(1088, 868, 1.4, line("M-9,2 L-2,-38 M9,2 L2,-38 M-7,-8 h14 M-5.4,-18 h10.8 M-4,-28 h8", woodL, 2.6), person(0, -24, .95, 2)) }[b.bees]?.());
     put(612, { bowl: () => at(1142, 612, .95, times(4, i => path(`M${-42 - i * 8},${-i * 9} A${42 + i * 8},${17 + i * 4} 0 0 1 ${42 + i * 8},${-i * 9}`, "none", { stroke: i % 2 ? c.stoneS : c.stone, "stroke-width": 6 })).reverse(), oval(0, 4, 26, 8, c.path)),
@@ -296,15 +328,17 @@ self.AimValley = (() => {
 
     // The beacon, up beside the pass.
     const flag = { medicine: () => g(rect(4, -52, 18, 12, white), line("M13,-50 v8 M9,-46 h8", red, 2.6)), tools: () => poly("4,-52 24,-46 4,-40", night ? "#a58d5b" : "#dfb95c"), letters: () => g(rect(4, -52, 18, 12, white), line("M4,-52 L13,-45 L22,-52", ink, 1.4)) }[b.beacon]?.();
-    const beacon = flag && at(800, 420, 1.15, line("M-12,0 L-5,-36 M12,0 L5,-36 M-10,-10 H10 M-8,-22 H8", wood, 3), rect(-20, -42, 40, 7, wood), times(5, i => g(i % 2 === 0 && dot(-16 + i * 8, -38.5, 8, glow, { opacity: .3 }), dot(-16 + i * 8, -38.5, 2.6, i % 2 === 0 ? glow : ink))), line("M3,-42 V-56", wood, 2), flag);
+    const beacon = flag && at(800, 420, 1.15, line("M-12,0 L-5,-36 M12,0 L5,-36 M-10,-10 H10 M-8,-22 H8", wood, 3), rect(-20, -42, 40, 7, wood), times(5, i => g(i % 2 === 0 && dot(-16 + i * 8, -38.5, 8, glow, { opacity: .3 }), dot(-16 + i * 8, -38.5, 2.6, i % 2 === 0 ? glow : ink))), line("M3,-42 V-56", wood, 2), alive("flag", 2.6, 0, flag));
 
-    // People out and about: more of them when the valley's doing well.
-    const spots = [[826, 744], [846, 752], [864, 742], [700, 722], [742, 732], [900, 742], [980, 726], [1030, 738], [560, 722], [520, 716], [868, 830], [884, 822], [420, 700], [300, 686], [812, 740], [1080, 736], [958, 712], [880, 780], [200, 700], [770, 746]];
-    if (crowd) spots.slice(0, Math.round(world.people * 2)).forEach(([x, y], i) => put(y, person(x, y, .95 + (y - 700) / 600, i)));
+    // People out and about: more of them when the valley's doing well. Some stand and talk, some are going somewhere
+    // (how far along their path, in dx and dy). Once there's a bridge, somebody's always crossing it.
+    const spots = [[826, 744], [846, 752], [700, 722, 74, 4], [900, 742], [980, 726, 58, 3], [560, 722, -56, -6], [742, 732], [864, 742], [1030, 738, -44, -1], [420, 700, -84, -8], [868, 830], [884, 822], [300, 686, -72, -9], [812, 740], [520, 716], [1080, 736, -30, 1], [958, 712], [880, 780, 4, -32], [200, 700], [770, 746, 46, 0]];
+    if (crowd) spots.slice(0, Math.round(world.people * 2)).forEach(([x, y, dx, dy], i) => { const who = person(x, y, .95 + (y - 700) / 600, i); put(y, dx ? alive("walk", 26 + rnd(i) * 16, rnd(i + 2) * 40, who, { x: dx + "px", y: dy + "px" }) : alive("chat", 5 + rnd(i) * 4, rnd(i + 2) * 9, who)); });
+    if (crowd && b.bridge) put(727, alive("cross", 34, 9, person(702, 718, .98, 3), { rise: { arch: -22, truss: -1, rope: 9 }[b.bridge] + "px" }));
 
     items.sort((p, q) => p[0] - q[0]);
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMid slice", class: `aim-valley ${season}${night ? " night" : ""}${still ? " still" : ""}`, "aria-hidden": "true", focusable: "false" },
-      el("style", {}, `.aimv-wheel{animation:aimv-t 14s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes aimv-t{to{transform:rotate(-360deg)}}.aimv-cloud{animation:aimv-c 90s ease-in-out infinite alternate}@keyframes aimv-c{to{transform:translateX(60px)}}.aimv-shimmer{animation:aimv-s 4s ease-in-out infinite alternate}@keyframes aimv-s{to{transform:translate(5px,3px)}}.aimv-fall{animation:aimv-f 16s linear infinite}@keyframes aimv-f{to{transform:translateY(900px)}}.still *{animation:none!important}@media(prefers-reduced-motion:reduce){.aimv-wheel,.aimv-cloud,.aimv-shimmer,.aimv-fall{animation:none}}`),
+      el("style", {}, MOTION),
       el("defs", {}, el("linearGradient", { id: id + "s", x1: 0, y1: 0, x2: 0, y2: .5 }, el("stop", { offset: 0, "stop-color": c.sky[0] }), el("stop", { offset: 1, "stop-color": c.sky[1] })),
         el("radialGradient", { id: id + "h" }, el("stop", { offset: 0, "stop-color": c.sun, "stop-opacity": night ? .3 : .75 }), el("stop", { offset: 1, "stop-color": c.sun, "stop-opacity": 0 })),
         el("radialGradient", { id: id + "m" }, [[0, .95], [.45, .7], [1, 0]].map(([o, a]) => el("stop", { offset: o, "stop-color": c.paper, "stop-opacity": a }))),
@@ -314,6 +348,7 @@ self.AimValley = (() => {
       winter && el("g", { class: "aimv-fall" }, times(90, i => dot(rnd(i) * W, -900 + rnd(i + 30) * 1800, 1.6 + rnd(i + 4) * 1.8, "#fff", { opacity: .85 }))),
       rect(0, 0, W, H, `url(#${id}g)`));
     svg.aimBox = [0, 0, W, H];
+    if (!still) live(svg);
     return svg;
   }
 
