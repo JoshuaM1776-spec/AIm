@@ -2,26 +2,28 @@
 {
   const E = AimEngine, V = AimValley, $ = id => document.getElementById(id), dark = matchMedia("(prefers-color-scheme: dark)");
   let mine = null;
-  try { mine = E.tidy(JSON.parse(localStorage.getItem("aimDaily"))); } catch {}
-  const built = pick => Object.fromEntries(E.days().map(pick).filter(Boolean));
+  try { mine = E.tidy(JSON.parse(localStorage.getItem("aimCampaign"))); } catch {}
   const world = (b, extra) => ({ water: 6, food: 6, power: 6, people: 6, ...extra, built: b });
   const figure = (svg, title, text) => { const f = document.createElement("figure"), c = document.createElement("figcaption"), b = document.createElement("b"), t = document.createElement("span"); b.textContent = title; t.textContent = text; c.append(b, t); f.append(svg, c); return f; };
 
   const pictures = [];
   function draw() {
-    const night = dark.matches, d = mine && E.nextDay(mine);
+    const night = dark.matches, season = "spring";
     pictures.length = 0;
     // The visitor's own valley if they have one; otherwise the first morning of spring.
-    const hero = V.draw(mine?.log.length ? mine.world : E.fresh("site").world, { season: (d || (mine ? E.days().at(-1) : E.days()[0])).season, night });
+    const hero = V.draw(mine?.log.length ? mine.world : E.fresh("site").world, { season, night });
     $("hero").replaceChildren(hero);
     pictures.push([hero, null]);
 
-    const day = E.dayById("bridge"), flood = E.dayById("flood"), says = { truss: "Up in three weeks. In the flood a tree trunk cracks a brace, and the other triangles hold.", arch: "Two months of hauling stone, and a thinner planting. In the flood it doesn't move.", rope: "Up by tomorrow night, on foot only. The flood takes it, and Tomas strings another." };
-    $("bridges").replaceChildren(...day.decide.options.map(o => { const s = V.draw(world({ bridge: o.id, river: flood.decide.options[0].id }), { season: "spring", night, still: true }); pictures.push([s, "bridge"]); return figure(s, o.label, says[o.id]); }));
+    const says = { truss: "Up in three weeks. Some of it's cracked by morning, but triangles share a load.", arch: "Two months of hauling stone. The trunk hardly leaves a mark.", rope: "Up by tomorrow night, on foot only. It wraps itself around the tree like string around a parcel." };
+    $("bridges").replaceChildren(...E.unit("bridge").parts.at(-1).choose.options.map(o => { const s = V.draw(world({ bridge: o.id }), { season, night, still: true }); pictures.push([s, "bridge"]); return figure(s, o.label, says[o.id]); }));
 
-    const upTo = season => built(x => E.SEASONS.indexOf(x.season) <= E.SEASONS.indexOf(season) && x.id !== "pass" && [x.slot, x.decide.options[E.number(x.id) % 3].id]);
-    const seasons = { spring: "Meltwater, a sick well, and what to plant.", summer: "Fire weather, forty stubborn apple trees, and midsummer night.", autumn: "Counting the harvest, nine days of rain, and lights beyond the pass.", winter: "Thin ice, a fever at school, and the longest night." };
-    $("seasons").replaceChildren(...E.SEASONS.map(k => { const s = V.draw(world(upTo(k)), { season: k, night, still: true }); pictures.push([s, null]); return figure(s, k[0].toUpperCase() + k.slice(1), seasons[k]); }));
+    const steps = [["The first morning", "The river took the bridge, and the road's been gone since autumn.", {}, 4],
+      ["A few weeks in", "People can cross, there's water at seven in the morning, and the soil gets a rest.", { bridge: "truss", water: "tank", fields: "rotation" }, 5],
+      ["Getting somewhere", "A clock, a crane, a map, and a council that can say no.", { clock: "bell", hoist: "crane", survey: "cairns", well: "newwell", garden: "frames", hall: "council" }, 7],
+      ["The end of spring", "The flood went by, and the road crew came over the pass.", { hoist: "tackle", kiln: "mill", signal: "arms", river: "levee", granary: "staddle", chest: "share", road: "high" }, 9]];
+    let so = {};
+    $("spring").replaceChildren(...steps.map(([title, text, add, people]) => { so = { ...so, ...add }; const s = V.draw(world(so, { people }), { season, night, still: true }); pictures.push([s, null]); return figure(s, title, text); }));
     fit();
   }
   const fit = () => pictures.forEach(([s, slot]) => V.look(s, slot));
@@ -29,15 +31,17 @@
   addEventListener("resize", fit);
   dark.addEventListener("change", draw);
 
-  if (mine?.log.length || mine?.now) $("play").textContent = "Carry on in your valley";
+  $("levels").replaceChildren(...E.LEVELS.map(l => { const d = document.createElement("div"), t = document.createElement("dt"), x = document.createElement("dd"), q = E.ask(E.questionAt("bridge.0", l)); t.textContent = AimYear.levels[E.LEVEL_KEYS[l]].name; x.textContent = `${q.given} ${q.q}`; d.append(t, x); return d; }));
+
+  if (mine?.begun) $("play").textContent = "Carry on in your valley";
   if (self.AIM_SITE?.linked) $("carry").textContent = "Already playing here? The extension picks up your valley the next time you open this page.";
 
   // The example: the extension's own word match, on made-up titles.
   const rows = [["Why triangles are the strongest shape", "#5f8ea3"], ["Ranking every sandwich in the city", "#b9794d"], ["Truss bridges, explained with craft sticks", "#58755c"], ["I spent 24 hours in a tiny car", "#806a80"], ["What makes a structure rigid?", "#8a7a66"]];
   const list = () => {
-    const day = E.dayById("bridge"), on = $("filter").checked, keep = rows.filter(([t]) => !on || E.onTopic(t, day)), gone = rows.length - keep.length;
+    const on = $("filter").checked, keep = rows.filter(([t]) => !on || E.onTopic(t, [E.ideaAt("bridge.0", "m")])), gone = rows.length - keep.length;
     $("results").replaceChildren(...keep.map(([t, c]) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("span"); i.style.background = c; b.textContent = t; li.append(i, b); return li; }));
-    if (gone) { const li = document.createElement("li"); li.className = "hidden"; li.textContent = `${gone} results that aren't about today's topics are hidden.`; $("results").append(li); }
+    if (gone) { const li = document.createElement("li"); li.className = "hidden"; li.textContent = `${gone} results that aren't about triangles are hidden.`; $("results").append(li); }
   };
   $("filter").addEventListener("change", list);
   list();

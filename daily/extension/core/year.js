@@ -1,0 +1,123 @@
+// Aim Daily: the whole campaign on one page. Each technology is
+//   [id, name, branch, needs, disaster, what you learn in middle school, high school, college].
+// Spring's are written, in spring-1.js to spring-3.js. The rest are the plan.
+self.AimYear = {
+  branches: { water: "Water and health", food: "Food and land", power: "Power and machines", build: "Building", signal: "Signals and records" },
+  levels: {
+    middle: { name: "Middle school", need: "Fractions, percents and simple graphs.", gain: "You'll be able to say why things work, and check it with arithmetic." },
+    high: { name: "High school", need: "Algebra. Trigonometry and basic chemistry are taught as they come up.", gain: "You'll be able to put numbers on it: forces, reactions, circuits and probabilities." },
+    college: { name: "College", need: "Calculus. The rest is taught as it comes up.", gain: "You'll be able to model it, and know where the model stops working." }
+  },
+  seasons: [
+    { key: "spring", name: "Spring", title: "Settle", text: "Get across the river, find clean water, plant something.", tech: [
+      ["bridge", "Bridge", "build", [], "storm", "Why triangles hold and squares fold", "Splitting a force into parts, and balancing a joint", "Solving a whole truss, with stress and a safety factor"],
+      ["spring", "Measured spring", "water", [], "drought", "Rates: liters a second, liters a day", "Flow as area times speed, and changing units", "Conservation of mass, and Bernoulli's equation"],
+      ["fields", "Crop rotation", "food", [], "blight", "What plants take from soil, and what beans put back", "The nitrogen cycle, and what a harvest removes", "A nitrogen budget, written as rates in and out"],
+      ["clock", "Town clock", "signal", [], "fog", "Why shadows move, and measuring angles", "Latitude, the Pole Star and a pendulum's period", "Simple harmonic motion, and why sundials run fast and slow"],
+      ["pulley", "Ropes and pulleys", "power", ["bridge"], "breakdown", "Half the force, twice the distance", "Work, mechanical advantage and friction", "Virtual work, and why a rope grips a post"],
+      ["well", "Safe well", "water", ["spring"], "sickness", "Germs, maps and fair comparisons", "Rates, relative risk and hidden causes", "Odds ratios and confidence intervals"],
+      ["seed", "Seed testing", "food", ["fields"], "blight", "Percents, and how many to test", "Why samples vary, and by how much", "The binomial distribution, and interval estimates"],
+      ["survey", "Surveying", "build", ["clock"], "slide", "Matching triangles, scale and maps", "Sine, cosine and contour lines", "How errors add up, and least squares"],
+      ["lime", "Lime mortar", "build", ["bridge"], "storm", "Mixing something, or changing it for good", "Balancing the reaction that turns limestone to lime", "Equilibrium, and why the kiln must be so hot"],
+      ["code", "Signal code", "signal", ["clock"], "lines", "On and off, and doubling", "Binary, logic, and how often letters turn up", "Entropy, and the shortest possible code"],
+      ["levee", "River works", "water", ["spring", "survey"], "flood", "How much water a river carries", "Reading a flood graph, and slope against speed", "Manning's equation, and the hundred-year flood"],
+      ["store", "Dry granary", "food", ["seed"], "spoil", "Why damp grain rots", "Humidity, osmosis and mold", "Growth curves, and moisture at equilibrium"]
+    ] },
+    { key: "summer", name: "Summer", title: "Grow", text: "Put the river to work, and learn to live with heat, fire and neighbors.", tech: [
+      ["hives", "Orchard and hives", "food", ["fields"], "blight", "Parts of a flower, and who carries pollen", "Cross-pollination, and species that need each other", "Population models with two species"],
+      ["fire", "Firebreaks", "food", ["survey"], "fire", "Heat, fuel and air", "Burning as a reaction, and how heat travels", "How fast a fire spreads, with wind and slope"],
+      ["cool", "Cool cellar", "food", ["store"], "spoil", "Why drying things get cold", "Latent heat, with numbers", "Heat and moisture moving together"],
+      ["wheel", "Water wheel", "power", ["pulley", "spring"], "breakdown", "Energy changes form, and none is lost", "Power from height and flow, and efficiency", "Momentum on a moving blade, and its best speed"],
+      ["commons", "Meadow rules", "signal", ["seed"], "fog", "What happens when everyone takes a bit more", "Growth curves and payoff tables", "Nash equilibrium, and the largest lasting harvest"],
+      ["clinic", "Soap and clinic", "water", ["well"], "sickness", "Why soap works, and treating heatstroke", "Polar molecules, making soap and pH", "Surface tension, and testing whether handwashing works"],
+      ["gears", "Gears and shafts", "power", ["wheel"], "breakdown", "Gear ratios", "Torque and turning speed", "Moment of inertia, and flywheels"],
+      ["charcoal", "Charcoal kiln", "power", ["fire"], "fire", "Heating wood without letting it burn", "Which ingredient runs out first, and energy per kilogram", "Heats of reaction, added and subtracted"],
+      ["sound", "Music hall", "signal", ["clock"], "fog", "Strings, pitch and simple fractions", "Waves: speed, frequency and length", "The wave equation, and building a sound from sines"],
+      ["glass", "Glass", "build", ["lime", "charcoal"], "cold", "How light bends", "Snell's law and total reflection", "Why glass softens slowly instead of melting"],
+      ["pipes", "Aqueduct and taps", "water", ["levee", "lime"], "drought", "Why higher water pushes harder", "Pressure and depth", "Pressure lost to friction in a long pipe"],
+      ["paper", "Paper mill", "signal", ["wheel"], "fog", "Fibers, and why paper holds together", "Hydrogen bonds and long molecules", "Mass balance across a whole process"]
+    ] },
+    { key: "autumn", name: "Autumn", title: "Make", text: "Fill the stores, then turn ore into iron and steam into work.", tech: [
+      ["ledger", "Harvest ledger", "signal", ["commons", "paper"], "spoil", "Estimating, averages and rationing", "Straight-line models, and their limits", "Linear programming: the best plan under limits"],
+      ["ferment", "Preserving", "food", ["store"], "spoil", "Helpful bacteria, and how much salt", "Acids, pH and percent by mass", "Buffers, and growth that feeds on itself"],
+      ["iron", "Iron", "power", ["charcoal", "wheel"], "boiler", "Getting metal out of rock", "Oxidation and reduction", "Free energy, and why carbon can strip the oxygen away"],
+      ["lens", "Microscope", "water", ["glass"], "sickness", "How a lens makes a picture", "The lens equation and magnification", "Why there's a smallest thing you can see"],
+      ["slope", "Safe slopes", "build", ["levee"], "slide", "Why wet hills slide", "Friction on a slope", "Factor of safety, with water in the soil"],
+      ["steel", "Steel", "power", ["iron"], "boiler", "Hard, soft and brittle", "Stretching, stress and crystals", "Reading the iron and carbon phase diagram"],
+      ["germs", "Germ lab", "water", ["lens", "clinic"], "sickness", "Cells, and what a microbe is", "Inside a cell, and counting by doubling", "Koch's postulates, and proving a cause"],
+      ["press", "Printing press", "signal", ["paper", "iron"], "fog", "Screws and levers, and how memory works", "Force spread over an area", "How ideas spread through a network"],
+      ["warm", "Warm houses", "build", ["glass", "charcoal"], "cold", "Three ways heat gets out", "Heat loss through a wall", "Fourier's law, and walls as circuits"],
+      ["breed", "Better seed", "food", ["hives", "ledger"], "blight", "What's passed from parent to child", "Genes, and the chances of each trait", "Heritability, and predicting the next generation"],
+      ["steam", "Steam engine", "power", ["steel", "pipes"], "boiler", "Heat makes pressure, pressure makes motion", "The gas laws and work", "Entropy, and the most any engine can do"],
+      ["rail", "Railway", "build", ["steel", "slope"], "snow", "Speed, distance and steepness", "Newton's second law on a hill", "Curves, banking and beams that bend"]
+    ] },
+    { key: "winter", name: "Winter", title: "Connect", text: "Light the valley, stop an epidemic, and reach the world past the mountains.", tech: [
+      ["magnet", "Magnets", "power", ["iron"], "lines", "Poles, fields and a compass", "The force on a wire carrying current", "Working out the field around a coil"],
+      ["snow", "Ice and snow", "build", ["slope"], "snow", "Why ice floats, and how steep is too steep", "Density, strength and angles", "How a layer of snow lets go"],
+      ["battery", "Battery", "power", ["iron", "ferment"], "blackout", "Circuits, and what flows in them", "Volts, ohms and metals that trade electrons", "The Nernst equation, and why cold batteries fade"],
+      ["epidemic", "Epidemic plan", "water", ["germs", "ledger"], "epidemic", "Doubling, and why early matters", "Exponential growth and the R number", "The SIR model, as differential equations"],
+      ["generator", "Generator", "power", ["magnet", "gears"], "blackout", "A moving magnet makes electricity", "Faraday's law of induction", "Alternating current, with phasors"],
+      ["telegraph", "Telegraph", "signal", ["battery", "magnet", "code"], "lines", "Electromagnets, and a click at the far end", "Resistance along a long wire", "Why signals smear, and the telegrapher's equations"],
+      ["vaccine", "Vaccines", "water", ["epidemic"], "epidemic", "How the body remembers", "Antibodies, and how many people must be immune", "Designing a trial, and measuring how well it worked"],
+      ["fertilizer", "Fertilizer from air", "food", ["breed", "steam"], "blight", "What air is made of", "Reversible reactions, and pushing them one way", "Equilibrium against speed, and choosing the conditions"],
+      ["fridge", "Refrigeration", "food", ["cool", "steam"], "spoil", "Moving heat from cold to warm", "What gases do when they expand", "The refrigeration cycle, step by step"],
+      ["grid", "Lamps and power lines", "power", ["generator", "steam"], "blackout", "Watts and watt-hours", "Why power travels at high voltage", "Transformers, and three-phase power"],
+      ["phone", "Telephone", "signal", ["telegraph", "sound"], "lines", "Sound into electricity, and back", "Signals as waves, and their frequencies", "Fourier transforms and bandwidth"],
+      ["radio", "Radio", "signal", ["phone", "grid"], null, "Waves that need no wire", "The spectrum, and tuning in", "Resonance, modulation and Maxwell's equations"]
+    ] }
+  ],
+  disasters: {
+    flood: ["Flash flood", "The river's up, and rising. How much is coming, and does the bank hold?"],
+    storm: ["Bridge in a storm", "A tree has hit the bridge. Which part is carrying the load now?"],
+    drought: ["Drought", "The spring has slowed to a trickle. How long does the water last?"],
+    sickness: ["Sickness", "People are ill in one corner of the village. What do they share?"],
+    blight: ["Blight", "A field has gone brown. Is it the soil, the seed or the season?"],
+    spoil: ["Spoiled stores", "Something smells wrong in the granary. What can be saved?"],
+    fire: ["Wildfire", "Smoke on the ridge, and the wind's turned. Where do you cut?"],
+    slide: ["Landslide", "New cracks above the houses, after nine days of rain."],
+    breakdown: ["Mill breakdown", "The wheel has stopped, and there's a day's flour left."],
+    fog: ["Lost in the fog", "A party's late coming home, and all you have is what they wrote down."],
+    cold: ["Cold snap", "The coldest night in years, and wood for only half the houses."],
+    boiler: ["Boiler trouble", "The pressure's climbing, and the valve is stuck."],
+    snow: ["Avalanche weather", "New snow, a warm wind, and people on the pass road."],
+    epidemic: ["Epidemic", "Four ill on Monday, eight on Wednesday."],
+    blackout: ["Blackout", "The lamps are out, and the clinic has one battery."],
+    lines: ["Lines down", "No word from the next valley since the storm."]
+  },
+  // Unlocked by a technology; nothing in the valley depends on them. [technology, title, what, time, a grown-up?]
+  projects: [
+    ["bridge", "Paper bridge", "Hold up a kilogram with ten sheets of paper and some tape.", "1 hour"],
+    ["spring", "How fast is your tap?", "Time a bucket, then work out what a shower uses.", "20 minutes"],
+    ["fields", "Look under the clover", "Dig up a clover plant and find the small pink lumps on its roots.", "15 minutes"],
+    ["pulley", "Broomstick pulley", "Wind a rope around two broomsticks, and pull two strong friends together.", "20 minutes"],
+    ["well", "Mud filter", "Layer sand, gravel and cotton in a cut bottle. See what comes out clear, and why you still shouldn't drink it.", "1 hour"],
+    ["lime", "The vinegar test", "Put a drop of vinegar on stones, chalk and shells, and see which ones fizz.", "15 minutes"],
+    ["levee", "Stick race", "Time a stick down ten meters of a small stream, and work out the flow.", "30 minutes", true],
+    ["store", "Two slices of bread", "Seal one damp and one dry. Guess first, then look every day without opening them.", "1 week"],
+    ["clock", "Sundial", "Set one at your own latitude, and check it for a day.", "1 day"],
+    ["seed", "Twenty seeds", "Test an old packet in a damp paper towel.", "1 week"],
+    ["survey", "Measure a tree", "Find its height from its shadow and yours.", "30 minutes"],
+    ["code", "Flashlight messages", "Send a sentence across a dark room in a code you made.", "1 hour"],
+    ["hives", "Ten-minute count", "Watch one flower patch and write down every visitor.", "10 minutes"],
+    ["cool", "Clay pot cooler", "Two pots, wet sand and a thermometer.", "2 days"],
+    ["wheel", "Cork water wheel", "Lift a paper clip with a running tap.", "1 hour"],
+    ["clinic", "How well do you wash?", "Rub in cooking oil and cinnamon, and see what it takes to get it off.", "15 minutes"],
+    ["sound", "Straw pipes", "Cut a scale from drinking straws, using fractions.", "1 hour"],
+    ["paper", "Make paper", "Turn old newspaper into a sheet you can write on.", "2 days"],
+    ["ledger", "Guess, then check", "Estimate the rice in a jar, then count a sample.", "30 minutes"],
+    ["ferment", "Jar of sauerkraut", "Cabbage, weighed salt and patience.", "3 weeks", true],
+    ["lens", "Water-drop lens", "Read tiny print through a drop of water.", "15 minutes"],
+    ["slope", "Steepest sand", "Find the angle where dry sand slides, then damp sand.", "30 minutes"],
+    ["press", "Potato press", "Carve a stamp, and print a page of it.", "1 hour", true],
+    ["warm", "Keep it hot", "Wrap jars of warm water four ways, and graph how they cool.", "2 hours", true],
+    ["breed", "Coin-toss family", "Toss coins for genes, and compare a big family with the odds.", "30 minutes"],
+    ["magnet", "Needle compass", "Magnetize a needle and float it.", "20 minutes"],
+    ["battery", "Lemon battery", "Copper, zinc and enough lemons to light an LED.", "1 hour"],
+    ["epidemic", "Dice epidemic", "Run an outbreak with dice, then change the rules.", "45 minutes"],
+    ["telegraph", "Electromagnet", "A nail, a wire and one AA battery. Count the paper clips.", "30 minutes", true],
+    ["fridge", "Ice cream in a bag", "Salt and ice, and a thermometer in the ice.", "30 minutes"],
+    ["grid", "What's using the power?", "Read the labels at home, and find the biggest user.", "1 hour"],
+    ["phone", "String telephone", "Test which string and which cup carry a voice farthest.", "30 minutes"],
+    ["radio", "Crystal radio", "Build a radio that runs on nothing but the signal.", "1 weekend", true]
+  ]
+};

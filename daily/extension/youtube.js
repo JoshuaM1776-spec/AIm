@@ -82,9 +82,9 @@
       const svg = AimValley.draw(view.world, { season: view.season, night: isDark(), still: view.still }), pic = h("div", { className: "pic" }, svg);
       requestAnimationFrame(() => AimValley.look(svg));
       return [pic, h("div", { className: "in" }, ...(st ? [h("p", { className: "soft", textContent: "Studying for" }), h("h2", { textContent: st.title }), topicLinks(), h("div", { className: "row" }, h("button", { className: "main", textContent: st.locked ? "Back to your valley" : "I'm ready for the challenge", onclick: () => openApp("today") }), pause(15, "Show YouTube for 15 minutes"))]
-        : d ? [h("p", { className: "soft", textContent: `Today's challenge · Day ${d.n} of ${d.of}` }), h("h2", { textContent: d.title }), h("p", { textContent: d.teaser + " Search still works if you came for something else." }),
-          h("div", { className: "row" }, h("button", { className: "main", textContent: d.started ? "Carry on" : "Study up first", onclick: async () => { if (!d.started) await ask({ do: "study" }); openApp("today"); } }), !d.started && h("button", { textContent: "Go in blind", onclick: async () => { await ask({ do: "blind" }); openApp("today"); } }), pause(15, "Show YouTube for 15 minutes"))]
-        : [h("h2", { textContent: "Nothing here to scroll" }), h("p", { textContent: "Today's challenge is done, and you've asked for YouTube to stay quiet. Search for what you came for." }), h("div", { className: "row" }, h("button", { textContent: "See your valley", onclick: () => openApp("valley") }), pause(15, "Show YouTube for 15 minutes"))]))];
+        : d ? [h("p", { className: "soft", textContent: d.kind === "trouble" ? "Trouble in the valley" : `Today's challenge · Number ${d.n}` }), h("h2", { textContent: d.title }), h("p", { textContent: d.teaser + " Search still works if you came for something else." }),
+          h("div", { className: "row" }, h("button", { className: "main", textContent: d.started ? "Carry on" : d.kind === "trouble" ? "Go and see" : d.kind === "choose" ? "Choose" : "Study up first", onclick: async () => { if (!d.started && d.topics.length) await ask({ do: "study" }); openApp("today"); } }), !d.started && d.topics.length > 0 && h("button", { textContent: "Go in blind", onclick: async () => { await ask({ do: "blind" }); openApp("today"); } }), pause(15, "Show YouTube for 15 minutes"))]
+        : [h("h2", { textContent: "Nothing here to scroll" }), h("p", { textContent: (view.begun ? "Today's challenge is done, and you've" : "You've") + " asked for YouTube to stay quiet. Search for what you came for." }), h("div", { className: "row" }, h("button", { textContent: "See your valley", onclick: () => openApp("valley") }), pause(15, "Show YouTube for 15 minutes"))]))];
     });
   }
   function feeds() {
@@ -111,7 +111,7 @@
     }
     const all = "aimDailyAll" in root.dataset, t = view.study.topics[view.study.topic];
     place("results", $(YT.list, page)?.parentElement || page, ["results", hidden, shown > 0, all], "bar", () => [
-      h("span", {}, h("b", { textContent: (t ? t.name : "Studying") + ". " }), hidden ? all ? "Showing everything, on topic or not." : `${hidden} ${hidden === 1 ? "result that isn't" : "results that aren't"} about today's topics ${hidden === 1 ? "is" : "are"} hidden.` : "Everything here looks on topic."),
+      h("span", {}, h("b", { textContent: (t ? t.name : "Studying") + ". " }), hidden ? all ? "Showing everything, on topic or not." : `${hidden} ${hidden === 1 ? "result that isn't" : "results that aren't"} about ${t && view.study.topics.length === 1 ? "this" : "what you're studying"} ${hidden === 1 ? "is" : "are"} hidden.` : "Everything here looks on topic."),
       h("span", { className: "row" }, hidden ? h("button", { className: "q", textContent: all ? "Hide them" : "Show them", onclick: () => { root.toggleAttribute("data-aim-daily-all"); results(); } }) : null, h("button", { className: "q", textContent: "Stop studying", onclick: () => act({ do: "session-end" }) }))]);
   }
 
@@ -147,7 +147,7 @@
     if (gated !== id) { gated = id; wasPlaying = !v || !v.paused || v.currentTime < 1; }
     if (v && !v.paused) v.pause();
     const t = view.study.topics[view.study.topic], had = $('aim-daily[data-place="gate"]');
-    const host = place("gate", player, ["gate", id], "cover", () => [h("div", {}, h("h2", { textContent: "Is this one part of today's study?" }), h("p", { textContent: t ? `You're looking into ${t.name.toLowerCase()}, and this title doesn't sound like it.` : `Its title doesn't sound like ${view.study.topics.map(x => x.name.toLowerCase()).join(", ")}.` }),
+    const host = place("gate", player, ["gate", id], "cover", () => [h("div", {}, h("h2", { textContent: "Is this one part of what you're studying?" }), h("p", { textContent: t ? `You're looking into ${t.name.toLowerCase()}, and this title doesn't sound like it.` : `Its title doesn't sound like ${view.study.topics.map(x => x.name.toLowerCase()).join(", ")}.` }),
       h("div", { className: "row" }, h("a", { className: "b main", href: searchUrl(t || view.study.topics[0]), textContent: t ? "Back to " + t.name.toLowerCase() : "Look up " + view.study.topics[0].name.toLowerCase() }), h("button", { textContent: "Yes, watch it", onclick: async () => { ungate(true); view.study.allowed.push(id); await act({ do: "allow", video: id }); } })))]);
     if (!had) host.shadowRoot.querySelector("a")?.focus({ preventScroll: true });
   }

@@ -105,8 +105,11 @@ self.AimValley = (() => {
     bridge: [628, 716, 420], water: [1040, 520, 420], well: [872, 800, 380], fields: [285, 765, 600], garden: [770, 838, 380], clock: [838, 700, 380], river: [610, 780, 560],
     mill: [712, 632, 380], bees: [1070, 800, 440], forest: [215, 440, 560], cool: [1010, 612, 380], shade: [470, 655, 400], meadow: [360, 585, 520], music: [1100, 600, 420],
     stores: [120, 640, 400], granary: [232, 652, 380], larder: [1000, 742, 380], timber: [90, 545, 440], strip: [285, 862, 420], slope: [930, 560, 440], beacon: [790, 372, 460],
-    warm: [900, 690, 460], school: [790, 690, 380], ice: [430, 508, 560], snow: [1080, 400, 520], lights: [880, 690, 560], book: [905, 690, 380], road: [625, 390, 620]
+    warm: [900, 690, 460], school: [790, 690, 380], ice: [430, 508, 560], snow: [1080, 400, 520], lights: [880, 690, 560], book: [905, 690, 380], road: [660, 470, 640],
+    hoist: [668, 706, 420], survey: [640, 600, 860], kiln: [800, 640, 440], signal: [800, 392, 400], hall: [872, 718, 340], chest: [800, 724, 360]
   };
+  // Where the mess is, when something's broken.
+  const MESS = { bridge: [590, 742, 1.1], water: [1010, 560, 1], well: [890, 822, 1], fields: [300, 770, 1.3], garden: [782, 880, 1], clock: [846, 746, .9], river: [708, 790, 1.2], hoist: [712, 774, 1.1], survey: [852, 748, .9], kiln: [822, 664, .9], signal: [812, 432, .9], granary: [246, 690, 1.1], hall: [868, 756, .8], chest: [756, 768, .8] };
 
   const HOUSES = [ // x, y, scale; back rows first
     [905, 622, 0.95], [962, 630, 0.95], [1018, 640, 0.95], [952, 686, 1.05], [1014, 698, 1.1], [1076, 704, 1.1], [832, 756, 1.15], [935, 760, 1.2], [1012, 770, 1.25], [790, 806, 1.2], [950, 836, 1.35]
@@ -143,7 +146,7 @@ self.AimValley = (() => {
 .still *{animation:none!important}@media(prefers-reduced-motion:reduce){.aim-valley *{animation:none!important}}`;
 
   function draw(world, { season = "spring", night = false, crowd = true, still = false } = {}) {
-    const c = night ? dusk(C[season]) : C[season], b = world.built || {}, winter = season === "winter";
+    const c = night ? dusk(C[season]) : C[season], b = world.built || {}, hurt = world.broken || {}, winter = season === "winter";
     const ink = night ? "#0a1330" : "#34403d", wood = night ? "#4a3f4d" : "#80634d", woodL = night ? "#6b5a5f" : "#ae8a69", white = night ? "#8f9cc0" : "#fdfaf2", red = night ? "#7d3550" : "#ad5644", glow = "#fbd074", snowC = night ? "#8292ba" : "#fffefb";
     const id = ID = "v" + Math.random().toString(36).slice(2, 8), items = []; count = 0;
     const put = (y, ...n) => items.push([y, n]);
@@ -159,10 +162,10 @@ self.AimValley = (() => {
     // How many homes have light: the valley's power, with last night's lamps still remembered.
     const lit = i => i < Math.round(HOUSES.length * Math.min(1, world.power / 9));
     const windowAt = (x, y, on, w = 5, h = 6) => g(on && night && dot(x + w / 2, y + h / 2, 11, glow, { opacity: .22 }), rect(x, y, w, h, on ? glow : night ? "#1a2447" : "#66757a"));
-    const house = (x, y, s, i, { tall = 0, wall, roof, bell } = {}) => {
+    const house = (x, y, s, i, { tall = 0, wall, roof, bell, bright } = {}) => {
       const f = wall || [white, night ? "#7f86ad" : "#efe2c8", night ? "#8c7f9f" : "#ead0b8"][i % 3], r = roof || c.roofs[i % 3], h = 20 + tall;
       const rt = winter ? snowC : r;
-      return at(x, y, s, poly(`-22,1 34,1 44,5 -14,5`, ink, { opacity: .12 }), poly(`-22,0 -22,${-h} 8,${-h} 8,0`, mix(f, "#46536a", .22)), poly(`8,0 8,${-h} 19,${-h - 13} 30,${-h} 30,0`, f),
+      return at(x, y, s, poly(`-22,1 34,1 44,5 -14,5`, ink, { opacity: .12 }), poly(`-22,0 -22,${-h} 8,${-h} 8,0`, mix(f, "#46536a", bright ? .07 : .22)), poly(`8,0 8,${-h} 19,${-h - 13} 30,${-h} 30,0`, f),
         poly(`-25,${-h + 1} -14,${-h - 14} 19.5,${-h - 14} 8,${-h + 1}`, rt), poly(`19,${-h - 15} 33,${-h + 2} 30,${-h + 3} 19,${-h - 10} 8,${-h + 3} 6,${-h + 1}`, mix(rt, "#3f4a5c", .18)),
         rect(-14, -h - 20, 6, 11, c.stoneS), smoke(-11, -h - 22, i), rect(16, -11, 6, 11, wood), windowAt(-16, -h + 7, lit(i)), windowAt(-5, -h + 7, lit(i)), tall && windowAt(16.5, -h + 3, lit(i)), bell && at(-3, -h - 14, 1, rect(-6, -14, 12, 14, white), rect(-3.5, -11, 7, 8, ink), poly("-8,-14 0,-24 8,-14", rt), dot(0, -6, 3, night ? "#a98b4a" : "#e0a53a")));
     };
@@ -201,9 +204,10 @@ self.AimValley = (() => {
     );
 
     // The road over the pass, once it's open.
-    const roadW = { wide: 15, gate: 10, path: 4 }[b.road];
+    const roadW = { wide: 15, gate: 10, path: 4, high: 12, low: 14, ours: 10 }[b.road];
     const road = roadW ? g(line("M622,399 Q650,412 626,424 T640,446 T690,470 Q760,500 800,560 T880,660", mix(c.path, "#554433", .25), roadW + 3), line("M622,399 Q650,412 626,424 T640,446 T690,470 Q760,500 800,560 T880,660", c.path, roadW, { "stroke-dasharray": b.road === "path" ? "7 7" : null }),
-      b.road === "gate" && at(700, 478, 1, line("M-14,4 V-16 M16,8 V-12", wood, 4), line("M-14,-10 L16,-5", red, 4)), b.road === "wide" && at(772, 520, .9, rect(-13, -15, 17, 13, red), rect(4, -11, 9, 9, white), dot(-7, -1, 3.4, ink), dot(8, -1, 3.4, ink))) : null;
+      b.road === "low" && line("M690,470 Q646,520 556,560 T520,650 T500,712", c.path, 13), b.road === "high" && g(line("M690,470 Q770,452 800,440 T930,452 T1010,520 T1000,600", mix(c.path, "#554433", .25), 11), line("M690,470 Q770,452 800,440 T930,452 T1010,520 T1000,600", c.path, 8)),
+      (b.road === "gate" || b.road === "ours") && at(700, 478, 1, line("M-14,4 V-16 M16,8 V-12", wood, 4), line("M-14,-10 L16,-5", red, 4)), (b.road === "wide" || b.road === "low" || b.road === "high") && at(b.road === "high" ? 880 : b.road === "low" ? 590 : 772, b.road === "high" ? 446 : b.road === "low" ? 548 : 520, 520, .9, rect(-13, -15, 17, 13, red), rect(4, -11, 9, 9, white), dot(-7, -1, 3.4, ink), dot(8, -1, 3.4, ink))) : null;
 
     // The forested ridge on the left, and what was done about fire and timber.
     const ridge = g(treeline(0, 400, x => 414 - 24 * Math.sin(Math.min(x, 260) / 260 * 2.4) + Math.max(0, x - 230) * .36, 40, mix(c.ridge, c.paper, .15), 6), wash("M0,430 Q110,372 230,398 Q330,418 420,478 L420,560 H0 Z", [[0, c.ridge], [1, mix(c.ridge, c.paper, .35)]]));
@@ -289,13 +293,14 @@ self.AimValley = (() => {
     put(668, at(735, 662, 1.2, oval(6, 2, 34, 5, ink, { opacity: .12 }), rect(-20, -32, 28, 32, mix(c.stone, "#3f4a5c", .15)), poly("8,0 8,-32 19,-45 30,-32 30,0", c.stone), poly("-24,-31 -12,-46 19.5,-46 8,-31", winter ? snowC : night ? "#38355c" : "#7d8690"), rect(15, -13, 8, 13, wood), windowAt(-13, -24, !!b.mill, 6, 7), windowAt(-2, -24, !!b.mill, 6, 7)),
       { overshot: () => g(line("M716,598 L700,602", c.waterL, 4), rect(684, 600, 40, 5, wood), at(690, 636, 1.15, spin(24, 12, 9)), line("M686,606 Q668,620 668,660", c.waterL, 3)), undershot: () => at(694, 652, 1, spin(16, 8, 7)),
         turbine: () => g(line("M716,590 Q700,610 702,646", c.stoneS, 8), at(702, 656, 1, rect(-11, -9, 22, 13, ink, { rx: 3 }), dot(0, -3, 4.5, red)), line("M698,664 q-8,6 -18,6", c.waterL, 5)) }[b.mill]?.());
-    put(728, { truss: () => at(633, 718, 1, rect(-62, -2, 124, 8, wood), line("M-60,-2 L-40,-30 H40 L60,-2 M-40,-30 L-20,-2 L0,-30 L20,-2 L40,-30", woodL, 5), line("M-62,-2 H62", mix(woodL, "#ffffff", .15), 3), rect(-66, -2, 9, 16, c.stoneS), rect(57, -2, 9, 16, c.stoneS), winter && line("M-39,-33 H39", snowC, 3)),
+    const lame = (slot, n) => (n && hurt[slot] ? el("g", { transform: "rotate(7 575 718)" }, n) : n);
+    put(728, lame("bridge", { truss: () => at(633, 718, 1, rect(-62, -2, 124, 8, wood), line("M-60,-2 L-40,-30 H40 L60,-2 M-40,-30 L-20,-2 L0,-30 L20,-2 L40,-30", woodL, 5), line("M-62,-2 H62", mix(woodL, "#ffffff", .15), 3), rect(-66, -2, 9, 16, c.stoneS), rect(57, -2, 9, 16, c.stoneS), winter && line("M-39,-33 H39", snowC, 3)),
       arch: () => at(633, 718, 1, path("M-72,4 Q0,-46 72,4 L72,16 H58 Q44,-16 0,-16 Q-44,-16 -58,16 H-72 Z", c.stone), path("M-58,16 Q-44,-16 0,-16 Q44,-16 58,16", "none", { stroke: c.stoneS, "stroke-width": 5, "stroke-dasharray": "9 3" }), line("M-72,1 Q0,-49 72,1", winter ? snowC : mix(c.stone, "#ffffff", .5), 4)),
-      rope: () => at(633, 716, 1, line("M-58,8 V-18 M58,8 V-18", wood, 5), line("M-58,-16 Q0,6 58,-16 M-58,0 Q0,20 58,0", night ? "#8b82a0" : "#d9bf8c", 2.6), times(11, i => { const x = -50 + i * 10, y = 10 - (x * x) / 336; return line(`M${x},${y + 1} v-15`, night ? "#8b82a0" : "#d9bf8c", 1.2); }), times(12, i => { const x = -55 + i * 10, y = 10 - (x * x) / 336; return rect(x - 3, y, 6, 3, woodL); })) }[b.bridge]?.() || g(line("M566,724 V706 M578,728 V712 M690,722 V704 M680,728 V714", wood, 5)));
+      rope: () => at(633, 716, 1, line("M-58,8 V-18 M58,8 V-18", wood, 5), line("M-58,-16 Q0,6 58,-16 M-58,0 Q0,20 58,0", night ? "#8b82a0" : "#d9bf8c", 2.6), times(11, i => { const x = -50 + i * 10, y = 10 - (x * x) / 336; return line(`M${x},${y + 1} v-15`, night ? "#8b82a0" : "#d9bf8c", 1.2); }), times(12, i => { const x = -55 + i * 10, y = 10 - (x * x) / 336; return rect(x - 3, y, 6, 3, woodL); })) }[b.bridge]?.()) || g(line("M566,724 V706 M578,728 V712 M690,722 V704 M680,728 V714", wood, 5)));
 
     // ---------------- the village ----------------
     const moved = b.slope === "moved";
-    HOUSES.forEach(([x, y, s], i) => { if (moved && i < 3) [x, y, s] = [[1078, 762, 1.15], [1092, 830, 1.2], [1030, 838, 1.25]][i]; put(y, house(x, y, s, i)); });
+    HOUSES.forEach(([x, y, s], i) => { if (moved && i < 3) [x, y, s] = [[1078, 762, 1.15], [1092, 830, 1.2], [1030, 838, 1.25]][i]; put(y, house(x, y, s, i, b.kiln === "wash" ? { wall: night ? "#a4aed0" : "#fffdf8", bright: true } : {})); });
     put(702, house(795, 700, 1.25, 0, { tall: 4, wall: night ? "#8c7f9f" : "#f0dcb0", roof: night ? "#38355c" : "#5f7f82", bell: b.clock === "bell" })); // the school
     put(724, house(888, 716, 1.35, 1, { tall: 8, wall: white, roof: night ? "#46345c" : "#a65a47" })); // the hall
     put(727, { sundial: () => at(840, 734, 1.3, oval(0, 0, 13, 5, c.stoneS), oval(0, -2.5, 13, 5, c.stone), poly("0,-2 0,-14 9,-2", ink)), noon: () => at(838, 738, 1.2, line("M-16,6 L14,-4", red, 3), line("M14,-4 V-24", wood, 3.4)), bell: () => null }[b.clock]?.());
@@ -330,6 +335,32 @@ self.AimValley = (() => {
     const flag = { medicine: () => g(rect(4, -52, 18, 12, white), line("M13,-50 v8 M9,-46 h8", red, 2.6)), tools: () => poly("4,-52 24,-46 4,-40", night ? "#a58d5b" : "#dfb95c"), letters: () => g(rect(4, -52, 18, 12, white), line("M4,-52 L13,-45 L22,-52", ink, 1.4)) }[b.beacon]?.();
     const beacon = flag && at(800, 420, 1.15, line("M-12,0 L-5,-36 M12,0 L5,-36 M-10,-10 H10 M-8,-22 H8", wood, 3), rect(-20, -42, 40, 7, wood), times(5, i => g(i % 2 === 0 && dot(-16 + i * 8, -38.5, 8, glow, { opacity: .3 }), dot(-16 + i * 8, -38.5, 2.6, i % 2 === 0 ? glow : ink))), line("M3,-42 V-56", wood, 2), alive("flag", 2.6, 0, flag));
 
+    const bankside = b.river === "levee" || b.river === "channel" ? 540 : 716; // on the bank with room for it
+    // The things Spring adds: a hoist, a survey, a kiln, a signal, and a village that governs itself.
+    put(775, { crane: () => at(bankside, 772, 1.15, oval(4, 2, 30, 5, ink, { opacity: .13 }), poly("-16,0 16,0 10,-7 -10,-7", c.stoneS), line("M0,-5 V-92", wood, 5), line("M0,-60 L-46,-98 M0,-90 L-46,-98", woodL, 4), line("M0,-90 L16,-4 M-46,-98 V-56", ink, 1.2), alive("sway", 7, 0, [rect(-54, -56, 16, 12, c.stone), line("M-54,-50 h16 M-46,-56 v12", c.stoneS, 1)]), dot(-46, -98, 3.4, ink), person(17, 1, .9, 1)),
+      tackle: () => g([[153, 640, 1], [771, 640, .85], [893, 676, .8]].map(([x, y, q]) => at(x, y, q, line("M-4,-22 H18", wood, 4), dot(15, -18, 3.6, woodL, { stroke: ink, "stroke-width": 1 }), line("M13,-16 V8 M17,-16 V8", night ? "#8b82a0" : "#c9ab74", 1.3), dot(15, 10, 3.2, woodL, { stroke: ink, "stroke-width": 1 }), path("M10,14 H20 L21,25 H9 Z", night ? "#7a7391" : "#e2cda0")))),
+      capstan: () => at(bankside - 6, 770, 1.15, oval(0, 2, 34, 9, c.soil, { opacity: .5 }), line("M-40,-8 Q-20,-14 -6,-13", night ? "#8b82a0" : "#c9ab74", 2), person(-22, -6, .85, 3), line("M-28,-14 L28,-14 M-20,-19 L20,-8", woodL, 3), path("M-7,0 L-5,-19 H5 L7,0 Z", wood), oval(0, -19, 6, 2.4, woodL), person(24, -4, .95, 1), person(-16, 5, 1, 0), person(18, 7, 1, 2)) }[b.hoist]?.());
+    put(738, b.survey === "map" && at(852, 740, 1.15, line("M-17,2 V-30 M17,2 V-30", wood, 3), rect(-21, -36, 42, 25, white, { stroke: wood, "stroke-width": 2 }), path("M-3,-35 Q3,-28 -2,-23 T1,-12", "none", { stroke: c.water, "stroke-width": 2.6 }), path("M5,-24 q5,-7 10,0 M7,-22 q3,-4 6,0 M-17,-20 q4,-6 9,-1", "none", { stroke: c.leafS, "stroke-width": 1.2 }), dot(8, -16, 1.3, red), dot(-12, -15, 1.3, red)));
+    const marks = { cairns: () => [[262, 556, 1], [505, 602, 1.15], [470, 668, 1.2], [724, 566, 1], [842, 584, 1.05], [1128, 552, 1.1], [968, 520, .9], [80, 612, 1.2], [560, 566, 1]].map(([x, y, q]) => at(x, y, q, oval(2, 1, 11, 2.6, ink, { opacity: .14 }), oval(0, -2, 9, 4, c.stoneS), oval(-1, -7, 7, 3.6, c.stone), oval(1, -12, 5, 3, c.stoneS), oval(0, -16, 3, 2.4, c.stone))),
+      pegs: () => g(line("M604,560 Q520,556 470,586 T330,640 T150,646", mix(c.soil, c.ground, .25), 6), line("M604,560 Q520,556 470,586 T330,640 T150,646", c.water, 3.4), [[590, 556], [530, 558], [482, 576], [436, 606], [380, 630], [310, 638], [236, 642], [160, 642]].map(([x, y], i) => g(line(`M${x},${y} v-13`, wood, 2.4), poly(`${x},${y - 14} ${x + 9},${y - 11} ${x},${y - 7}`, red)))) }[b.survey]?.();
+    put(646, b.kiln && at(812, 646, 1, oval(3, 2, 24, 5, ink, { opacity: .13 }), path("M-20,0 L-13,-34 H13 L20,0 Z", mix(c.stone, night ? "#4a3f4d" : "#b0705a", .35)), path("M-20,0 L-13,-34 H-3 L-6,0 Z", mix(c.stoneS, night ? "#3a3048" : "#8f5b49", .4)), oval(0, -34, 13, 4, ink), path("M-6,0 V-7 A6,6 0 0 1 6,-7 V0 Z", hurt.kiln ? ink : glow), !hurt.kiln && alive("smoke", 7, 2, path("M0,-37 q-6,-11 1,-21 q7,-10 0,-22", "none", { stroke: white, "stroke-width": 7, "stroke-linecap": "round", opacity: .6 })), times(5, i => oval(26 + (i % 3) * 8, 1 - Math.floor(i / 3) * 5, 5, 3.4, white))));
+    put(669, { mill: () => !b.mill && at(694, 652, 1.1, spin(16, 8, 7)), cistern: () => at(858, 604, 1, oval(4, 3, 30, 7, ink, { opacity: .13 }), path("M-27,0 V-13 A27,8 0 0 1 27,-13 V0 A27,8 0 0 1 -27,0 Z", white), oval(0, -13, 27, 8, c.stone), oval(0, -12, 23, 6, c.water), line("M-10,-13 h12", c.waterL, 2)), wash: () => null }[b.kiln]?.());
+    // On the ridge: how messages get across.
+    const signal = { lamps: () => at(800, 420, 1.15, line("M-12,0 L-5,-36 M12,0 L5,-36 M-10,-10 H10 M-8,-22 H8", wood, 3), rect(-20, -42, 40, 7, wood), times(5, i => { const on = !hurt.signal && i !== 1; return g(on && dot(-16 + i * 8, -38.5, 8, glow, { opacity: .3 }), dot(-16 + i * 8, -38.5, 2.6, on ? glow : ink)); })),
+      arms: () => at(800, 422, 1.15, oval(2, 1, 15, 3, ink, { opacity: .13 }), path("M-10,0 L-7,-34 H7 L10,0 Z", c.stone), path("M-10,0 L-7,-34 H-1 L-3,0 Z", c.stoneS), poly("-9,-34 0,-41 9,-34", winter ? snowC : red), rect(-3, -9, 6, 9, wood), line("M0,-40 V-64", wood, 3), !hurt.signal && alive("sway", 6, 1, line("M0,-60 L-18,-68", ink, 4.4)), line(hurt.signal ? "M0,-60 L4,-42" : "M0,-60 L17,-74", ink, 4.4)),
+      drum: () => at(800, 422, 1.2, oval(2, 1, 24, 4, ink, { opacity: .13 }), line("M-15,0 L-9,-10 M13,0 L7,-10", wood, 3), path("M-15,-10 V-26 A15,5 0 0 1 15,-26 V-10 A15,5 0 0 1 -15,-10 Z", red), oval(0, -26, 15, 5, white), line("M-15,-24 L-8,-7 L0,-20 L8,-7 L15,-24", white, 1.2), person(24, 1, 1.15, 2)) }[b.signal]?.();
+    put(748, { steward: () => at(884, 746, 1.2, path("M-7,0 V-19 H7 V0 M-9,-9 H9", "none", { stroke: wood, "stroke-width": 3.4, "stroke-linejoin": "round" }), rect(-6, -9, 12, 4, red)),
+      council: () => at(880, 750, 1, times(5, i => person(-20 + i * 10, -5, .9, i)), oval(0, -4, 28, 6.5, woodL), oval(0, -2, 28, 6.5, wood), oval(0, -4.6, 26, 5.6, woodL), times(4, i => person(-15 + i * 10, 6, .95, i + 2))),
+      meeting: () => at(880, 746, .95, times(13, i => { const a = Math.PI * (i / 12) * 1.0 + Math.PI; return person(Math.cos(a) * 34, 8 + Math.sin(a) * 15, .9, i); }), times(9, i => person(-32 + i * 8, 13 + (i % 2) * 5, 1, i + 3)), person(0, 6, 1.05, 0), [-34, 34].map(x => g(line(`M${x},14 v-22`, wood, 2), dot(x, -10, 9, glow, { opacity: .3 }), dot(x, -10, 3.2, glow)))),
+      terms: () => at(880, 742, 1.1, [[-12, red], [12, night ? "#5a78a8" : "#4f7791"]].map(([x, f], i) => g(line(`M${x},0 v-34`, wood, 2.4), alive("flag", 2.6 + i, i, poly(`${x},-34 ${x + 15},-30 ${x},-24`, f))))),
+      emergency: () => at(890, 744, 1.1, line("M-12,0 V-29 H12 V0", wood, 3), path("M-6,-15 Q-6,-25 0,-26 Q6,-25 6,-15 Z", night ? "#a98b4a" : "#d9a53a"), line("M0,-15 V-6", ink, 1.4), times(9, i => person(-52 + i * 5, 6 + (i % 3) * 5, .9, i))) }[b.hall]?.());
+    const coin = (x, y, n) => times(n, i => oval(x, y - i * 2.3, 4.2, 1.8, night ? "#a98b4a" : "#e0ae44", { stroke: night ? "#6b5a3a" : "#a77722", "stroke-width": .7 }));
+    put(750, { flat: () => at(752, 754, 1.25, rect(-15, -10, 30, 3, wood), line("M-12,-7 V0 M12,-7 V0", wood, 2.4), times(3, i => coin(-9 + i * 9, -11, 4))), share: () => at(752, 756, 1.25, rect(-18, -14, 28, 9, woodL), line("M10,-9 L24,-4", wood, 2.6), dot(-9, -3, 5, "none", { stroke: wood, "stroke-width": 2.4 }), dot(3, -3, 5, "none", { stroke: wood, "stroke-width": 2.4 }), times(3, i => path(`M${-17 + i * 9},-14 q-2,-9 2,-10 h3 q4,1 3,10 Z`, night ? "#7a7391" : "#e2cda0"))),
+      ask: () => at(866, 740, 1.3, line("M0,0 V-10", wood, 3), rect(-7, -20, 14, 11, red), rect(-3.5, -18, 7, 1.6, ink)), land: () => g([[318, 762], [148, 696], [492, 764], [316, 688], [120, 778]].map(([x, y]) => at(x, y, 1.2, path("M-5,0 V-13 Q0,-18 5,-13 V0 Z", c.stone), line("M-2,-9 h4 M-2,-6 h4", c.stoneS, 1)))),
+      steps: () => at(752, 754, 1.25, rect(-15, -10, 30, 3, wood), line("M-12,-7 V0 M12,-7 V0", wood, 2.4), coin(-9, -11, 2), coin(0, -11, 4), coin(9, -11, 6)) }[b.chest]?.());
+    // Whatever's broken: boards down, a rope across, and a lantern so nobody falls in.
+    for (const k of Object.keys(hurt)) { const m = MESS[k]; if (m) put(m[1] + 60, at(m[0], m[1], m[2], oval(0, 3, 34, 6, c.soil, { opacity: .35 }), line("M-24,2 L-4,-5 M-14,4 L12,-2 M-2,3 L20,-7", woodL, 4), line("M-28,4 L-31,-16 M28,4 L31,-16", wood, 3.4), line("M-31,-13 Q0,-5 31,-13", red, 3), times(5, i => line(`M${-20 + i * 10},${-9 + (i % 4 ? 1 : 0)} v5`, white, 2.4)), dot(31, -20, 9, glow, { opacity: .35 }), dot(31, -20, 3.4, glow))); }
+
     // People out and about: more of them when the valley's doing well. Some stand and talk, some are going somewhere
     // (how far along their path, in dx and dy). Once there's a bridge, somebody's always crossing it.
     const spots = [[826, 744], [846, 752], [700, 722, 74, 4], [900, 742], [980, 726, 58, 3], [560, 722, -56, -6], [742, 732], [864, 742], [1030, 738, -44, -1], [420, 700, -84, -8], [868, 830], [884, 822], [300, 686, -72, -9], [812, 740], [520, 716], [1080, 736, -30, 1], [958, 712], [880, 780, 4, -32], [200, 700], [770, 746, 46, 0]];
@@ -344,10 +375,11 @@ self.AimValley = (() => {
         el("radialGradient", { id: id + "m" }, [[0, .95], [.45, .7], [1, 0]].map(([o, a]) => el("stop", { offset: o, "stop-color": c.paper, "stop-opacity": a }))),
         el("radialGradient", { id: id + "c" }, [[0, .5], [.6, .28], [1, 0]].map(([o, a]) => el("stop", { offset: o, "stop-color": night ? "#7f8fbb" : "#b4c0c8", "stop-opacity": a }))),
         [["p", night ? "night" : "pool", 330], ["g", "grain", 210]].map(([n, kind, size]) => el("pattern", { id: id + n, width: size, height: size, patternUnits: "userSpaceOnUse" }, el("image", { href: tile(kind), width: size, height: size })))),
-      back, beacon, forest, steep, lake, floor, road, high, slope, spring, water, lanes, river, flow, banks, fields, cool, items.map(i => i[1]), warm,
+      back, beacon, signal, forest, steep, lake, floor, road, high, marks, slope, spring, water, lanes, river, flow, banks, fields, cool, items.map(i => i[1]), warm,
       winter && el("g", { class: "aimv-fall" }, times(90, i => dot(rnd(i) * W, -900 + rnd(i + 30) * 1800, 1.6 + rnd(i + 4) * 1.8, "#fff", { opacity: .85 }))),
       rect(0, 0, W, H, `url(#${id}g)`));
     svg.aimBox = [0, 0, W, H];
+    svg.aimAt = { survey: { map: [850, 716, 360], pegs: [390, 600, 600] }[b.survey], chest: { land: [285, 740, 560], ask: [866, 712, 330] }[b.chest], hoist: b.hoist === "tackle" && [762, 660, 360], kiln: { wash: [930, 700, 480], cistern: [846, 624, 380] }[b.kiln] }; // where that one is
     if (!still) live(svg);
     return svg;
   }
@@ -356,7 +388,7 @@ self.AimValley = (() => {
   // The part of the picture that fills the frame (never past its edges), looking at one place or at all of it.
   function boxFor(svg, slot) {
     const r = (svg.style.transform ? svg.parentNode : svg).getBoundingClientRect(), shape = r.width && r.height ? r.width / r.height : W / H;
-    let [x, y, w] = PLACES[slot] || [W / 2, H * .56, W];
+    let [x, y, w] = svg.aimAt?.[slot] || PLACES[slot] || [W / 2, H * .56, W];
     let h = w / shape;
     if (!PLACES[slot]) { if (h > H) { h = H; w = h * shape; x = 700; } } // a tall frame: the village and the river
     else { if (h < w * .62) { h = w * .62; w = h * shape; } y -= h * .06; } // a wide frame: far enough back to see it
